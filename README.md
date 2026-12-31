@@ -4,7 +4,20 @@ Rendering, physics and image-quality modules for 3D games and films. Most are wr
 
 ![Spectral path tracer, rendered on the CPU](teleion-blood-os-full-rebuild-20261231/blood_photon_and_materials_science/renders/blood_photon_materials_pathtrace.png)
 
-For live demos and free game assets, see [teleion-rendering-systems](https://github.com/ThatAITechGuy/teleion-rendering-systems).
+## Start with the smaller repositories
+
+This was the first release. The parts now have focused homes, and new work goes there:
+
+| If you want | Go to |
+|---|---|
+| Live demos, reusable systems, free models and sounds | [teleion-rendering-systems](https://github.com/ThatAITechGuy/teleion-rendering-systems) |
+| A render that improves itself | [teleion-realism-loops](https://github.com/ThatAITechGuy/teleion-realism-loops) |
+| Light, glass and highlights that look real, and a realism checker | [teleion-physical-realism-lab](https://github.com/ThatAITechGuy/teleion-physical-realism-lab) |
+| A game engine core with an offline editor | [teleion-blood-engine](https://github.com/ThatAITechGuy/teleion-blood-engine) |
+| Glass, geometry, image and color math | [teleion-blood-kernels](https://github.com/ThatAITechGuy/teleion-blood-kernels) |
+| New shapes, voxels and printable solids | [teleion-shape-engines](https://github.com/ThatAITechGuy/teleion-shape-engines) |
+
+The Rust film compositor, [`wave24-rust-node-layer-cinema-forge`](wave24-rust-node-layer-cinema-forge), still lives here. The other folders stay so that existing links keep working.
 
 ## What's inside
 
