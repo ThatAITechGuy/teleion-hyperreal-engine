@@ -4,6 +4,8 @@ Rendering, physics and image-quality modules for 3D games and films. Most are wr
 
 ![Spectral path tracer, rendered on the CPU](teleion-blood-os-full-rebuild-20261231/blood_photon_and_materials_science/renders/blood_photon_materials_pathtrace.png)
 
+For live demos and free game assets, see [teleion-rendering-systems](https://github.com/ThatAITechGuy/teleion-rendering-systems).
+
 ## What's inside
 
 | Module | What it does |
@@ -50,6 +52,6 @@ On an Apple silicon Mac: all 10 Node test and example programs, the Rust build s
 
 ## License
 
-Folders that contain a `LICENSE` file are MIT. No license has been chosen yet for the others.
+MIT. See [LICENSE](LICENSE).
 
 Unity is a trademark of Unity Technologies and WebGL is a trademark of The Khronos Group. This project is not affiliated with either.
