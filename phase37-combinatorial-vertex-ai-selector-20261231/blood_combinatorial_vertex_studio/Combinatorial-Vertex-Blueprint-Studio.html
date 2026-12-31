@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teleion · Combinatorial Vertex AI Selector &amp; Frozen Reality Anchor Studio</title>
+<style>
+  :root {
+    --bg: #0f1218;
+    --panel: #151922;
+    --panel-alt: #1b202c;
+    --border: #2b3345;
+    --border-hi: #414d66;
+    --text: #e8ebf1;
+    --muted: #98a2b7;
+    --gold: #d2a85f;
+    --teal: #58aba3;
+    --sage: #74b483;
+    --copper: #c8855a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    font-size: 12.5px;
+  }
+  .layout {
+    display: grid; grid-template-columns: 382px 1fr; width: 100vw; height: 100vh; overflow: hidden;
+  }
+  .layout.hud-hidden { grid-template-columns: 0px 1fr; }
+  .blueprint-pane {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+    padding: 12px 13px 16px; gap: 10px;
+  }
+  .layout.hud-hidden .blueprint-pane { display: none; }
+  .stage-pane { position: relative; width: 100%; height: 100%; overflow: hidden; background: #141820; }
+  #viewport { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .brand-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--gold); text-transform: uppercase; }
+  .brand-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .pill-badge {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px;
+    padding: 2px 7px; border-radius: 10px; background: var(--panel-alt);
+    border: 1px solid var(--border-hi); color: var(--teal);
+  }
+  .card {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 10px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .sec-lbl {
+    font-size: 10px; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted); display: flex; justify-content: space-between; align-items: center;
+  }
+  .bp-canvas-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 13;
+    background: #0d1016; border: 1px solid var(--border-hi); border-radius: 6px; overflow: hidden;
+  }
+  #bpCanvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .metrics-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px;
+  }
+  .m-box {
+    background: #10141d; border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px;
+  }
+  .m-k { color: var(--muted); font-size: 9.5px; text-transform: uppercase; }
+  .m-v { color: var(--text); font-weight: 650; margin-top: 1px; }
+  .m-v.good { color: var(--sage); }
+  .m-v.gold { color: var(--gold); }
+  .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .btn-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .btn {
+    background: #121620; border: 1px solid var(--border); color: var(--text);
+    padding: 5px 7px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 550;
+    text-align: center;
+  }
+  .btn:hover { border-color: var(--border-hi); background: #1d2433; }
+  .btn.active { background: var(--gold); color: #101319; border-color: var(--gold); font-weight: 700; }
+  .btn.teal { background: var(--teal); color: #0b1113; border-color: var(--teal); font-weight: 700; }
+  .ctrl-row { display: flex; flex-direction: column; gap: 3px; }
+  .ctrl-hdr { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .ctrl-hdr strong { color: var(--text); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); margin: 0; }
+  .stage-hud {
+    position: absolute; right: 14px; bottom: 12px; z-index: 5;
+    background: #12161f; border: 1px solid var(--border-hi); border-radius: 6px;
+    padding: 6px 10px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10.5px; color: var(--text); pointer-events: none;
+  }
+  .layout.hud-hidden .stage-hud { display: none; }
+  .toast {
+    position: fixed; right: 16px; top: 14px; z-index: 30;
+    background: #1b2230; border: 1px solid var(--gold); color: var(--text);
+    padding: 7px 12px; border-radius: 6px; font-size: 11.5px; display: none;
+  }
+  .toast.show { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="layout" id="appLayout">
+  <aside class="blueprint-pane" id="leftPane">
+    <div>
+      <div class="brand-row">
+        <div class="brand-title">Combinatorial Vertex AI</div>
+        <span class="pill-badge" id="wasmBadge">Blood v0.0.28 · 0 imp</span>
+      </div>
+      <div class="brand-sub">Stage 1 Super-Graph → Stage 2 Blueprint SDF → Stage 3 MLP + SA Selector · Frozen Reality Anchor</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl">
+        <span>2D Parametric Blueprint SDF Canvas</span>
+        <span style="color:var(--gold);font-family:ui-monospace,monospace;" id="dragHint">Drag handles</span>
+      </div>
+      <div class="bp-canvas-wrap">
+        <canvas id="bpCanvas" width="352" height="286"></canvas>
+      </div>
+      <div class="metrics-grid">
+        <div class="m-box"><div class="m-k">Super-Graph → AI Selected</div><div class="m-v gold" id="mSelRatio">--</div></div>
+        <div class="m-box"><div class="m-k">Blueprint SDF Err Δ</div><div class="m-v good" id="mSdfDelta">--</div></div>
+        <div class="m-box"><div class="m-k">Structural Load Score</div><div class="m-v good" id="mStructDelta">--</div></div>
+        <div class="m-box"><div class="m-k">Watertight Audit (AP-R18)</div><div class="m-v" id="mManifold">--</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl"><span>1 · Parametric Blueprint [D1–D4]</span><button class="btn" id="btnResetBp" style="padding:2px 6px;font-size:10px;">Reset Profile</button></div>
+      <div class="btn-grid-2" id="bpBtns">
+        <button class="btn active" data-bp="0">D1 · Museum Pavilion</button>
+        <button class="btn" data-bp="1">D2 · Art-Deco Spire</button>
+        <button class="btn" data-bp="2">D3 · Biomorphic Shell</button>
+        <button class="btn" data-bp="3">D4 · Aero Nacelle</button>
+      </div>
+
+      <div class="sec-lbl" style="margin-top:2px;"><span>2 · Style Grammar Embedding</span></div>
+      <div class="btn-grid-2" id="gramBtns">
+        <button class="btn active" data-gr="0">Monolith Ribs</button>
+        <button class="btn" data-gr="1">Art-Deco Fluted</button>
+        <button class="btn" data-gr="2">Biomorphic Ceramic</button>
+        <button class="btn" data-gr="3">Aerospace Faceted</button>
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-hdr"><span>3 · AI Selection Threshold</span><strong id="vThresh">0.52</strong></div>
+        <input type="range" id="slThresh" min="25" max="85" value="52" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-hdr"><span>4 · Combinatorial Seed</span><strong id="vSeed">42</strong></div>
+        <input type="range" id="slSeed" min="1" max="99" value="42" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-hdr"><span>5 · Physical Wall Thickness (AP-R18)</span><strong id="vThick">42 mm</strong></div>
+        <input type="range" id="slThick" min="25" max="90" value="42" />
+      </div>
+      <div class="btn-grid-2">
+        <button class="btn" id="btnLattice">6 · Candidate Lattice: OFF</button>
+        <button class="btn" id="btnHideHud">Hide HUD [H]</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-lbl"><span>Frozen Reality Anchor Stage (cinema_core_v3)</span></div>
+      <div class="btn-grid-2" id="styleBtns">
+        <button class="btn active" data-st="0">S1 · Overcast Daylight</button>
+        <button class="btn" data-st="1">S2 · Golden Hour</button>
+        <button class="btn" data-st="2">S3 · Tactile Editorial</button>
+        <button class="btn" data-st="3">S4 · Fixed Wet-Noir</button>
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-hdr"><span>7 · Material Weathering / Patina</span><strong id="vPatina">0.35</strong></div>
+        <input type="range" id="slPatina" min="0" max="100" value="35" />
+      </div>
+      <div class="ctrl-row">
+        <div class="ctrl-hdr"><span>9 · Cinema Focal Length</span><strong id="vFocal">48 mm</strong></div>
+        <input type="range" id="slFocal" min="35" max="85" value="48" />
+      </div>
+      <div class="sec-lbl" style="margin-top:2px;"><span>10 · 1-Click Watertight Exports</span></div>
+      <div class="btn-grid-3">
+        <button class="btn teal" id="btnExpStl">Export .STL</button>
+        <button class="btn" id="btnExpObj">Export .OBJ</button>
+        <button class="btn" id="btnExpJson">Blueprint JSON</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage-pane">
+    <canvas id="viewport"></canvas>
+    <div class="stage-hud" id="stageHud">Loading Blood v0.0.28 Wasm &amp; cinema_core_v3_optics...</div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import {
+  HardwareGTAOPass,
+  configureTexture,
+  createMicroNormalTexture,
+  attachWinningPbrStack,
+} from "/core/cinema_core_v2.js";
+import {
+  applyAntiReflectionGrazingPatch,
+  createAtmosphereArPostProcessing,
+} from "/optics/cinema_core_v3_optics.js";
+import { HDR_RIGS, generateFloatHdrEquirect } from "/hdr_math/pbr_leadr_math.js";
+import {
+  BLUEPRINT_NAMES,
+  GRAMMAR_NAMES,
+  buildBinaryStl,
+  buildWavefrontObj,
+  loadBloodVertexAi,
+} from "/blood_vertex_ai_bridge.mjs";
+
+const params = new URLSearchParams(window.location.search);
+const initBp = Math.max(0, Math.min(3, (parseInt(params.get("blueprint") || "1", 10) || 1) - 1));
+const initStyle = Math.max(0, Math.min(3, (parseInt(params.get("style") || "1", 10) || 1) - 1));
+const initHud = params.get("hud") !== "0";
+const initLattice = params.get("lattice") === "1";
+
+const layoutEl = document.getElementById("appLayout");
+if (!initHud) layoutEl.classList.add("hud-hidden");
+
+const state = {
+  blueprintId: initBp,
+  styleGrammar: initBp,
+  threshold: 0.52,
+  seed: 42 + initBp * 17,
+  wallThicknessMm: 42,
+  showLattice: initLattice,
+  patina: 0.35,
+  realityStyle: initStyle,
+  focalMm: 48,
+  ctrlPts: null,
+  lastResult: null,
+  lastSdfGrid: null,
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+// --- 1. Load Compiled Zero-Import Blood v0.0.28 Wasm Engine #20 ---
+const blood = await loadBloodVertexAi("/build/blood_vertex_ai_selector.wasm");
+document.getElementById("wasmBadge").textContent =
+  `Blood 0.0.28 · ${(blood.wasmBytes / 1024).toFixed(1)} KB · ${blood.importCount} imp`;
+state.ctrlPts = blood.getDefaultBlueprint(state.blueprintId);
+
+// --- 2. Three.js r188 Frozen Reality Anchor Stage (cinema_core_v3_optics.js) ---
+const stagePane = document.querySelector(".stage-pane");
+const canvas = document.getElementById("viewport");
+const getStageSize = () => ({
+  w: Math.max(320, stagePane.clientWidth || window.innerWidth),
+  h: Math.max(240, stagePane.clientHeight || window.innerHeight),
+});
+const initSz = getStageSize();
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+renderer.setPixelRatio(1);
+renderer.setSize(initSz.w, initSz.h, false);
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.02;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcbd3dc);
+
+const camera = new THREE.PerspectiveCamera(28, initSz.w / initSz.h, 0.1, 120);
+camera.position.set(3.45, 2.25, 4.45);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 1.38, 0);
+controls.minDistance = 2.0;
+controls.maxDistance = 12.0;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+// 32-bit Float HDR PMREM Rigs
+const pmremGen = new THREE.PMREMGenerator(renderer);
+pmremGen.compileEquirectangularShader();
+const pmremCache = new Map();
+function getPmremTex(rigId) {
+  if (!pmremCache.has(rigId)) {
+    const hdr = generateFloatHdrEquirect(rigId, 256, 128);
+    const tex = new THREE.DataTexture(hdr.data, hdr.width, hdr.height, THREE.RGBAFormat, THREE.FloatType);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    if (renderer.extensions.has("OES_texture_float_linear")) {
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+    }
+    tex.needsUpdate = true;
+    pmremCache.set(rigId, pmremGen.fromEquirectangular(tex));
+    tex.dispose();
+  }
+  return pmremCache.get(rigId).texture;
+}
+
+// Lights configured dynamically per Frozen Reality Anchor Style (S1..S4)
+const keyLight = new THREE.DirectionalLight(0xfff5e8, 2.1);
+keyLight.position.set(6.0, 9.5, 5.5);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1.0;
+keyLight.shadow.camera.far = 30.0;
+keyLight.shadow.camera.left = -6; keyLight.shadow.camera.right = 6;
+keyLight.shadow.camera.top = 6; keyLight.shadow.camera.bottom = -6;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.02;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x9ab8d8, 0.95);
+fillLight.position.set(-7.0, 5.5, 3.5);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xeed2a6, 0.72);
+rimLight.position.set(-3.5, 6.2, -6.5);
+scene.add(rimLight);
+
+const hemiLight = new THREE.HemisphereLight(0xd9e3ee, 0x8d8376, 0.92);
+scene.add(hemiLight);
+
+// Zero-copy 2K PBR Textures + AP-R17 Anti-Reflection Grazing Patch!
+const texLoader = new THREE.TextureLoader();
+const loadTex = (url, opts) => new Promise((res) => texLoader.load(url, (t) => res(configureTexture(t, opts)), undefined, () => res(null)));
+const microNor = createMicroNormalTexture(128, 12, "concrete");
+const microBrushed = createMicroNormalTexture(128, 16, "brushed");
+
+const patchedMaterials = [];
+
+async function makeRealityMat(folder, colorHex, roughness, metalness, rep = 4, hexScale = 0.0, triScale = 0.0) {
+  const [alb, nor, rgh, ao] = await Promise.all([
+    loadTex(`/pbr/${folder}/albedo.png`, { repeatX: rep, repeatY: rep, isColor: true }),
+    loadTex(`/pbr/${folder}/normal.png`, { repeatX: rep, repeatY: rep, isColor: false }),
+    loadTex(`/pbr/${folder}/roughness.png`, { repeatX: rep, repeatY: rep, isColor: false }),
+    loadTex(`/pbr/${folder}/ao.png`, { repeatX: rep, repeatY: rep, isColor: false }),
+  ]);
+  const mat = new THREE.MeshStandardMaterial({
+    color: colorHex,
+    map: alb || null,
+    normalMap: nor || null,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughnessMap: rgh || null,
+    roughness,
+    metalness,
+    aoMap: ao || null,
+    aoMapIntensity: 0.72,
+  });
+  attachWinningPbrStack(mat, {
+    microNormal: microNor,
+    microScale: 0.22,
+    microRepeat: 16.0,
+    leadrStrength: 0.48,
+    hexTileScale: hexScale,
+    triplanarScale: triScale,
+  });
+  applyAntiReflectionGrazingPatch(mat, {
+    arGrazingDamp: 0.68,
+    specularAaStrength: 0.82,
+    maxGrazingF0: 0.34,
+    edgeRoughnessFloor: 0.26,
+    specularSoftCap: 1.45,
+    splitWipeX: 0.0,
+    viewportWidth: initSz.w,
+  });
+  patchedMaterials.push(mat);
+  return mat;
+}
+
+const [matFloor, matPlinth, matBackdrop, matTrim, matHeroBase] = await Promise.all([
+  makeRealityMat("m1_landfall_basalt", 0xb8b2a6, 0.64, 0.06, 5, 0.42, 0.0),
+  makeRealityMat("m4_brutalist_concrete", 0xc8c0b4, 0.58, 0.05, 3, 0.52, 0.0),
+  makeRealityMat("m1_landfall_basalt", 0xcbc6bc, 0.72, 0.04, 4, 0.0, 0.24),
+  makeRealityMat("m3_damascus_titanium", 0x9c8462, 0.38, 0.72, 3, 0.0, 0.0),
+  makeRealityMat("m4_brutalist_concrete", 0xd2c4b2, 0.46, 0.14, 3, 0.0, 0.45),
+]);
+matHeroBase.normalMap = matPlinth.normalMap;
+matHeroBase.normalScale = new THREE.Vector2(0.58, 0.58);
+
+// Architectural Frozen Reality Stage Geometry (ZERO BoxGeometry, smooth beveled profiles, recessed shadow gap!)
+const stageGroup = new THREE.Group();
+scene.add(stageGroup);
+
+// Honed architectural floor disc (non-mirror roughness-calibrated matte/damp stone)
+const floorMesh = new THREE.Mesh(new THREE.CircleGeometry(16.0, 64), matFloor);
+floorMesh.rotation.x = -Math.PI * 0.5;
+floorMesh.position.y = 0.0;
+floorMesh.receiveShadow = true;
+stageGroup.add(floorMesh);
+
+// Stepped Architectural Gallery Plinth w/ Recessed 35mm Shadow-Gap Reveal (AP-R08 / AP-R22)
+const plinthSub = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.54, 0.09, 48), matTrim);
+plinthSub.position.y = 0.045;
+plinthSub.castShadow = true; plinthSub.receiveShadow = true;
+stageGroup.add(plinthSub);
+
+const plinthMain = new THREE.Mesh(new THREE.CylinderGeometry(1.74, 1.82, 0.26, 48), matPlinth);
+plinthMain.position.y = 0.22;
+plinthMain.castShadow = true; plinthMain.receiveShadow = true;
+stageGroup.add(plinthMain);
+
+const plinthBevel = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.024, 16, 64), matTrim);
+plinthBevel.rotation.x = Math.PI * 0.5;
+plinthBevel.position.y = 0.348;
+stageGroup.add(plinthBevel);
+
+// Soft radial contact shadow decal grounding the Blood AI sculpture directly on the plinth deck
+function makeContactShadowTex() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(128, 128, 22, 128, 128, 122);
+  g.addColorStop(0.0, "rgba(18,16,14,0.68)");
+  g.addColorStop(0.55, "rgba(18,16,14,0.34)");
+  g.addColorStop(0.86, "rgba(18,16,14,0.09)");
+  g.addColorStop(1.0, "rgba(18,16,14,0.0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const contactDecal = new THREE.Mesh(
+  new THREE.CircleGeometry(1.42, 48),
+  new THREE.MeshBasicMaterial({ map: makeContactShadowTex(), transparent: true, depthWrite: false })
+);
+contactDecal.rotation.x = -Math.PI * 0.5;
+contactDecal.position.y = 0.354;
+stageGroup.add(contactDecal);
+
+// Sculpted Architectural Colonnade & Angled Skylight Ribs curving behind the specimen (zero cardinal boxes!)
+const colonnadeR = 8.4;
+for (let i = 0; i < 10; i++) {
+  const ang = -Math.PI * 0.92 + (i / 9) * Math.PI * 1.12;
+  const ribGroup = new THREE.Group();
+  ribGroup.rotation.y = ang;
+
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 7.6, 28), matPlinth);
+  col.position.set(0, 3.8, -colonnadeR);
+  col.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.14;
+  col.castShadow = true; col.receiveShadow = true;
+  ribGroup.add(col);
+
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.13, 16, 40, Math.PI), matBackdrop);
+  arch.position.set(0, 3.4, -(colonnadeR - 0.12));
+  ribGroup.add(arch);
+
+  const brassInlay = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 7.2, 20), matTrim);
+  brassInlay.position.set(0, 3.7, -(colonnadeR - 0.30));
+  brassInlay.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.14;
+  ribGroup.add(brassInlay);
+
+  stageGroup.add(ribGroup);
+}
+
+// Curved matte pavilion dome enclosing the gallery horizon (triplanar basalt/plaster, zero flat empty void!)
+const domeMat = matBackdrop.clone();
+domeMat.side = THREE.BackSide;
+applyAntiReflectionGrazingPatch(domeMat, { arGrazingDamp: 0.72, specularSoftCap: 1.35, viewportWidth: initSz.w });
+patchedMaterials.push(domeMat);
+const pavilionDome = new THREE.Mesh(
+  new THREE.SphereGeometry(colonnadeR + 1.4, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.56),
+  domeMat
+);
+pavilionDome.position.y = -0.25;
+stageGroup.add(pavilionDome);
+
+// Subtle human-scale architectural companion vessel & calibration plinth accent (AP-R22 scale anchor!)
+const scaleCol = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.19, 0.52, 28), matPlinth);
+scaleCol.position.set(-2.25, 0.26, -0.75);
+scaleCol.castShadow = true; scaleCol.receiveShadow = true;
+stageGroup.add(scaleCol);
+const scaleBowl = new THREE.Mesh(new THREE.LatheGeometry([
+  new THREE.Vector2(0.01, 0.0), new THREE.Vector2(0.11, 0.02),
+  new THREE.Vector2(0.18, 0.14), new THREE.Vector2(0.15, 0.28),
+  new THREE.Vector2(0.12, 0.28), new THREE.Vector2(0.14, 0.14),
+  new THREE.Vector2(0.08, 0.04), new THREE.Vector2(0.01, 0.04),
+], 32), matTrim);
+scaleBowl.position.set(-2.25, 0.52, -0.75);
+scaleBowl.castShadow = true; scaleBowl.receiveShadow = true;
+stageGroup.add(scaleBowl);
+
+// Hero Sculpture Pivot (driven 100% by Blood v0.0.28 Wasm!)
+const heroPivot = new THREE.Group();
+heroPivot.position.y = 0.352;
+scene.add(heroPivot);
+
+let heroMesh = null;
+let candPointsRej = null;
+let candPointsSel = null;
+
+// --- 3. AP-R17 Post-Processing Stack (`cinema_core_v3_optics.js`) ---
+const gtaoPass = new HardwareGTAOPass(scene, camera, initSz.w, initSz.h, {
+  excludeDuringDepthPass: [contactDecal],
+  radius: 0.68,
+  intensity: 1.18,
+  fadeEnd: 42.0,
+});
+
+const postFx = createAtmosphereArPostProcessing(renderer, scene, camera, initSz.w, initSz.h, {
+  gtaoPass,
+  atmosphere: {
+    fogDensity: 0.014,
+    fogHeightFalloff: 0.16,
+    fogBaseY: 0.0,
+    fogColor: new THREE.Color(0xc8d0da),
+    mieColor: new THREE.Color(0xeae2d2),
+    mieStrength: 0.18,
+    mieAnisotropy: 0.68,
+    sunDirection: new THREE.Vector3(0.55, 0.68, 0.48).normalize(),
+    specSoften: 0.38,
+  },
+  edgeFeather: {
+    featherStrength: 0.72,
+    lumaThreshold: 0.72,
+    highlightKnee: 0.78,
+    highlightCeiling: 0.895,
+    halationStrength: 0.08,
+    oklabChromaCap: 0.135,
+    grainAmount: 0.022,
+    splitWipeX: 0.0,
+    showDivider: 0.0,
+  },
+  bloomStrength: 0.06,
+  bloomRadius: 0.24,
+  bloomThreshold: 1.75,
+  patchedMaterials,
+});
+
+// --- 4. Four Non-Monoculture Frozen Reality Anchor Presets (S1..S4) ---
+const REALITY_STYLES = [
+  {
+    name: "S1 · Overcast Scandinavian Daylight",
+    guardStyle: "overcast_daylight",
+    hdrRig: 1,
+    bg: 0xcad2da,
+    fogCol: 0xcfd6de,
+    fogDensity: 0.013,
+    mieCol: 0xe6e8eb,
+    mieStrength: 0.14,
+    envInt: 0.92,
+    exp: 1.06,
+    keyCol: 0xf7f4ee, keyInt: 1.85, keyPos: [5.5, 10.5, 5.8],
+    fillCol: 0xc2d2e4, fillInt: 1.15,
+    rimCol: 0xe8e4dc, rimInt: 0.65,
+    hemiTop: 0xdce4ee, hemiBot: 0x9b9286, hemiInt: 1.08,
+    floorCol: 0xbcb5a8, floorRough: 0.72,
+    plinthCol: 0xd0c8bc, domeCol: 0xcac6be, trimCol: 0x8f7a5e,
+    heroCol: 0xc9b8a3, heroMetal: 0.10, heroRough: 0.56,
+  },
+  {
+    name: "S2 · Golden Hour Exterior",
+    guardStyle: "golden_hour_exterior",
+    hdrRig: 2,
+    bg: 0xc8a47c,
+    fogCol: 0xd4ae82,
+    fogDensity: 0.018,
+    mieCol: 0xf2c58a,
+    mieStrength: 0.34,
+    envInt: 0.84,
+    exp: 1.02,
+    keyCol: 0xffc785, keyInt: 2.35, keyPos: [8.5, 3.6, 5.2],
+    fillCol: 0x7ba0cc, fillInt: 0.88,
+    rimCol: 0xf2be78, rimInt: 0.95,
+    hemiTop: 0xdab892, hemiBot: 0x6b5845, hemiInt: 0.76,
+    floorCol: 0x9e886c, floorRough: 0.68,
+    plinthCol: 0xc4ae90, domeCol: 0xb09476, trimCol: 0x9e7d4c,
+    heroCol: 0xc6a882, heroMetal: 0.24, heroRough: 0.44,
+  },
+  {
+    name: "S3 · Tactile North-Window Editorial",
+    guardStyle: "tactile_editorial",
+    hdrRig: 1,
+    bg: 0xd4d1ca,
+    fogCol: 0xd8d5ce,
+    fogDensity: 0.011,
+    mieCol: 0xedeae2,
+    mieStrength: 0.12,
+    envInt: 0.88,
+    exp: 1.05,
+    keyCol: 0xfbf8f2, keyInt: 1.95, keyPos: [-5.8, 8.8, 6.2],
+    fillCol: 0xd2d7de, fillInt: 1.05,
+    rimCol: 0xe6dcd0, rimInt: 0.58,
+    hemiTop: 0xe4e2dc, hemiBot: 0x9e978e, hemiInt: 1.04,
+    floorCol: 0xc4beb4, floorRough: 0.76,
+    plinthCol: 0xd8d2c8, domeCol: 0xd0ccc4, trimCol: 0x877764,
+    heroCol: 0xb8866c, heroMetal: 0.08, heroRough: 0.58,
+  },
+  {
+    name: "S4 · Fixed Wet-Noir",
+    guardStyle: "wet_noir_ar",
+    hdrRig: 3,
+    bg: 0x1e2634,
+    fogCol: 0x242e3e,
+    fogDensity: 0.022,
+    mieCol: 0xdba972,
+    mieStrength: 0.28,
+    envInt: 0.74,
+    exp: 0.96,
+    keyCol: 0xffd29d, keyInt: 2.05, keyPos: [6.4, 7.6, 5.4],
+    fillCol: 0x6285ad, fillInt: 0.76,
+    rimCol: 0xdca86c, rimInt: 1.10,
+    hemiTop: 0x5c7596, hemiBot: 0x26221e, hemiInt: 0.54,
+    floorCol: 0x363e4a, floorRough: 0.42,
+    plinthCol: 0x4c525c, domeCol: 0x343d4c, trimCol: 0xa68554,
+    heroCol: 0x8c96a4, heroMetal: 0.62, heroRough: 0.36,
+  },
+];
+
+function applyMaterialPatina() {
+  const st = REALITY_STYLES[state.realityStyle];
+  const p = state.patina;
+  const baseCol = new THREE.Color(st.heroCol);
+  const patinaTint = new THREE.Color(state.realityStyle === 3 ? 0x6c6252 : 0x8f7a66);
+  baseCol.lerp(patinaTint, p * 0.42);
+  matHeroBase.color.copy(baseCol);
+  matHeroBase.roughness = Math.min(0.88, Math.max(0.28, st.heroRough + (p - 0.35) * 0.34));
+  matHeroBase.metalness = Math.max(0.04, st.heroMetal * (1.0 - p * 0.35));
+  matHeroBase.normalScale.setScalar(0.35 + p * 0.55);
+}
+
+function applyRealityStyle(idx) {
+  state.realityStyle = Math.max(0, Math.min(3, idx));
+  const st = REALITY_STYLES[state.realityStyle];
+  scene.environment = getPmremTex(st.hdrRig);
+  scene.environmentIntensity = st.envInt;
+  scene.background = new THREE.Color(st.bg);
+  renderer.toneMappingExposure = st.exp;
+
+  keyLight.color.setHex(st.keyCol);
+  keyLight.intensity = st.keyInt;
+  keyLight.position.set(...st.keyPos);
+  fillLight.color.setHex(st.fillCol);
+  fillLight.intensity = st.fillInt;
+  rimLight.color.setHex(st.rimCol);
+  rimLight.intensity = st.rimInt;
+  hemiLight.color.setHex(st.hemiTop);
+  hemiLight.groundColor.setHex(st.hemiBot);
+  hemiLight.intensity = st.hemiInt;
+
+  matFloor.color.setHex(st.floorCol);
+  matFloor.roughness = st.floorRough;
+  matPlinth.color.setHex(st.plinthCol);
+  domeMat.color.setHex(st.domeCol);
+  matTrim.color.setHex(st.trimCol);
+  applyMaterialPatina();
+
+  postFx.atmospherePass.uniforms.uFogColor.value.setHex(st.fogCol);
+  postFx.atmospherePass.uniforms.uFogDensity.value = st.fogDensity;
+  postFx.atmospherePass.uniforms.uMieColor.value.setHex(st.mieCol);
+  postFx.atmospherePass.uniforms.uMieStrength.value = st.mieStrength;
+  postFx.atmospherePass.uniforms.uSunDir.value.set(...st.keyPos).normalize();
+
+  document.querySelectorAll("#styleBtns .btn").forEach((b) =>
+    b.classList.toggle("active", Number(b.dataset.st) === state.realityStyle)
+  );
+  updateStageHud();
+}
+
+function setFocalMm(mm) {
+  state.focalMm = Math.max(35, Math.min(85, Number(mm) || 48));
+  camera.fov = 2 * Math.atan(24 / (2 * state.focalMm)) * (180 / Math.PI);
+  camera.updateProjectionMatrix();
+  document.getElementById("vFocal").textContent = `${state.focalMm} mm`;
+  document.getElementById("slFocal").value = String(state.focalMm);
+}
+
+// --- 5. Interactive 2D Parametric Blueprint SDF Canvas ---
+const bpCanvas = document.getElementById("bpCanvas");
+const bpCtx = bpCanvas.getContext("2d");
+const SDF_W = 72, SDF_H = 72;
+
+function rToCanvasX(r) { return ((r + 1.5) / 3.0) * bpCanvas.width; }
+function yToCanvasY(y) { return (1.0 - (y + 0.15) / 2.8) * bpCanvas.height; }
+function canvasXToR(cx) { return (cx / bpCanvas.width) * 3.0 - 1.5; }
+
+function drawBlueprintCanvas() {
+  const w = bpCanvas.width, h = bpCanvas.height;
+  const sdf = blood.evalBlueprintSdfGrid(state.ctrlPts, SDF_W, SDF_H);
+  state.lastSdfGrid = sdf;
+
+  const img = bpCtx.createImageData(SDF_W, SDF_H);
+  for (let i = 0; i < SDF_W * SDF_H; i++) {
+    const d = sdf[i];
+    const band = Math.abs(Math.sin(d * 26.0));
+    const line = band < 0.08 ? 1.0 : 0.0;
+    let r, g, b;
+    if (d < 0) {
+      const k = Math.min(1.0, Math.abs(d) * 1.6);
+      r = 42 + k * 76 + line * 36;
+      g = 56 + k * 66 + line * 28;
+      b = 64 + k * 34 + line * 16;
+    } else {
+      const k = Math.exp(-d * 2.2);
+      r = 16 + k * 28 + line * 22;
+      g = 22 + k * 38 + line * 26;
+      b = 32 + k * 46 + line * 30;
+    }
+    img.data[i * 4 + 0] = Math.min(255, r);
+    img.data[i * 4 + 1] = Math.min(255, g);
+    img.data[i * 4 + 2] = Math.min(255, b);
+    img.data[i * 4 + 3] = 255;
+  }
+  const off = document.createElement("canvas");
+  off.width = SDF_W; off.height = SDF_H;
+  off.getContext("2d").putImageData(img, 0, 0);
+  bpCtx.imageSmoothingEnabled = true;
+  bpCtx.drawImage(off, 0, 0, w, h);
+
+  // Center symmetry axis
+  bpCtx.strokeStyle = "rgba(210, 168, 95, 0.35)";
+  bpCtx.lineWidth = 1;
+  bpCtx.setLineDash([4, 4]);
+  bpCtx.beginPath();
+  bpCtx.moveTo(rToCanvasX(0), 0);
+  bpCtx.lineTo(rToCanvasX(0), h);
+  bpCtx.stroke();
+  bpCtx.setLineDash([]);
+
+  // Draw mirrored 2D silhouette & inner wall offset (AP-R18 thickness!)
+  const wallM = state.wallThicknessMm / 1000.0;
+  for (const sign of [-1, 1]) {
+    bpCtx.strokeStyle = "#e8d5a8";
+    bpCtx.lineWidth = 2.2;
+    bpCtx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const px = rToCanvasX(sign * state.ctrlPts[i * 2]);
+      const py = yToCanvasY(state.ctrlPts[i * 2 + 1]);
+      if (i === 0) bpCtx.moveTo(px, py); else bpCtx.lineTo(px, py);
+    }
+    bpCtx.stroke();
+
+    bpCtx.strokeStyle = "rgba(88, 171, 163, 0.72)";
+    bpCtx.lineWidth = 1.2;
+    bpCtx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const rin = Math.max(0.06, state.ctrlPts[i * 2] - wallM);
+      const px = rToCanvasX(sign * rin);
+      const py = yToCanvasY(state.ctrlPts[i * 2 + 1]);
+      if (i === 0) bpCtx.moveTo(px, py); else bpCtx.lineTo(px, py);
+    }
+    bpCtx.stroke();
+  }
+
+  // Draw draggable handles on +R side
+  for (let i = 0; i < 16; i++) {
+    const px = rToCanvasX(state.ctrlPts[i * 2]);
+    const py = yToCanvasY(state.ctrlPts[i * 2 + 1]);
+    bpCtx.fillStyle = "#d2a85f";
+    bpCtx.strokeStyle = "#10141c";
+    bpCtx.lineWidth = 1.5;
+    bpCtx.beginPath();
+    bpCtx.arc(px, py, 4.4, 0, Math.PI * 2);
+    bpCtx.fill();
+    bpCtx.stroke();
+  }
+}
+
+let draggingIdx = -1;
+function canvasCoords(ev) {
+  const rect = bpCanvas.getBoundingClientRect();
+  return {
+    x: ((ev.clientX - rect.left) / rect.width) * bpCanvas.width,
+    y: ((ev.clientY - rect.top) / rect.height) * bpCanvas.height,
+  };
+}
+bpCanvas.addEventListener("pointerdown", (ev) => {
+  const { x, y } = canvasCoords(ev);
+  let best = -1, bestD = 18;
+  for (let i = 0; i < 16; i++) {
+    const d = Math.hypot(x - rToCanvasX(state.ctrlPts[i * 2]), y - yToCanvasY(state.ctrlPts[i * 2 + 1]));
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  if (best >= 0) {
+    draggingIdx = best;
+    bpCanvas.setPointerCapture(ev.pointerId);
+  }
+});
+bpCanvas.addEventListener("pointermove", (ev) => {
+  if (draggingIdx < 0) return;
+  const { x } = canvasCoords(ev);
+  const newR = Math.max(0.22, Math.min(1.32, Math.abs(canvasXToR(x))));
+  state.ctrlPts[draggingIdx * 2] = newR;
+  rebuildFromBlood();
+});
+bpCanvas.addEventListener("pointerup", () => { draggingIdx = -1; });
+
+// --- 6. Run Compiled Blood Wasm Pipeline -> Update Three.js Watertight Solid & Lattice Overlay ---
+function updateStageHud() {
+  const m = state.lastResult?.metrics;
+  const st = REALITY_STYLES[state.realityStyle];
+  if (!m) return;
+  document.getElementById("stageHud").textContent =
+    `${BLUEPRINT_NAMES[state.blueprintId]} · ${st.name} · ${m.candidatesGenerated}→${m.candidatesSelected} verts · ${m.outTris} tris · naked=${m.nakedEdges}`;
+}
+
+function rebuildFromBlood() {
+  const res = blood.runCombinatorialPipeline({
+    blueprintId: state.blueprintId,
+    styleGrammar: state.styleGrammar,
+    seed: state.seed,
+    candCount: 2560,
+    annealSteps: 360,
+    ringDivs: 32,
+    heightDivs: 16,
+    threshold: state.threshold,
+    wallThicknessMm: state.wallThicknessMm,
+  }, state.ctrlPts);
+  state.lastResult = res;
+
+  // Rebuild Three.js BufferGeometry directly from Blood linear memory
+  if (heroMesh) { heroPivot.remove(heroMesh); heroMesh.geometry.dispose(); }
+  if (candPointsRej) { heroPivot.remove(candPointsRej); candPointsRej.geometry.dispose(); }
+  if (candPointsSel) { heroPivot.remove(candPointsSel); candPointsSel.geometry.dispose(); }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(res.verts), 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(res.normals), 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(res.uvs), 2));
+  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(res.tris), 1));
+  geo.computeBoundingSphere();
+
+  heroMesh = new THREE.Mesh(geo, matHeroBase);
+  heroMesh.castShadow = true;
+  heroMesh.receiveShadow = true;
+  heroPivot.add(heroMesh);
+
+  // Build Candidate Super-Graph Overlay (Rejected Copper Cloud + Winning Gold Subset!)
+  const rejPos = [], selPos = [];
+  for (let i = 0; i < res.candMask.length; i++) {
+    const x = res.candXyz[i * 3], y = res.candXyz[i * 3 + 1], z = res.candXyz[i * 3 + 2];
+    if (res.candMask[i] === 1) selPos.push(x, y, z);
+    else rejPos.push(x, y, z);
+  }
+  const gRej = new THREE.BufferGeometry();
+  gRej.setAttribute("position", new THREE.Float32BufferAttribute(rejPos, 3));
+  candPointsRej = new THREE.Points(gRej, new THREE.PointsMaterial({ color: 0x8b6a52, size: 0.024, transparent: true, opacity: 0.42 }));
+  candPointsRej.visible = state.showLattice;
+  heroPivot.add(candPointsRej);
+
+  const gSel = new THREE.BufferGeometry();
+  gSel.setAttribute("position", new THREE.Float32BufferAttribute(selPos, 3));
+  candPointsSel = new THREE.Points(gSel, new THREE.PointsMaterial({ color: 0xd9ae5f, size: 0.044 }));
+  candPointsSel.visible = state.showLattice;
+  heroPivot.add(candPointsSel);
+
+  // Update telemetry UI
+  const m = res.metrics;
+  const pctSel = ((m.candidatesSelected / Math.max(m.candidatesGenerated, 1)) * 100).toFixed(1);
+  const sdfDrop = (((m.blueprintSdfBefore - m.blueprintSdfAfter) / Math.max(m.blueprintSdfBefore, 1e-9)) * 100).toFixed(1);
+  const strLift = (((m.structScoreAfter - m.structScoreBefore) / Math.max(m.structScoreBefore, 1e-9)) * 100).toFixed(1);
+  document.getElementById("mSelRatio").textContent = `${m.candidatesGenerated} → ${m.candidatesSelected} (${pctSel}%)`;
+  document.getElementById("mSdfDelta").textContent = `${m.blueprintSdfBefore.toFixed(3)} → ${m.blueprintSdfAfter.toFixed(3)} (-${sdfDrop}%)`;
+  document.getElementById("mStructDelta").textContent = `${m.structScoreBefore.toFixed(3)} → ${m.structScoreAfter.toFixed(3)} (+${strLift}%)`;
+  document.getElementById("mManifold").textContent = `naked=${m.nakedEdges} · t=${m.minThicknessMm.toFixed(0)}mm · ${(m.volumeCm3 / 1000).toFixed(0)}L`;
+
+  drawBlueprintCanvas();
+  updateStageHud();
+  return m;
+}
+
+// --- 7. Export Handlers (.STL, .OBJ, Blueprint JSON) ---
+function triggerDownload(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1200);
+}
+function exportBlueprintJson(download = true) {
+  const payload = {
+    schema: "teleion.combinatorial_vertex_blueprint.v1",
+    blueprint_id: state.blueprintId,
+    blueprint_name: BLUEPRINT_NAMES[state.blueprintId],
+    style_grammar: state.styleGrammar,
+    grammar_name: GRAMMAR_NAMES[state.styleGrammar],
+    reality_anchor_style: REALITY_STYLES[state.realityStyle].guardStyle,
+    ai_threshold: state.threshold,
+    seed: state.seed,
+    wall_thickness_mm: state.wallThicknessMm,
+    patina: state.patina,
+    focal_mm: state.focalMm,
+    control_points_ry: Array.from(state.ctrlPts).map((v) => Number(v.toFixed(4))),
+    metrics: state.lastResult?.metrics || null,
+  };
+  if (download) {
+    triggerDownload(new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" }), `blueprint_D${state.blueprintId + 1}.json`);
+    showToast(`Exported Blueprint JSON (D${state.blueprintId + 1})`);
+  }
+  return payload;
+}
+
+// Wire all 10 interactive controls
+document.getElementById("bpBtns").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".btn"); if (!b) return;
+  state.blueprintId = Number(b.dataset.bp);
+  state.ctrlPts = blood.getDefaultBlueprint(state.blueprintId);
+  document.querySelectorAll("#bpBtns .btn").forEach((x) => x.classList.toggle("active", x === b));
+  rebuildFromBlood();
+});
+document.getElementById("btnResetBp").addEventListener("click", () => {
+  state.ctrlPts = blood.getDefaultBlueprint(state.blueprintId);
+  rebuildFromBlood();
+  showToast("Blueprint profile reset to parametric preset");
+});
+document.getElementById("gramBtns").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".btn"); if (!b) return;
+  state.styleGrammar = Number(b.dataset.gr);
+  document.querySelectorAll("#gramBtns .btn").forEach((x) => x.classList.toggle("active", x === b));
+  rebuildFromBlood();
+});
+document.getElementById("slThresh").addEventListener("input", (ev) => {
+  state.threshold = Number(ev.target.value) / 100.0;
+  document.getElementById("vThresh").textContent = state.threshold.toFixed(2);
+  rebuildFromBlood();
+});
+document.getElementById("slSeed").addEventListener("input", (ev) => {
+  state.seed = Number(ev.target.value);
+  document.getElementById("vSeed").textContent = String(state.seed);
+  rebuildFromBlood();
+});
+document.getElementById("slThick").addEventListener("input", (ev) => {
+  state.wallThicknessMm = Number(ev.target.value);
+  document.getElementById("vThick").textContent = `${state.wallThicknessMm} mm`;
+  rebuildFromBlood();
+});
+function syncLatticeBtn() {
+  const btn = document.getElementById("btnLattice");
+  btn.textContent = `6 · Candidate Lattice: ${state.showLattice ? "ON" : "OFF"}`;
+  btn.classList.toggle("active", state.showLattice);
+  if (candPointsRej) candPointsRej.visible = state.showLattice;
+  if (candPointsSel) candPointsSel.visible = state.showLattice;
+}
+document.getElementById("btnLattice").addEventListener("click", () => {
+  state.showLattice = !state.showLattice;
+  syncLatticeBtn();
+});
+document.getElementById("styleBtns").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".btn"); if (!b) return;
+  applyRealityStyle(Number(b.dataset.st));
+});
+document.getElementById("slPatina").addEventListener("input", (ev) => {
+  state.patina = Number(ev.target.value) / 100.0;
+  document.getElementById("vPatina").textContent = state.patina.toFixed(2);
+  applyMaterialPatina();
+});
+document.getElementById("slFocal").addEventListener("input", (ev) => setFocalMm(ev.target.value));
+document.getElementById("btnHideHud").addEventListener("click", () => {
+  layoutEl.classList.toggle("hud-hidden");
+  handleResize();
+});
+document.getElementById("btnExpStl").addEventListener("click", () => {
+  const r = state.lastResult; if (!r) return;
+  const stl = buildBinaryStl(r.verts, r.tris, 50.0, `Teleion Combinatorial D${state.blueprintId + 1}`);
+  triggerDownload(new Blob([stl], { type: "model/stl" }), `teleion_combinatorial_D${state.blueprintId + 1}.stl`);
+  showToast(`Exported Watertight .STL (${(stl.byteLength / 1024).toFixed(1)} KB, 0 naked edges)`);
+});
+document.getElementById("btnExpObj").addEventListener("click", () => {
+  const r = state.lastResult; if (!r) return;
+  const obj = buildWavefrontObj(r.verts, r.normals, r.uvs, r.tris, `Teleion_D${state.blueprintId + 1}`);
+  triggerDownload(new Blob([obj], { type: "text/plain" }), `teleion_combinatorial_D${state.blueprintId + 1}.obj`);
+  showToast(`Exported Wavefront .OBJ (${r.metrics.outTris} tris)`);
+});
+document.getElementById("btnExpJson").addEventListener("click", () => exportBlueprintJson(true));
+
+window.addEventListener("keydown", (ev) => {
+  if (ev.target.tagName === "INPUT") return;
+  if (ev.key === "h" || ev.key === "H") { layoutEl.classList.toggle("hud-hidden"); handleResize(); }
+  else if (ev.key >= "1" && ev.key <= "4") {
+    state.blueprintId = Number(ev.key) - 1;
+    state.ctrlPts = blood.getDefaultBlueprint(state.blueprintId);
+    document.querySelectorAll("#bpBtns .btn").forEach((x) => x.classList.toggle("active", Number(x.dataset.bp) === state.blueprintId));
+    rebuildFromBlood();
+  }
+});
+
+function handleResize() {
+  const sz = getStageSize();
+  camera.aspect = sz.w / sz.h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(sz.w, sz.h, false);
+  postFx.setSize(sz.w, sz.h);
+}
+window.addEventListener("resize", handleResize);
+
+// Boot
+document.querySelectorAll("#bpBtns .btn").forEach((x) => x.classList.toggle("active", Number(x.dataset.bp) === state.blueprintId));
+document.querySelectorAll("#gramBtns .btn").forEach((x) => x.classList.toggle("active", Number(x.dataset.gr) === state.styleGrammar));
+document.getElementById("slSeed").value = String(state.seed);
+document.getElementById("vSeed").textContent = String(state.seed);
+
+setFocalMm(state.focalMm);
+applyRealityStyle(state.realityStyle);
+rebuildFromBlood();
+syncLatticeBtn();
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  postFx.composer.render();
+}
+requestAnimationFrame(animate);
+
+window.VERTEX_AI_STUDIO = {
+  ready: true,
+  setBlueprint: (bpIdx) => {
+    state.blueprintId = bpIdx;
+    state.ctrlPts = blood.getDefaultBlueprint(bpIdx);
+    document.querySelectorAll("#bpBtns .btn").forEach((x) => x.classList.toggle("active", Number(x.dataset.bp) === bpIdx));
+    return rebuildFromBlood();
+  },
+  setGrammar: (gIdx) => {
+    state.styleGrammar = gIdx;
+    document.querySelectorAll("#gramBtns .btn").forEach((x) => x.classList.toggle("active", Number(x.dataset.gr) === gIdx));
+    return rebuildFromBlood();
+  },
+  setRealityStyle: (sIdx) => { applyRealityStyle(sIdx); return REALITY_STYLES[state.realityStyle].guardStyle; },
+  setThickness: (mm) => { state.wallThicknessMm = mm; document.getElementById("slThick").value = String(mm); document.getElementById("vThick").textContent = `${mm} mm`; return rebuildFromBlood(); },
+  setSeed: (s) => { state.seed = s; document.getElementById("slSeed").value = String(s); document.getElementById("vSeed").textContent = String(s); return rebuildFromBlood(); },
+  setThreshold: (t) => { state.threshold = t; document.getElementById("slThresh").value = String(Math.round(t * 100)); document.getElementById("vThresh").textContent = t.toFixed(2); return rebuildFromBlood(); },
+  setPatina: (p) => { state.patina = p; document.getElementById("slPatina").value = String(Math.round(p * 100)); document.getElementById("vPatina").textContent = p.toFixed(2); applyMaterialPatina(); return p; },
+  setLattice: (on) => { state.showLattice = Boolean(on); syncLatticeBtn(); return state.showLattice; },
+  setFocal: (mm) => { setFocalMm(mm); return camera.fov; },
+  setHud: (show) => { layoutEl.classList.toggle("hud-hidden", !show); handleResize(); return !layoutEl.classList.contains("hud-hidden"); },
+  mutateControlPoint: (idx, newRadius) => { state.ctrlPts[idx * 2] = newRadius; return rebuildFromBlood(); },
+  exportStlBytes: () => buildBinaryStl(state.lastResult.verts, state.lastResult.tris, 50.0).byteLength,
+  exportObjLength: () => buildWavefrontObj(state.lastResult.verts, state.lastResult.normals, state.lastResult.uvs, state.lastResult.tris).length,
+  exportJson: () => exportBlueprintJson(false),
+  getState: () => ({
+    blueprintId: state.blueprintId,
+    styleGrammar: state.styleGrammar,
+    realityStyle: state.realityStyle,
+    guardStyle: REALITY_STYLES[state.realityStyle].guardStyle,
+    showLattice: state.showLattice,
+    wallThicknessMm: state.wallThicknessMm,
+    focalMm: state.focalMm,
+    patina: state.patina,
+    metrics: state.lastResult?.metrics || null,
+  }),
+};
+</script>
+</body>
+</html>

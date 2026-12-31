@@ -1,0 +1,766 @@
+// Wave 30A — TeleionBloodEngine 3D Rigid-Body & Collision Physics, Exact Physics.Raycast, and Unity Lifecycle Step
+namespace blood_unity_engine
+
+// Event types written to events_out (4 i32s per event: [type, entity_id, other_id, extra]):
+pub fn ev_awake() -> i32 { 1 }
+pub fn ev_start() -> i32 { 2 }
+pub fn ev_fixed_update() -> i32 { 3 }
+pub fn ev_update() -> i32 { 4 }
+pub fn ev_late_update() -> i32 { 5 }
+pub fn ev_collision_enter() -> i32 { 6 }
+pub fn ev_audio_trigger() -> i32 { 7 }
+pub fn ev_on_destroy() -> i32 { 8 }
+
+pub fn push_event(mut events_out: [i32], cursor: i32, ev_type: i32, eid: i32, other_id: i32, extra: i32) -> i32 {
+    let cap = (events_out.len() / 4u64).to_i32()
+    if cursor < 0 || cursor >= cap { return cursor }
+    let base = cursor.to_u64() * 4u64
+    events_out[base + 0u64] = ev_type
+    events_out[base + 1u64] = eid
+    events_out[base + 2u64] = other_id
+    events_out[base + 3u64] = extra
+    cursor + 1
+}
+
+/// Apply continuous force (is_impulse == 0) or instantaneous velocity impulse (is_impulse != 0).
+pub fn add_force_impl(
+    mut ef: [f64],
+    ei: [i32],
+    entity_id: i32,
+    fx: f64, fy: f64, fz: f64,
+    is_impulse: i32
+) -> i32 {
+    if ef.len() < 6144u64 || ei.len() < 1024u64 || !valid_eid(entity_id) { return -1 }
+    let ib = entity_id.to_u64() * ei_stride()
+    if ei[ib + 0u64] == 0 { return -1 }
+    let fl = ei[ib + 6u64]
+    if !has_flag(fl, flag_rigidbody()) || has_flag(fl, flag_rb_kinematic()) { return 0 }
+    let fb = entity_id.to_u64() * ef_stride()
+    let inv_m = ef[fb + 65u64]
+    if is_impulse != 0 {
+        ef[fb + 52u64] += fx * inv_m
+        ef[fb + 53u64] += fy * inv_m
+        ef[fb + 54u64] += fz * inv_m
+    } else {
+        ef[fb + 58u64] += fx
+        ef[fb + 59u64] += fy
+        ef[fb + 60u64] += fz
+    }
+    0
+}
+
+fn world_collider_center(ef: [f64], fb: u64) -> Vec3 {
+    mat4_transform_point(ef, fb + 20u64, ef[fb + 70u64], ef[fb + 71u64], ef[fb + 72u64])
+}
+
+fn world_sphere_radius(ef: [f64], fb: u64) -> f64 {
+    let sx = std.f64.abs(ef[fb + 17u64])
+    let sy = std.f64.abs(ef[fb + 18u64])
+    let sz = std.f64.abs(ef[fb + 19u64])
+    let m = if sx > sy { sx } else { sy }
+    let ms = if m > sz { m } else { sz }
+    ef[fb + 73u64] * ms
+}
+
+fn world_aabb_half(ef: [f64], fb: u64) -> Vec3 {
+    Vec3 {
+        x: ef[fb + 74u64] * std.f64.abs(ef[fb + 17u64]),
+        y: ef[fb + 75u64] * std.f64.abs(ef[fb + 18u64]),
+        z: ef[fb + 76u64] * std.f64.abs(ef[fb + 19u64]),
+    }
+}
+
+fn maybe_trigger_collision_audio(
+    wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    eid: i32,
+    impact_speed: f64,
+    mut events_out: [i32],
+    cursor: i32
+) -> i32 {
+    if impact_speed < 0.35 || !valid_eid(eid) { return cursor }
+    let ib = eid.to_u64() * ei_stride()
+    let fl = ei[ib + 6u64]
+    if has_flag(fl, flag_audio()) && has_flag(fl, flag_audio_on_collision()) {
+        let fb = eid.to_u64() * ef_stride()
+        ef[fb + 88u64] = wf[0u64]
+        ei[ib + 6u64] = set_flag(fl, flag_audio_playing())
+        wi[7u64] += 1
+        let speed_cm = (impact_speed * 100.0).to_i32()
+        return push_event(mut events_out, cursor, ev_audio_trigger(), eid, ei[ib + 9u64], speed_cm)
+    }
+    cursor
+}
+
+fn resolve_pair_contact(
+    wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    a: u64, b: u64,
+    nx: f64, ny: f64, nz: f64,
+    penetration: f64,
+    mut events_out: [i32],
+    cursor_in: i32
+) -> i32 {
+    let cur = cursor_in
+    let aib = a * ei_stride()
+    let bib = b * ei_stride()
+    let afb = a * ef_stride()
+    let bfb = b * ef_stride()
+    let afl = ei[aib + 6u64]
+    let bfl = ei[bib + 6u64]
+
+    let is_trig = has_flag(afl, flag_col_trigger()) || has_flag(bfl, flag_col_trigger())
+    wi[6u64] += 1
+    cur = push_event(mut events_out, cur, ev_collision_enter(), a.to_i32(), b.to_i32(), if is_trig { 1 } else { 0 })
+    if is_trig { return cur }
+
+    let a_dyn = has_flag(afl, flag_rigidbody()) && !has_flag(afl, flag_rb_kinematic())
+    let b_dyn = has_flag(bfl, flag_rigidbody()) && !has_flag(bfl, flag_rb_kinematic())
+    let inv_a = if a_dyn { ef[afb + 65u64] } else { 0.0 }
+    let inv_b = if b_dyn { ef[bfb + 65u64] } else { 0.0 }
+    let inv_sum = inv_a + inv_b
+    if inv_sum <= 1.0e-12 { return cur }
+
+    // Positional correction (normal points from A -> B)
+    let corr = (penetration / inv_sum) * 0.92
+    if a_dyn {
+        ef[afb + 0u64] -= nx * corr * inv_a
+        ef[afb + 1u64] -= ny * corr * inv_a
+        ef[afb + 2u64] -= nz * corr * inv_a
+    }
+    if b_dyn {
+        ef[bfb + 0u64] += nx * corr * inv_b
+        ef[bfb + 1u64] += ny * corr * inv_b
+        ef[bfb + 2u64] += nz * corr * inv_b
+    }
+
+    // Relative velocity along contact normal (B relative to A)
+    let rvx = (if b_dyn { ef[bfb + 52u64] } else { 0.0 }) - (if a_dyn { ef[afb + 52u64] } else { 0.0 })
+    let rvy = (if b_dyn { ef[bfb + 53u64] } else { 0.0 }) - (if a_dyn { ef[afb + 53u64] } else { 0.0 })
+    let rvz = (if b_dyn { ef[bfb + 54u64] } else { 0.0 }) - (if a_dyn { ef[afb + 54u64] } else { 0.0 })
+    let vn = rvx * nx + rvy * ny + rvz * nz
+    if vn < 0.0 {
+        let ra = ef[afb + 68u64]
+        let rb = ef[bfb + 68u64]
+        let e = if ra > rb { ra } else { rb }
+        let j = -(1.0 + e) * vn / inv_sum
+        if a_dyn {
+            ef[afb + 52u64] -= j * inv_a * nx
+            ef[afb + 53u64] -= j * inv_a * ny
+            ef[afb + 54u64] -= j * inv_a * nz
+        }
+        if b_dyn {
+            ef[bfb + 52u64] += j * inv_b * nx
+            ef[bfb + 53u64] += j * inv_b * ny
+            ef[bfb + 54u64] += j * inv_b * nz
+        }
+        let imp_spd = -vn
+        cur = maybe_trigger_collision_audio(wf, mut wi, mut ef, mut ei, a.to_i32(), imp_spd, mut events_out, cur)
+        cur = maybe_trigger_collision_audio(wf, mut wi, mut ef, mut ei, b.to_i32(), imp_spd, mut events_out, cur)
+    }
+    cur
+}
+
+fn step_physics_substep(
+    wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    fdt: f64,
+    mut events_out: [i32],
+    cursor_in: i32
+) -> i32 {
+    let cur = cursor_in
+    let gx = wf[6u64]
+    let gy = wf[7u64]
+    let gz = wf[8u64]
+
+    // 1. Semi-implicit Euler rigid-body linear & angular integration
+    for i in 0u64..64u64 {
+        let eid = i.to_i32()
+        if !is_entity_active_in_hierarchy(ei, eid) { continue }
+        let ib = i * ei_stride()
+        let fl = ei[ib + 6u64]
+        if !has_flag(fl, flag_rigidbody()) || has_flag(fl, flag_rb_kinematic()) { continue }
+
+        let fb = i * ef_stride()
+        let inv_m = ef[fb + 65u64]
+        let ax = ef[fb + 58u64] * inv_m + (if has_flag(fl, flag_rb_gravity()) { gx } else { 0.0 })
+        let ay = ef[fb + 59u64] * inv_m + (if has_flag(fl, flag_rb_gravity()) { gy } else { 0.0 })
+        let az = ef[fb + 60u64] * inv_m + (if has_flag(fl, flag_rb_gravity()) { gz } else { 0.0 })
+
+        let lin_damp = std.f64.clamp(1.0 - ef[fb + 66u64] * fdt, 0.0, 1.0)
+        ef[fb + 52u64] = (ef[fb + 52u64] + ax * fdt) * lin_damp
+        ef[fb + 53u64] = (ef[fb + 53u64] + ay * fdt) * lin_damp
+        ef[fb + 54u64] = (ef[fb + 54u64] + az * fdt) * lin_damp
+
+        ef[fb + 0u64] += ef[fb + 52u64] * fdt
+        ef[fb + 1u64] += ef[fb + 53u64] * fdt
+        ef[fb + 2u64] += ef[fb + 54u64] * fdt
+
+        // Angular velocity + quaternion derivative: q' = normalize(q + 0.5 * dt * (omega, 0) * q)
+        let ang_damp = std.f64.clamp(1.0 - ef[fb + 67u64] * fdt, 0.0, 1.0)
+        ef[fb + 55u64] = (ef[fb + 55u64] + ef[fb + 61u64] * inv_m * fdt) * ang_damp
+        ef[fb + 56u64] = (ef[fb + 56u64] + ef[fb + 62u64] * inv_m * fdt) * ang_damp
+        ef[fb + 57u64] = (ef[fb + 57u64] + ef[fb + 63u64] * inv_m * fdt) * ang_damp
+
+        let q = Quat { x: ef[fb + 3u64], y: ef[fb + 4u64], z: ef[fb + 5u64], w: ef[fb + 6u64] }
+        let omega = Quat { x: ef[fb + 55u64], y: ef[fb + 56u64], z: ef[fb + 57u64], w: 0.0 }
+        let dq = quat_mul(omega, q)
+        let qn = quat_normalize(Quat {
+            x: q.x + 0.5 * fdt * dq.x,
+            y: q.y + 0.5 * fdt * dq.y,
+            z: q.z + 0.5 * fdt * dq.z,
+            w: q.w + 0.5 * fdt * dq.w,
+        })
+        ef[fb + 3u64] = qn.x
+        ef[fb + 4u64] = qn.y
+        ef[fb + 5u64] = qn.z
+        ef[fb + 6u64] = qn.w
+
+        // Clear accumulated forces & torques
+        ef[fb + 58u64] = 0.0
+        ef[fb + 59u64] = 0.0
+        ef[fb + 60u64] = 0.0
+        ef[fb + 61u64] = 0.0
+        ef[fb + 62u64] = 0.0
+        ef[fb + 63u64] = 0.0
+    }
+
+    update_transforms_impl(mut ef, mut ei)
+
+    // 2. Ground Plane Collision (y = wf[9])
+    if wi[4u64] != 0 {
+        let ground_y = wf[9u64]
+        let ground_rest = wf[10u64]
+        let ground_fric = wf[11u64]
+        for i in 0u64..64u64 {
+            let eid = i.to_i32()
+            if !is_entity_active_in_hierarchy(ei, eid) { continue }
+            let ib = i * ei_stride()
+            let fl = ei[ib + 6u64]
+            if !has_flag(fl, flag_rigidbody()) || has_flag(fl, flag_rb_kinematic()) { continue }
+            if !has_flag(fl, flag_collider()) { continue }
+            let ctype = ei[ib + 7u64]
+            if ctype == 0 { continue }
+
+            let fb = i * ef_stride()
+            let c = world_collider_center(ef, fb)
+            let half_h = if ctype == 1 {
+                world_sphere_radius(ef, fb)
+            } else {
+                world_aabb_half(ef, fb).y
+            }
+            let bottom = c.y - half_h
+            if bottom < ground_y {
+                let pen = ground_y - bottom
+                let is_trig = has_flag(fl, flag_col_trigger())
+                wi[6u64] += 1
+                cur = push_event(mut events_out, cur, ev_collision_enter(), eid, -1, if is_trig { 1 } else { 0 })
+                if !is_trig {
+                    ef[fb + 1u64] += pen
+                    let vy = ef[fb + 53u64]
+                    if vy < 0.0 {
+                        let e_ent = ef[fb + 68u64]
+                        let rest = if e_ent > ground_rest { e_ent } else { ground_rest }
+                        ef[fb + 53u64] = -vy * rest
+                        let fr = std.f64.clamp(1.0 - (ef[fb + 69u64] + ground_fric) * 0.5, 0.0, 1.0)
+                        ef[fb + 52u64] *= fr
+                        ef[fb + 54u64] *= fr
+                        cur = maybe_trigger_collision_audio(wf, mut wi, mut ef, mut ei, eid, -vy, mut events_out, cur)
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. Pairwise Sphere/AABB Collision Detection & Impulse Resolution
+    for i in 0u64..64u64 {
+        let aid = i.to_i32()
+        if !is_entity_active_in_hierarchy(ei, aid) { continue }
+        let aib = i * ei_stride()
+        if !has_flag(ei[aib + 6u64], flag_collider()) { continue }
+        let atype = ei[aib + 7u64]
+        if atype == 0 { continue }
+
+        for j in (i + 1u64)..64u64 {
+            let bid = j.to_i32()
+            if !is_entity_active_in_hierarchy(ei, bid) { continue }
+            let bib = j * ei_stride()
+            if !has_flag(ei[bib + 6u64], flag_collider()) { continue }
+            let btype = ei[bib + 7u64]
+            if btype == 0 { continue }
+
+            let afb = i * ef_stride()
+            let bfb = j * ef_stride()
+            let ca = world_collider_center(ef, afb)
+            let cb = world_collider_center(ef, bfb)
+
+            if atype == 1 && btype == 1 {
+                // Sphere - Sphere
+                let ra = world_sphere_radius(ef, afb)
+                let rb = world_sphere_radius(ef, bfb)
+                let dx = cb.x - ca.x
+                let dy = cb.y - ca.y
+                let dz = cb.z - ca.z
+                let d2 = dx * dx + dy * dy + dz * dz
+                let rsum = ra + rb
+                if d2 < rsum * rsum {
+                    let d = std.f64.sqrt(d2)
+                    let nx = if d > 1.0e-12 { dx / d } else { 0.0 }
+                    let ny = if d > 1.0e-12 { dy / d } else { 1.0 }
+                    let nz = if d > 1.0e-12 { dz / d } else { 0.0 }
+                    cur = resolve_pair_contact(wf, mut wi, mut ef, mut ei, i, j, nx, ny, nz, rsum - d, mut events_out, cur)
+                }
+            } else if atype == 2 && btype == 2 {
+                // AABB - AABB
+                let ha = world_aabb_half(ef, afb)
+                let hb = world_aabb_half(ef, bfb)
+                let dx = cb.x - ca.x
+                let dy = cb.y - ca.y
+                let dz = cb.z - ca.z
+                let ox = (ha.x + hb.x) - std.f64.abs(dx)
+                let oy = (ha.y + hb.y) - std.f64.abs(dy)
+                let oz = (ha.z + hb.z) - std.f64.abs(dz)
+                if ox > 0.0 && oy > 0.0 && oz > 0.0 {
+                    if ox <= oy && ox <= oz {
+                        let s = if dx < 0.0 { -1.0 } else { 1.0 }
+                        cur = resolve_pair_contact(wf, mut wi, mut ef, mut ei, i, j, s, 0.0, 0.0, ox, mut events_out, cur)
+                    } else if oy <= ox && oy <= oz {
+                        let s = if dy < 0.0 { -1.0 } else { 1.0 }
+                        cur = resolve_pair_contact(wf, mut wi, mut ef, mut ei, i, j, 0.0, s, 0.0, oy, mut events_out, cur)
+                    } else {
+                        let s = if dz < 0.0 { -1.0 } else { 1.0 }
+                        cur = resolve_pair_contact(wf, mut wi, mut ef, mut ei, i, j, 0.0, 0.0, s, oz, mut events_out, cur)
+                    }
+                }
+            } else {
+                // Sphere - AABB (normalize so s_idx is sphere, b_idx is box)
+                let s_is_a = atype == 1
+                let sc = if s_is_a { ca } else { cb }
+                let bc = if s_is_a { cb } else { ca }
+                let sr = if s_is_a { world_sphere_radius(ef, afb) } else { world_sphere_radius(ef, bfb) }
+                let bh = if s_is_a { world_aabb_half(ef, bfb) } else { world_aabb_half(ef, afb) }
+                let cx = std.f64.clamp(sc.x, bc.x - bh.x, bc.x + bh.x)
+                let cy = std.f64.clamp(sc.y, bc.y - bh.y, bc.y + bh.y)
+                let cz = std.f64.clamp(sc.z, bc.z - bh.z, bc.z + bh.z)
+                let dx = sc.x - cx
+                let dy = sc.y - cy
+                let dz = sc.z - cz
+                let d2 = dx * dx + dy * dy + dz * dz
+                if d2 < sr * sr {
+                    let d = std.f64.sqrt(d2)
+                    // Normal from sphere -> box if s_is_a, else box -> sphere
+                    let snx = if d > 1.0e-12 { dx / d } else { 0.0 }
+                    let sny = if d > 1.0e-12 { dy / d } else { 1.0 }
+                    let snz = if d > 1.0e-12 { dz / d } else { 0.0 }
+                    let pen = sr - d
+                    if s_is_a {
+                        cur = resolve_pair_contact(wf, mut wi, mut ef, mut ei, i, j, -snx, -sny, -snz, pen, mut events_out, cur)
+                    } else {
+                        cur = resolve_pair_contact(wf, mut wi, mut ef, mut ei, i, j, snx, sny, snz, pen, mut events_out, cur)
+                    }
+                }
+            }
+        }
+    }
+
+    update_transforms_impl(mut ef, mut ei)
+    cur
+}
+
+/// Execute one deterministic Unity-style frame tick (Awake -> Start -> FixedUpdate+Physics -> Update -> Transforms -> LateUpdate -> DestroyFlush).
+pub fn step_frame_impl(
+    mut wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    raw_dt: f64,
+    mut events_out: [i32]
+) -> i32 {
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 {
+        return -1
+    }
+    let cur: i32 = 0
+
+    // 1. Awake
+    for i in 0u64..64u64 {
+        let eid = i.to_i32()
+        if !is_entity_active_in_hierarchy(ei, eid) { continue }
+        let ib = i * ei_stride()
+        let fl = ei[ib + 6u64]
+        if !has_flag(fl, flag_awake_called()) {
+            ei[ib + 6u64] = set_flag(fl, flag_awake_called())
+            cur = push_event(mut events_out, cur, ev_awake(), eid, 0, 0)
+            if has_flag(fl, flag_audio()) && has_flag(fl, flag_audio_on_awake()) {
+                ef[i * ef_stride() + 88u64] = wf[0u64]
+                ei[ib + 6u64] = set_flag(ei[ib + 6u64], flag_audio_playing())
+                wi[7u64] += 1
+                cur = push_event(mut events_out, cur, ev_audio_trigger(), eid, ei[ib + 9u64], 100)
+            }
+        }
+    }
+
+    // 2. Start
+    for i in 0u64..64u64 {
+        let eid = i.to_i32()
+        if !is_entity_active_in_hierarchy(ei, eid) { continue }
+        let ib = i * ei_stride()
+        let fl = ei[ib + 6u64]
+        if !has_flag(fl, flag_start_called()) {
+            ei[ib + 6u64] = set_flag(fl, flag_start_called())
+            cur = push_event(mut events_out, cur, ev_start(), eid, 0, 0)
+        }
+    }
+
+    // 3. Time advance & FixedUpdate physics accumulator
+    let dt_clamped = std.f64.clamp(raw_dt, 0.0, 0.25)
+    let ts = std.f64.clamp(wf[4u64], 0.0, 10.0)
+    let dt = dt_clamped * ts
+    wf[2u64] = dt
+    wf[0u64] += dt
+    wi[2u64] += 1
+
+    let fdt = if wf[3u64] > 1.0e-5 { wf[3u64] } else { 0.02 }
+    wf[5u64] += dt
+
+    let substeps: i32 = 0
+    while wf[5u64] + 1.0e-12 >= fdt && substeps < 8 {
+        wf[5u64] -= fdt
+        if wf[5u64] < 0.0 { wf[5u64] = 0.0 }
+        wf[1u64] += fdt
+        wi[3u64] += 1
+        substeps += 1
+
+        for i in 0u64..64u64 {
+            let eid = i.to_i32()
+            if is_entity_active_in_hierarchy(ei, eid) {
+                cur = push_event(mut events_out, cur, ev_fixed_update(), eid, wi[3u64], 0)
+            }
+        }
+        cur = step_physics_substep(wf, mut wi, mut ef, mut ei, fdt, mut events_out, cur)
+    }
+
+    // 4. Update
+    for i in 0u64..64u64 {
+        let eid = i.to_i32()
+        if is_entity_active_in_hierarchy(ei, eid) {
+            cur = push_event(mut events_out, cur, ev_update(), eid, wi[2u64], 0)
+        }
+    }
+
+    // 5. Transform synchronization
+    update_transforms_impl(mut ef, mut ei)
+
+    // 6. LateUpdate
+    for i in 0u64..64u64 {
+        let eid = i.to_i32()
+        if is_entity_active_in_hierarchy(ei, eid) {
+            cur = push_event(mut events_out, cur, ev_late_update(), eid, wi[2u64], 0)
+        }
+    }
+
+    // 7. End-of-frame Destroy flush
+    let freed_any = false
+    for i in 0u64..64u64 {
+        let ib = i * ei_stride()
+        if ei[ib + 0u64] != 0 && has_flag(ei[ib + 6u64], flag_destroy_pending()) {
+            cur = push_event(mut events_out, cur, ev_on_destroy(), i.to_i32(), 0, 0)
+            ei[ib + 0u64] = 0
+            ei[ib + 1u64] = 0
+            ei[ib + 3u64] = -1
+            ei[ib + 6u64] = 0
+            freed_any = true
+        }
+    }
+    if freed_any {
+        recount_alive(mut wi, ei)
+    }
+
+    cur
+}
+
+fn layer_in_mask(layer: i32, mask: i32) -> bool {
+    if mask == -1 { return true }
+    let l = if layer < 0 { 0 } else if layer > 30 { 30 } else { layer }
+    let bit: i32 = 1
+    let k: i32 = 0
+    while k < l {
+        bit = bit * 2
+        k += 1
+    }
+    has_flag(mask, bit)
+}
+
+/// Exact analytical Physics.Raycast against active Sphere & AABB colliders (and optional ground plane).
+pub fn physics_raycast_impl(
+    wf: [f64],
+    wi: [i32],
+    ef: [f64],
+    ei: [i32],
+    ox: f64, oy: f64, oz: f64,
+    dx_in: f64, dy_in: f64, dz_in: f64,
+    max_dist: f64,
+    layer_mask: i32,
+    include_ground: i32,
+    mut out_hit: RaycastHit
+) -> i32 {
+    out_hit.hit = 0
+    out_hit.entity_id = -1
+    out_hit.distance = 0.0
+    out_hit.px = 0.0
+    out_hit.py = 0.0
+    out_hit.pz = 0.0
+    out_hit.nx = 0.0
+    out_hit.ny = 1.0
+    out_hit.nz = 0.0
+
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 {
+        return 0
+    }
+    let dlen = std.f64.sqrt(dx_in * dx_in + dy_in * dy_in + dz_in * dz_in)
+    if dlen <= 1.0e-15 || max_dist <= 0.0 { return 0 }
+    let dx = dx_in / dlen
+    let dy = dy_in / dlen
+    let dz = dz_in / dlen
+
+    let best_t = max_dist + 1.0
+    let best_id: i32 = -1
+    let best_nx: f64 = 0.0
+    let best_ny: f64 = 1.0
+    let best_nz: f64 = 0.0
+    let found = false
+
+    // Ground plane intersection (entity_id = -1)
+    if include_ground != 0 && wi[4u64] != 0 && std.f64.abs(dy) > 1.0e-12 {
+        let tg = (wf[9u64] - oy) / dy
+        if tg >= 0.0 && tg <= max_dist && tg < best_t {
+            best_t = tg
+            best_id = -1
+            best_nx = 0.0
+            best_ny = if dy < 0.0 { 1.0 } else { -1.0 }
+            best_nz = 0.0
+            found = true
+        }
+    }
+
+    for i in 0u64..64u64 {
+        let eid = i.to_i32()
+        if !is_entity_active_in_hierarchy(ei, eid) { continue }
+        let ib = i * ei_stride()
+        if !has_flag(ei[ib + 6u64], flag_collider()) { continue }
+        if !layer_in_mask(ei[ib + 5u64], layer_mask) { continue }
+        let ctype = ei[ib + 7u64]
+        let fb = i * ef_stride()
+        let c = world_collider_center(ef, fb)
+
+        if ctype == 1 {
+            // Exact Ray-Sphere intersection
+            let r = world_sphere_radius(ef, fb)
+            let mx = ox - c.x
+            let my = oy - c.y
+            let mz = oz - c.z
+            let b = mx * dx + my * dy + mz * dz
+            let cc = (mx * mx + my * my + mz * mz) - r * r
+            let disc = b * b - cc
+            if disc >= 0.0 {
+                let sd = std.f64.sqrt(disc)
+                let t = -b - sd
+                if t < 0.0 { t = -b + sd }
+                if t >= 0.0 && t <= max_dist && t < best_t {
+                    let hx = ox + dx * t
+                    let hy = oy + dy * t
+                    let hz = oz + dz * t
+                    let inv_r = if r > 1.0e-12 { 1.0 / r } else { 1.0 }
+                    best_t = t
+                    best_id = eid
+                    best_nx = (hx - c.x) * inv_r
+                    best_ny = (hy - c.y) * inv_r
+                    best_nz = (hz - c.z) * inv_r
+                    found = true
+                }
+            }
+        } else if ctype == 2 {
+            // Exact Slab-Method Ray-AABB intersection
+            let h = world_aabb_half(ef, fb)
+            let tmin: f64 = 0.0
+            let tmax: f64 = max_dist
+            let hit_axis: i32 = 0
+            let hit_sign: f64 = 1.0
+            let miss = false
+
+            // X slab
+            if std.f64.abs(dx) < 1.0e-12 {
+                if ox < c.x - h.x || ox > c.x + h.x { miss = true }
+            } else {
+                let inv_d = 1.0 / dx
+                let t1 = (c.x - h.x - ox) * inv_d
+                let t2 = (c.x + h.x - ox) * inv_d
+                let s: f64 = -1.0
+                if t1 > t2 {
+                    let tmp = t1
+                    t1 = t2
+                    t2 = tmp
+                    s = 1.0
+                }
+                if t1 > tmin {
+                    tmin = t1
+                    hit_axis = 1
+                    hit_sign = s
+                }
+                if t2 < tmax { tmax = t2 }
+                if tmin > tmax { miss = true }
+            }
+
+            // Y slab
+            if !miss {
+                if std.f64.abs(dy) < 1.0e-12 {
+                    if oy < c.y - h.y || oy > c.y + h.y { miss = true }
+                } else {
+                    let inv_d = 1.0 / dy
+                    let t1 = (c.y - h.y - oy) * inv_d
+                    let t2 = (c.y + h.y - oy) * inv_d
+                    let s: f64 = -1.0
+                    if t1 > t2 {
+                        let tmp = t1
+                        t1 = t2
+                        t2 = tmp
+                        s = 1.0
+                    }
+                    if t1 > tmin {
+                        tmin = t1
+                        hit_axis = 2
+                        hit_sign = s
+                    }
+                    if t2 < tmax { tmax = t2 }
+                    if tmin > tmax { miss = true }
+                }
+            }
+
+            // Z slab
+            if !miss {
+                if std.f64.abs(dz) < 1.0e-12 {
+                    if oz < c.z - h.z || oz > c.z + h.z { miss = true }
+                } else {
+                    let inv_d = 1.0 / dz
+                    let t1 = (c.z - h.z - oz) * inv_d
+                    let t2 = (c.z + h.z - oz) * inv_d
+                    let s: f64 = -1.0
+                    if t1 > t2 {
+                        let tmp = t1
+                        t1 = t2
+                        t2 = tmp
+                        s = 1.0
+                    }
+                    if t1 > tmin {
+                        tmin = t1
+                        hit_axis = 3
+                        hit_sign = s
+                    }
+                    if t2 < tmax { tmax = t2 }
+                    if tmin > tmax { miss = true }
+                }
+            }
+
+            if !miss && tmin >= 0.0 && tmin <= max_dist && tmin < best_t {
+                best_t = tmin
+                best_id = eid
+                best_nx = if hit_axis == 1 { hit_sign } else { 0.0 }
+                best_ny = if hit_axis == 2 { hit_sign } else { 0.0 }
+                best_nz = if hit_axis == 3 { hit_sign } else { 0.0 }
+                found = true
+            }
+        }
+    }
+
+    if found {
+        out_hit.hit = 1
+        out_hit.entity_id = best_id
+        out_hit.distance = best_t
+        out_hit.px = ox + dx * best_t
+        out_hit.py = oy + dy * best_t
+        out_hit.pz = oz + dz * best_t
+        out_hit.nx = best_nx
+        out_hit.ny = best_ny
+        out_hit.nz = best_nz
+        return 1
+    }
+    0
+}
+
+@export("bue_add_force")
+pub fn bue_add_force(mut ef: [f64], ei: [i32], entity_id: i32, fx: f64, fy: f64, fz: f64, is_impulse: i32) -> i32 {
+    add_force_impl(mut ef, ei, entity_id, fx, fy, fz, is_impulse)
+}
+
+@export("bue_step_frame")
+pub fn bue_step_frame(
+    mut wf: [f64], mut wi: [i32], mut ef: [f64], mut ei: [i32],
+    raw_dt: f64, mut events_out: [i32]
+) -> i32 {
+    step_frame_impl(mut wf, mut wi, mut ef, mut ei, raw_dt, mut events_out)
+}
+
+@export("bue_physics_raycast")
+pub fn bue_physics_raycast(
+    wf: [f64], wi: [i32], ef: [f64], ei: [i32],
+    ox: f64, oy: f64, oz: f64,
+    dx: f64, dy: f64, dz: f64,
+    max_dist: f64, layer_mask: i32, include_ground: i32,
+    mut out_hit: RaycastHit
+) -> i32 {
+    physics_raycast_impl(wf, wi, ef, ei, ox, oy, oz, dx, dy, dz, max_dist, layer_mask, include_ground, mut out_hit)
+}
+
+test "rigidbody gravity drop bounces on ground and analytical raycast hits sphere and aabb" {
+    let wf = [0.0f64; 32]
+    let wi = [0i32; 16]
+    let ef = [0.0f64; 6144]
+    let ei = [0i32; 1024]
+    let ev = [0i32; 2048]
+    assert init_world_impl(mut wf, mut wi, mut ef, mut ei) == 0
+
+    // Dropping sphere at y = 5.0, radius = 0.5, restitution = 0.8
+    let ball = create_entity_impl(wf, mut wi, mut ef, mut ei, -1, 1, 0)
+    let bib = ball.to_u64() * ei_stride()
+    let bfb = ball.to_u64() * ef_stride()
+    ei[bib + 6u64] = flag_rigidbody() + flag_collider() + flag_rb_gravity()
+    ei[bib + 7u64] = 1
+    ef[bfb + 1u64] = 5.0
+    ef[bfb + 68u64] = 0.80
+    ef[bfb + 73u64] = 0.5
+
+    // Static AABB cube at (0, 2, -10), half-extents (1, 1, 1)
+    let box_id = create_entity_impl(wf, mut wi, mut ef, mut ei, -1, 2, 1)
+    let xib = box_id.to_u64() * ei_stride()
+    let xfb = box_id.to_u64() * ef_stride()
+    ei[xib + 6u64] = flag_collider()
+    ei[xib + 7u64] = 2
+    ef[xfb + 1u64] = 2.0
+    ef[xfb + 2u64] = -10.0
+    ef[xfb + 74u64] = 1.0
+    ef[xfb + 75u64] = 1.0
+    ef[xfb + 76u64] = 1.0
+    update_transforms_impl(mut ef, mut ei)
+
+    // Exact raycast along -Z from (0, 2, 0) should hit AABB front face at z = -9 (distance = 9.0, normal = (0,0,1))
+    let hit = RaycastHit {}
+    assert physics_raycast_impl(wf, wi, ef, ei, 0.0, 2.0, 0.0, 0.0, 0.0, -1.0, 50.0, -1, 0, mut hit) == 1
+    assert hit.entity_id == box_id
+    assert std.f64.abs(hit.distance - 9.0) < 1.0e-12
+    assert std.f64.abs(hit.nz - 1.0) < 1.0e-12
+
+    // Simulate 1.2s (60 fixed steps @ 50Hz) -> ball hits ground and bounces upward
+    let saw_bounce = false
+    for _ in 0u64..60u64 {
+        let n_ev = step_frame_impl(mut wf, mut wi, mut ef, mut ei, 0.02, mut ev)
+        assert n_ev > 0
+        if ef[bfb + 53u64] > 2.0 { saw_bounce = true }
+    }
+    assert saw_bounce
+    assert wi[6u64] >= 1
+}

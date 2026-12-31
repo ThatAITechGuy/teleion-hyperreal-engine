@@ -1,0 +1,21 @@
+{
+  "schema_version": "teleion.blood_build_manifest.v1",
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "emit": "cdylib",
+  "opt_level": "2",
+  "modules": [
+    "analyzer_learner.blood",
+    "content_factory.blood",
+    "phonk_3d_world.blood",
+    "phonk_dsp.blood",
+    "stylizer_oklab.blood"
+  ],
+  "wasm_file": "build/teleion_foundry.wasm",
+  "header_file": "build/teleion_foundry.h",
+  "wasm_bytes": 52805,
+  "wasm_sha256": "7e196878c086dbc19f67e28035d77dcb8796703e2d1510454fc3ae7a3a37cd50",
+  "check_summary": "ok: check",
+  "test_summary": "ok listed=0 picked=5 executed=5 passed=5 failed=0 skipped=0 refused=0",
+  "lint_summary": "ok: 0 lint findings"
+}

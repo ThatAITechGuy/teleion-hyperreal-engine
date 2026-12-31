@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "file": "renders/blood_gl_pure_software_render.png",
+  "v2_composite_score": 93.53,
+  "v2_verdict": "PASS",
+  "critical_flags": [],
+  "warning_flags": [],
+  "node_scores": {
+    "N1_GEOMETRY_SILHOUETTE": 100.0,
+    "N2_MULTISCALE_TEXTURE_SPEC": 90.14,
+    "N3_BLOCKY_FLAT_DETECTOR": 92.38,
+    "N4_OKLAB_CHROMA_OPTICS": 92.76,
+    "N5_CONTACT_OCCLUSION": 92.37
+  },
+  "oklab_chroma_p90": 0.0785,
+  "shannon_entropy_bits": 7.259,
+  "yavg_bt709": 85.6,
+  "flat_blocky_ratio": 0.0002,
+  "sobel_edge_density": 0.2965,
+  "spectral_beta": 2.613
+}

@@ -1,0 +1,12 @@
+[package]
+name = "teleion-social-render"
+version = "0.24.0"
+edition = "2021"
+description = "Zero-dependency Multi-Threaded Rust Social Cinema Renderer for 9:16 Reels, 4:5 Carousels, SRT/VTT captions, and Before/After Proof Sheets."
+
+[[bin]]
+name = "teleion-social-render-rs"
+path = "src/main.rs"
+
+[dependencies]
+teleion-core = { path = "../teleion-core" }

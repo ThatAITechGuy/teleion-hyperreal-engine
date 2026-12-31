@@ -1,0 +1,16 @@
+[workspace]
+members = [
+    "crates/teleion-core",
+    "crates/teleion-audio",
+    "crates/teleion-guard",
+    "crates/teleion-queue",
+    "crates/teleion-nodegraph",
+    "crates/teleion-social-render",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.24.0"
+edition = "2021"
+license = "MIT"
+authors = ["Teleion Labs"]

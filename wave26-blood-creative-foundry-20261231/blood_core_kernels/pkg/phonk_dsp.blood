@@ -1,0 +1,180 @@
+// Wave 26-Prep — Blood-Native Phonk Audio Synthesizer & 132 BPM Sequencer
+namespace teleion_foundry
+
+/// Deterministic sine-free pseudo-random noise in [-1.0, 1.0] for hats and snares.
+priv fn noise_hash(idx: i32) -> f64 {
+    let x = idx.to_f64() * 0.1031
+    let p0 = std.f64.fract(x)
+    let p1 = std.f64.fract(x * 1.6180339887 + 0.371)
+    let p2 = std.f64.fract(x * 2.7182818284 + 0.719)
+    let d = p0 * (p1 + 33.33) + p1 * (p2 + 33.33) + p2 * (p0 + 33.33)
+    let h = std.f64.fract((p0 + p1 + d) * (p2 + d))
+    h * 2.0 - 1.0
+}
+
+/// Memphis dark minor 16-step cowbell pitch ratio (D# minor Phonk hook).
+priv fn cowbell_ratio(step: i32) -> f64 {
+    match step {
+        0 => 1.0000,
+        2 => 1.0000,
+        3 => 1.1892,
+        6 => 1.3348,
+        7 => 1.1892,
+        8 => 1.0000,
+        10 => 1.4983,
+        11 => 1.3348,
+        14 => 1.1892,
+        15 => 1.1225,
+        _ => 0.0,
+    }
+}
+
+/// Analytical TR-808 sub-bass pitch-drop kick (158 Hz -> 46 Hz exponential sweep).
+pub fn eval_kick(local_t: f64) -> f64 {
+    if local_t < 0.0 || local_t > 0.65 { return 0.0 }
+    let sweep = 112.0 / 32.0 * (1.0 - std.f64.exp(-32.0 * local_t))
+    let phase = std.f64.TAU * (46.0 * local_t + sweep)
+    let body = std.f64.sin(phase) * std.f64.exp(-4.4 * local_t)
+    let click = std.f64.sin(std.f64.TAU * 920.0 * local_t) * std.f64.exp(-95.0 * local_t) * 0.28
+    body + click
+}
+
+/// Classic Roland 808 distorted Memphis cowbell (540 Hz + 800 Hz dual oscillators).
+pub fn eval_cowbell(local_t: f64, pitch_ratio: f64) -> f64 {
+    if local_t < 0.0 || local_t > 0.26 || pitch_ratio <= 0.0 { return 0.0 }
+    let f1 = 540.0 * pitch_ratio
+    let f2 = 800.0 * pitch_ratio
+    let o1 = std.f64.tanh(2.8 * std.f64.sin(std.f64.TAU * f1 * local_t))
+    let o2 = std.f64.tanh(2.8 * std.f64.sin(std.f64.TAU * f2 * local_t))
+    let env = std.f64.exp(-12.5 * local_t) * (1.0 - std.f64.exp(-320.0 * local_t))
+    0.52 * (o1 + 0.85 * o2) * env
+}
+
+/// Crispy Phonk snare (185 Hz shell tone + high-energy noise burst) and rolling hi-hat.
+priv fn eval_snare(local_t: f64, idx: i32) -> f64 {
+    if local_t < 0.0 || local_t > 0.22 { return 0.0 }
+    let tone = std.f64.sin(std.f64.TAU * 185.0 * local_t) * std.f64.exp(-26.0 * local_t) * 0.48
+    let wire = noise_hash(idx * 7 + 13) * std.f64.exp(-18.0 * local_t) * 0.62
+    tone + wire
+}
+
+priv fn eval_hat(local_t: f64, idx: i32, open_accent: bool) -> f64 {
+    let decay = if open_accent { 16.0 } else { 52.0 }
+    if local_t < 0.0 || local_t > 0.14 { return 0.0 }
+    let n0 = noise_hash(idx * 11 + 3)
+    let n1 = noise_hash((idx - 1) * 11 + 3)
+    let hp = (n0 - 0.85 * n1) * 0.55
+    let ring = std.f64.sin(std.f64.TAU * 6240.0 * local_t) * 0.22
+    (hp + ring) * std.f64.exp(-decay * local_t)
+}
+
+/// Beat-locked [0.0, 1.0] kick/bass energy envelope shared with the 3D world & factory.
+pub fn beat_energy_impl(time_s: f64, bpm: f64) -> f64 {
+    if !time_s.is_finite() || !bpm.is_finite() || time_s < 0.0 || bpm < 40.0 || bpm > 240.0 {
+        return 0.0
+    }
+    let beat_s = 60.0 / bpm
+    let phase = std.f64.rem_euclid(time_s, beat_s) / beat_s
+    let kick_env = std.f64.exp(-5.2 * phase)
+    let sub_swell = 0.22 * (0.5 + 0.5 * std.f64.cos(std.f64.TAU * phase))
+    std.f64.clamp(0.78 * kick_env + sub_swell, 0.0, 1.0)
+}
+
+@export("tf_dsp_beat_energy")
+pub fn dsp_beat_energy(time_s: f64, bpm: f64) -> f64 {
+    beat_energy_impl(time_s, bpm)
+}
+
+/// Evaluate one tape-saturated mono Phonk PCM sample in [-0.95, 0.95].
+pub fn dsp_sample_impl(sample_idx: i32, sample_rate: f64, bpm: f64, drive: f64, cowbell_gain: f64) -> f64 {
+    if sample_idx < 0 || !sample_rate.is_finite() || sample_rate < 8000.0 || sample_rate > 192000.0 {
+        return 0.0
+    }
+    if !bpm.is_finite() || bpm < 40.0 || bpm > 240.0 || !drive.is_finite() || !cowbell_gain.is_finite() {
+        return 0.0
+    }
+    let t = sample_idx.to_f64() / sample_rate
+    let step_s = 60.0 / bpm / 4.0
+    let step_f = std.f64.floor(t / step_s)
+    let step_i = (step_f.to_i32()) % 16
+    let step = if step_i < 0 { step_i + 16 } else { step_i }
+    let local_t = t - step_f * step_s
+
+    // Kick triggers on steps 0, 6, 8, 10 (driving Memphis Phonk bounce)
+    let kick_offset = if step == 0 || step == 6 || step == 8 || step == 10 {
+        local_t
+    } else if step == 1 || step == 7 || step == 9 || step == 11 {
+        local_t + step_s
+    } else {
+        -1.0
+    }
+    let kick = eval_kick(kick_offset) * 0.92
+
+    // Snare triggers on steps 4 and 12
+    let snare_t = if step == 4 || step == 12 { local_t } else { -1.0 }
+    let snare = eval_snare(snare_t, sample_idx) * 0.56
+
+    // Hat on every 16th with open accent on step 14
+    let hat_gain = if step % 2 == 0 { 0.24 } else { 0.14 }
+    let hat = eval_hat(local_t, sample_idx, step == 14) * hat_gain
+
+    // Distorted Memphis cowbell melody
+    let ratio = cowbell_ratio(step)
+    let cowbell = eval_cowbell(local_t, ratio) * std.f64.clamp(cowbell_gain, 0.0, 1.5)
+
+    // Sub-bass drone harmonically glued to 46.25 Hz (F#1) / 51.91 Hz (G#1)
+    let bass_hz = if step < 8 { 46.25 } else { 51.91 }
+    let bass = std.f64.sin(std.f64.TAU * bass_hz * t) * 0.28 * (0.45 + 0.55 * beat_energy_impl(t, bpm))
+
+    let dry = kick + snare + hat + cowbell + bass
+    let d = std.f64.clamp(drive, 0.5, 6.0)
+    let sat = std.f64.tanh(d * dry) / std.f64.tanh(d)
+    std.f64.clamp(sat * 0.92, -0.95, 0.95)
+}
+
+@export("tf_dsp_sample")
+pub fn dsp_sample(sample_idx: i32, sample_rate: f64, bpm: f64, drive: f64, cowbell_gain: f64) -> f64 {
+    dsp_sample_impl(sample_idx, sample_rate, bpm, drive, cowbell_gain)
+}
+
+/// Fill a caller-owned Float32 PCM audio buffer. Returns number of frames written or -1 on error.
+@export("tf_dsp_render_f32")
+pub fn dsp_render_f32(mut out: [f32], start_sample: i32, sample_rate: f64, bpm: f64, drive: f64, cowbell_gain: f64) -> i32 {
+    let n = out.len()
+    if n == 0 || n > 480000 || start_sample < 0 { return -1 }
+    for i in 0u64..n {
+        let s = dsp_sample_impl(start_sample + i.to_i32(), sample_rate, bpm, drive, cowbell_gain)
+        out[i] = s.to_f32()
+    }
+    n.to_i32()
+}
+
+/// Fill a caller-owned signed 16-bit PCM WAV buffer. Returns frames written or -1 on error.
+@export("tf_dsp_render_i16")
+pub fn dsp_render_i16(mut out: [i16], start_sample: i32, sample_rate: f64, bpm: f64, drive: f64, cowbell_gain: f64) -> i32 {
+    let n = out.len()
+    if n == 0 || n > 480000 || start_sample < 0 { return -1 }
+    for i in 0u64..n {
+        let s = dsp_sample_impl(start_sample + i.to_i32(), sample_rate, bpm, drive, cowbell_gain)
+        let scaled = std.f64.clamp(std.f64.round(s * 32767.0), -32767.0, 32767.0)
+        out[i] = scaled.to_i16()
+    }
+    n.to_i32()
+}
+
+test "phonk_dsp renders bounded non-silent 132 bpm waveform" {
+    let energy_sum: f64 = 0.0
+    let peak: f64 = 0.0
+    for i in 0u64..4096u64 {
+        let s = dsp_sample(i.to_i32(), 48000.0, 132.0, 2.4, 0.55)
+        assert s.is_finite()
+        let a = s.abs()
+        assert a <= 0.96
+        if a > peak { peak = a }
+        energy_sum += s * s
+    }
+    let rms = std.f64.sqrt(energy_sum / 4096.0)
+    assert rms > 0.10 && peak > 0.40
+    assert dsp_beat_energy(0.0, 132.0) > dsp_beat_energy(0.22, 132.0)
+    assert eval_kick(0.008).abs() > eval_kick(0.55).abs()
+}

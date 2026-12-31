@@ -1,0 +1,629 @@
+// Wave 30A — TeleionBloodEngine Deterministic ECS World, GameObject/Transform Hierarchy, Instantiate & Destroy
+namespace blood_unity_engine
+
+// Fixed layout constants (all caller-allocated in Blood linear memory via blood_alloc):
+//   wf: [f64] length >= 32    (world clock, gravity, ground, input axes)
+//   wi: [i32] length >= 16    (capacity, counts, frame/fixed counters, input mask)
+//   ef: [f64] length >= 6144  (64 entities * 96 f64s)
+//   ei: [i32] length >= 1024  (64 entities * 16 i32s)
+
+pub fn max_entities() -> u64 { 64u64 }
+pub fn ef_stride() -> u64 { 96u64 }
+pub fn ei_stride() -> u64 { 16u64 }
+
+// Entity flags bitmask constants
+pub fn flag_rigidbody() -> i32 { 1 }
+pub fn flag_collider() -> i32 { 2 }
+pub fn flag_camera() -> i32 { 4 }
+pub fn flag_light() -> i32 { 8 }
+pub fn flag_audio() -> i32 { 16 }
+pub fn flag_awake_called() -> i32 { 32 }
+pub fn flag_start_called() -> i32 { 64 }
+pub fn flag_destroy_pending() -> i32 { 128 }
+pub fn flag_rb_gravity() -> i32 { 256 }
+pub fn flag_rb_kinematic() -> i32 { 512 }
+pub fn flag_col_trigger() -> i32 { 1024 }
+pub fn flag_audio_on_awake() -> i32 { 2048 }
+pub fn flag_audio_on_collision() -> i32 { 4096 }
+pub fn flag_audio_playing() -> i32 { 8192 }
+
+pub fn valid_eid(eid: i32) -> bool {
+    eid >= 0 && eid < 64
+}
+
+pub fn has_flag(flags: i32, bit: i32) -> bool {
+    ((flags / bit) % 2) != 0
+}
+
+pub fn set_flag(flags: i32, bit: i32) -> i32 {
+    if has_flag(flags, bit) { flags } else { flags + bit }
+}
+
+pub fn clear_flag(flags: i32, bit: i32) -> i32 {
+    if has_flag(flags, bit) { flags - bit } else { flags }
+}
+
+pub fn is_entity_active_in_hierarchy(ei: [i32], eid: i32) -> bool {
+    if !valid_eid(eid) { return false }
+    let cur: i32 = eid
+    for _ in 0u64..64u64 {
+        if !valid_eid(cur) { return true }
+        let ib = cur.to_u64() * ei_stride()
+        if ei[ib + 0u64] == 0 { return false }
+        if ei[ib + 1u64] == 0 { return false }
+        if has_flag(ei[ib + 6u64], flag_destroy_pending()) { return false }
+        let p = ei[ib + 3u64]
+        if p < 0 { return true }
+        cur = p
+    }
+    false
+}
+
+pub fn recount_alive(mut wi: [i32], ei: [i32]) -> i32 {
+    let cnt: i32 = 0
+    for i in 0u64..64u64 {
+        if ei[i * ei_stride() + 0u64] != 0 {
+            cnt += 1
+        }
+    }
+    wi[1u64] = cnt
+    cnt
+}
+
+/// Reset and initialize an entire Blood Unity ECS world buffer.
+pub fn init_world_impl(mut wf: [f64], mut wi: [i32], mut ef: [f64], mut ei: [i32]) -> i32 {
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 {
+        return -1
+    }
+    for i in 0u64..32u64 { wf[i] = 0.0 }
+    for i in 0u64..16u64 { wi[i] = 0 }
+    for i in 0u64..6144u64 { ef[i] = 0.0 }
+    for i in 0u64..1024u64 { ei[i] = 0 }
+
+    // Default Unity-compatible Time & Physics config
+    wf[3u64] = 0.02    // fixed_delta_time = 50 Hz
+    wf[4u64] = 1.0     // time_scale = 1.0
+    wf[6u64] = 0.0     // gravity_x
+    wf[7u64] = -9.81   // gravity_y
+    wf[8u64] = 0.0     // gravity_z
+    wf[9u64] = 0.0     // ground_y
+    wf[10u64] = 0.65   // ground_restitution
+    wf[11u64] = 0.25   // ground_friction
+
+    wi[0u64] = 64      // capacity
+    wi[1u64] = 0       // active/alive count
+    wi[2u64] = 0       // frame_count
+    wi[3u64] = 0       // fixed_step_count
+    wi[4u64] = 1       // ground_enabled
+    wi[8u64] = 1       // next_gen
+
+    for i in 0u64..64u64 {
+        ei[i * ei_stride() + 3u64] = -1
+    }
+    0
+}
+
+fn init_entity_slot(mut wi: [i32], mut ef: [f64], mut ei: [i32], slot: u64, parent_id: i32, tag_id: i32, layer: i32) {
+    let ib = slot * ei_stride()
+    let fb = slot * ef_stride()
+    for k in 0u64..16u64 { ei[ib + k] = 0 }
+    for k in 0u64..96u64 { ef[fb + k] = 0.0 }
+
+    let gen = wi[8u64]
+    wi[8u64] = gen + 1
+
+    ei[ib + 0u64] = 1      // alive
+    ei[ib + 1u64] = 1      // active
+    ei[ib + 2u64] = gen    // generation
+    ei[ib + 3u64] = if valid_eid(parent_id) && ei[parent_id.to_u64() * ei_stride() + 0u64] != 0 { parent_id } else { -1 }
+    ei[ib + 4u64] = tag_id
+    ei[ib + 5u64] = if layer >= 0 && layer <= 30 { layer } else { 0 }
+    ei[ib + 6u64] = 0      // flags
+    ei[ib + 11u64] = 1     // world_dirty
+
+    // Identity local & world TRS
+    ef[fb + 6u64] = 1.0    // local qw
+    ef[fb + 7u64] = 1.0    // local sx
+    ef[fb + 8u64] = 1.0    // local sy
+    ef[fb + 9u64] = 1.0    // local sz
+    ef[fb + 16u64] = 1.0   // world qw
+    ef[fb + 17u64] = 1.0   // world sx
+    ef[fb + 18u64] = 1.0   // world sy
+    ef[fb + 19u64] = 1.0   // world sz
+    // Identity matrices
+    ef[fb + 20u64] = 1.0
+    ef[fb + 25u64] = 1.0
+    ef[fb + 30u64] = 1.0
+    ef[fb + 35u64] = 1.0
+    ef[fb + 36u64] = 1.0
+    ef[fb + 41u64] = 1.0
+    ef[fb + 46u64] = 1.0
+    ef[fb + 51u64] = 1.0
+
+    // Default Rigidbody / Collider / Camera / Light / Audio / Material defaults
+    ef[fb + 64u64] = 1.0    // mass
+    ef[fb + 65u64] = 1.0    // inv_mass
+    ef[fb + 66u64] = 0.01   // drag
+    ef[fb + 67u64] = 0.05   // angular_drag
+    ef[fb + 68u64] = 0.72   // restitution
+    ef[fb + 69u64] = 0.25   // friction
+    ef[fb + 73u64] = 0.5    // col_radius
+    ef[fb + 74u64] = 0.5    // col_hx
+    ef[fb + 75u64] = 0.5    // col_hy
+    ef[fb + 76u64] = 0.5    // col_hz
+    ef[fb + 77u64] = 60.0   // cam_fov_deg
+    ef[fb + 78u64] = 16.0 / 9.0
+    ef[fb + 79u64] = 0.1    // cam_near
+    ef[fb + 80u64] = 1000.0 // cam_far
+    ef[fb + 81u64] = 1.0    // light r
+    ef[fb + 82u64] = 1.0    // light g
+    ef[fb + 83u64] = 1.0    // light b
+    ef[fb + 84u64] = 1.0    // light intensity
+    ef[fb + 85u64] = 25.0   // light range
+    ef[fb + 86u64] = 1.0    // audio volume
+    ef[fb + 87u64] = 1.0    // audio pitch
+    ef[fb + 89u64] = 0.78   // color r
+    ef[fb + 90u64] = 0.80   // color g
+    ef[fb + 91u64] = 0.84   // color b
+    ef[fb + 92u64] = 1.0    // color a
+    ef[fb + 93u64] = 0.25   // metallic
+    ef[fb + 94u64] = 0.45   // roughness
+}
+
+fn find_free_slot(ei: [i32]) -> i32 {
+    for i in 0u64..64u64 {
+        if ei[i * ei_stride() + 0u64] == 0 {
+            return i.to_i32()
+        }
+    }
+    -1
+}
+
+/// Allocate a new GameObject entity slot and return its entity ID (or -1 if full).
+pub fn create_entity_impl(
+    wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    parent_id: i32,
+    tag_id: i32,
+    layer: i32
+) -> i32 {
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 {
+        return -1
+    }
+    let slot = find_free_slot(ei)
+    if slot < 0 { return -1 }
+    init_entity_slot(mut wi, mut ef, mut ei, slot.to_u64(), parent_id, tag_id, layer)
+    recount_alive(mut wi, ei)
+    slot
+}
+
+fn copy_single_entity(mut wi: [i32], mut ef: [f64], mut ei: [i32], src: u64, dst: u64, new_parent: i32) {
+    let sib = src * ei_stride()
+    let dib = dst * ei_stride()
+    let sfb = src * ef_stride()
+    let dfb = dst * ef_stride()
+    for k in 0u64..16u64 { ei[dib + k] = ei[sib + k] }
+    for k in 0u64..96u64 { ef[dfb + k] = ef[sfb + k] }
+
+    let gen = wi[8u64]
+    wi[8u64] = gen + 1
+    ei[dib + 0u64] = 1
+    ei[dib + 2u64] = gen
+    ei[dib + 3u64] = new_parent
+    // Fresh clone needs Awake & Start called, and is not pending destruction
+    let fl = ei[dib + 6u64]
+    fl = clear_flag(fl, flag_awake_called())
+    fl = clear_flag(fl, flag_start_called())
+    fl = clear_flag(fl, flag_destroy_pending())
+    ei[dib + 6u64] = fl
+    ei[dib + 11u64] = 1
+}
+
+/// Unity-compatible Instantiate(src_id): clones entity and optionally its full child subtree.
+pub fn instantiate_impl(
+    wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    src_id: i32,
+    new_parent_id: i32,
+    deep_clone: i32
+) -> i32 {
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 {
+        return -1
+    }
+    if !valid_eid(src_id) || ei[src_id.to_u64() * ei_stride() + 0u64] == 0 {
+        return -1
+    }
+    let root_dst = find_free_slot(ei)
+    if root_dst < 0 { return -1 }
+
+    let resolved_parent = if valid_eid(new_parent_id) && ei[new_parent_id.to_u64() * ei_stride() + 0u64] != 0 {
+        new_parent_id
+    } else {
+        -1
+    }
+    copy_single_entity(mut wi, mut ef, mut ei, src_id.to_u64(), root_dst.to_u64(), resolved_parent)
+
+    if deep_clone != 0 {
+        // Store mapping src -> dst temporarily in reserved slot +14 of source entities, then clear.
+        for i in 0u64..64u64 { ei[i * ei_stride() + 14u64] = -1 }
+        ei[src_id.to_u64() * ei_stride() + 14u64] = root_dst
+        let progress = true
+        let guard: i32 = 0
+        while progress && guard < 64 {
+            progress = false
+            guard += 1
+            for i in 0u64..64u64 {
+                let ib = i * ei_stride()
+                if ei[ib + 0u64] == 0 { continue }
+                if ei[ib + 14u64] >= 0 { continue }
+                let pid = ei[ib + 3u64]
+                if valid_eid(pid) {
+                    let mapped_parent = ei[pid.to_u64() * ei_stride() + 14u64]
+                    if mapped_parent >= 0 {
+                        let cslot = find_free_slot(ei)
+                        if cslot >= 0 {
+                            copy_single_entity(mut wi, mut ef, mut ei, i, cslot.to_u64(), mapped_parent)
+                            ei[ib + 14u64] = cslot
+                            progress = true
+                        }
+                    }
+                }
+            }
+        }
+        for i in 0u64..64u64 { ei[i * ei_stride() + 14u64] = 0 }
+    }
+
+    recount_alive(mut wi, ei)
+    update_transforms_impl(mut ef, mut ei)
+    root_dst
+}
+
+/// Destroy an entity and its descendant subtree (immediate != 0 frees now; else marks pending for frame end).
+pub fn destroy_entity_impl(mut wi: [i32], mut ei: [i32], entity_id: i32, immediate: i32) -> i32 {
+    if wi.len() < 16u64 || ei.len() < 1024u64 || !valid_eid(entity_id) {
+        return -1
+    }
+    let root_ib = entity_id.to_u64() * ei_stride()
+    if ei[root_ib + 0u64] == 0 { return 0 }
+
+    // Mark root + all descendants with DESTROY_PENDING
+    ei[root_ib + 6u64] = set_flag(ei[root_ib + 6u64], flag_destroy_pending())
+    let changed = true
+    let guard: i32 = 0
+    while changed && guard < 64 {
+        changed = false
+        guard += 1
+        for i in 0u64..64u64 {
+            let ib = i * ei_stride()
+            if ei[ib + 0u64] == 0 { continue }
+            if has_flag(ei[ib + 6u64], flag_destroy_pending()) { continue }
+            let pid = ei[ib + 3u64]
+            if valid_eid(pid) && has_flag(ei[pid.to_u64() * ei_stride() + 6u64], flag_destroy_pending()) {
+                ei[ib + 6u64] = set_flag(ei[ib + 6u64], flag_destroy_pending())
+                changed = true
+            }
+        }
+    }
+
+    let count: i32 = 0
+    if immediate != 0 {
+        for i in 0u64..64u64 {
+            let ib = i * ei_stride()
+            if ei[ib + 0u64] != 0 && has_flag(ei[ib + 6u64], flag_destroy_pending()) {
+                ei[ib + 0u64] = 0
+                ei[ib + 1u64] = 0
+                ei[ib + 3u64] = -1
+                ei[ib + 6u64] = 0
+                count += 1
+            }
+        }
+        recount_alive(mut wi, ei)
+    } else {
+        for i in 0u64..64u64 {
+            let ib = i * ei_stride()
+            if ei[ib + 0u64] != 0 && has_flag(ei[ib + 6u64], flag_destroy_pending()) {
+                count += 1
+            }
+        }
+    }
+    count
+}
+
+fn creates_cycle(ei: [i32], child_id: i32, new_parent_id: i32) -> bool {
+    if new_parent_id < 0 { return false }
+    if new_parent_id == child_id { return true }
+    let cur: i32 = new_parent_id
+    for _ in 0u64..64u64 {
+        if !valid_eid(cur) { return false }
+        if cur == child_id { return true }
+        cur = ei[cur.to_u64() * ei_stride() + 3u64]
+    }
+    true
+}
+
+/// Set Transform parent with cycle prevention and optional worldPositionStays preservation.
+pub fn set_parent_impl(mut ef: [f64], mut ei: [i32], child_id: i32, parent_id: i32, world_pos_stays: i32) -> i32 {
+    if ef.len() < 6144u64 || ei.len() < 1024u64 || !valid_eid(child_id) {
+        return -1
+    }
+    let cib = child_id.to_u64() * ei_stride()
+    if ei[cib + 0u64] == 0 { return -1 }
+    if parent_id >= 0 {
+        if !valid_eid(parent_id) || ei[parent_id.to_u64() * ei_stride() + 0u64] == 0 {
+            return -1
+        }
+        if creates_cycle(ei, child_id, parent_id) { return -2 }
+    }
+
+    if world_pos_stays != 0 {
+        update_transforms_impl(mut ef, mut ei)
+        let cfb = child_id.to_u64() * ef_stride()
+        let wx = ef[cfb + 10u64]
+        let wy = ef[cfb + 11u64]
+        let wz = ef[cfb + 12u64]
+        let wq = Quat {
+            x: ef[cfb + 13u64], y: ef[cfb + 14u64],
+            z: ef[cfb + 15u64], w: ef[cfb + 16u64]
+        }
+        let wsx = ef[cfb + 17u64]
+        let wsy = ef[cfb + 18u64]
+        let wsz = ef[cfb + 19u64]
+
+        if parent_id < 0 {
+            ef[cfb + 0u64] = wx
+            ef[cfb + 1u64] = wy
+            ef[cfb + 2u64] = wz
+            ef[cfb + 3u64] = wq.x
+            ef[cfb + 4u64] = wq.y
+            ef[cfb + 5u64] = wq.z
+            ef[cfb + 6u64] = wq.w
+            ef[cfb + 7u64] = wsx
+            ef[cfb + 8u64] = wsy
+            ef[cfb + 9u64] = wsz
+        } else {
+            let pfb = parent_id.to_u64() * ef_stride()
+            let lp = mat4_transform_point(ef, pfb + 36u64, wx, wy, wz)
+            let pq = Quat {
+                x: ef[pfb + 13u64], y: ef[pfb + 14u64],
+                z: ef[pfb + 15u64], w: ef[pfb + 16u64]
+            }
+            let lq = quat_normalize(quat_mul(quat_conj(pq), wq))
+            let psx = if std.f64.abs(ef[pfb + 17u64]) > 1.0e-12 { ef[pfb + 17u64] } else { 1.0 }
+            let psy = if std.f64.abs(ef[pfb + 18u64]) > 1.0e-12 { ef[pfb + 18u64] } else { 1.0 }
+            let psz = if std.f64.abs(ef[pfb + 19u64]) > 1.0e-12 { ef[pfb + 19u64] } else { 1.0 }
+            ef[cfb + 0u64] = lp.x
+            ef[cfb + 1u64] = lp.y
+            ef[cfb + 2u64] = lp.z
+            ef[cfb + 3u64] = lq.x
+            ef[cfb + 4u64] = lq.y
+            ef[cfb + 5u64] = lq.z
+            ef[cfb + 6u64] = lq.w
+            ef[cfb + 7u64] = wsx / psx
+            ef[cfb + 8u64] = wsy / psy
+            ef[cfb + 9u64] = wsz / psz
+        }
+    }
+
+    ei[cib + 3u64] = if parent_id >= 0 { parent_id } else { -1 }
+    update_transforms_impl(mut ef, mut ei)
+    0
+}
+
+fn entity_depth(ei: [i32], eid: i32) -> i32 {
+    let d: i32 = 0
+    let cur = ei[eid.to_u64() * ei_stride() + 3u64]
+    while valid_eid(cur) && d < 64 {
+        d += 1
+        cur = ei[cur.to_u64() * ei_stride() + 3u64]
+    }
+    d
+}
+
+/// Topologically update world TRS, local_to_world (4x4), and world_to_local (4x4) for all alive entities.
+pub fn update_transforms_impl(mut ef: [f64], mut ei: [i32]) -> i32 {
+    if ef.len() < 6144u64 || ei.len() < 1024u64 { return -1 }
+
+    let max_d: i32 = 0
+    for i in 0u64..64u64 {
+        let ib = i * ei_stride()
+        if ei[ib + 0u64] == 0 { continue }
+        let d = entity_depth(ei, i.to_i32())
+        ei[ib + 15u64] = d
+        if d > max_d { max_d = d }
+    }
+
+    let updated: i32 = 0
+    let level: i32 = 0
+    while level <= max_d {
+        for i in 0u64..64u64 {
+            let ib = i * ei_stride()
+            if ei[ib + 0u64] == 0 || ei[ib + 15u64] != level { continue }
+            let fb = i * ef_stride()
+
+            let lx = ef[fb + 0u64]
+            let ly = ef[fb + 1u64]
+            let lz = ef[fb + 2u64]
+            let lq = quat_normalize(Quat {
+                x: ef[fb + 3u64], y: ef[fb + 4u64],
+                z: ef[fb + 5u64], w: ef[fb + 6u64]
+            })
+            ef[fb + 3u64] = lq.x
+            ef[fb + 4u64] = lq.y
+            ef[fb + 5u64] = lq.z
+            ef[fb + 6u64] = lq.w
+            let sx = ef[fb + 7u64]
+            let sy = ef[fb + 8u64]
+            let sz = ef[fb + 9u64]
+
+            let pid = ei[ib + 3u64]
+            if !valid_eid(pid) || ei[pid.to_u64() * ei_stride() + 0u64] == 0 {
+                // Root entity: world == local
+                write_trs_mat4(mut ef, fb + 20u64, lx, ly, lz, lq, sx, sy, sz)
+                ef[fb + 10u64] = lx
+                ef[fb + 11u64] = ly
+                ef[fb + 12u64] = lz
+                ef[fb + 13u64] = lq.x
+                ef[fb + 14u64] = lq.y
+                ef[fb + 15u64] = lq.z
+                ef[fb + 16u64] = lq.w
+                ef[fb + 17u64] = sx
+                ef[fb + 18u64] = sy
+                ef[fb + 19u64] = sz
+            } else {
+                let pfb = pid.to_u64() * ef_stride()
+                // Build local matrix into inv slot temporarily, then multiply parent.local_to_world * local -> local_to_world
+                write_trs_mat4(mut ef, fb + 36u64, lx, ly, lz, lq, sx, sy, sz)
+                mat4_mul_in_buf(mut ef, pfb + 20u64, fb + 36u64, fb + 20u64)
+
+                // World position is column 3 of local_to_world
+                ef[fb + 10u64] = ef[fb + 32u64]
+                ef[fb + 11u64] = ef[fb + 33u64]
+                ef[fb + 12u64] = ef[fb + 34u64]
+
+                // World rotation = parent_world_rot * local_rot
+                let pq = Quat {
+                    x: ef[pfb + 13u64], y: ef[pfb + 14u64],
+                    z: ef[pfb + 15u64], w: ef[pfb + 16u64]
+                }
+                let wq = quat_normalize(quat_mul(pq, lq))
+                ef[fb + 13u64] = wq.x
+                ef[fb + 14u64] = wq.y
+                ef[fb + 15u64] = wq.z
+                ef[fb + 16u64] = wq.w
+
+                // World lossy scale
+                ef[fb + 17u64] = ef[pfb + 17u64] * sx
+                ef[fb + 18u64] = ef[pfb + 18u64] * sy
+                ef[fb + 19u64] = ef[pfb + 19u64] * sz
+            }
+
+            // Compute exact inverse world_to_local 4x4 matrix
+            mat4_invert_affine(mut ef, fb + 20u64, fb + 36u64)
+            ei[ib + 11u64] = 0
+            updated += 1
+        }
+        level += 1
+    }
+    updated
+}
+
+pub fn transform_point_impl(ef: [f64], ei: [i32], entity_id: i32, lx: f64, ly: f64, lz: f64, mut out_p: Vec3) -> i32 {
+    if ef.len() < 6144u64 || ei.len() < 1024u64 || !valid_eid(entity_id) { return -1 }
+    if ei[entity_id.to_u64() * ei_stride() + 0u64] == 0 { return -1 }
+    let p = mat4_transform_point(ef, entity_id.to_u64() * ef_stride() + 20u64, lx, ly, lz)
+    out_p.x = p.x
+    out_p.y = p.y
+    out_p.z = p.z
+    0
+}
+
+pub fn inverse_transform_point_impl(ef: [f64], ei: [i32], entity_id: i32, wx: f64, wy: f64, wz: f64, mut out_p: Vec3) -> i32 {
+    if ef.len() < 6144u64 || ei.len() < 1024u64 || !valid_eid(entity_id) { return -1 }
+    if ei[entity_id.to_u64() * ei_stride() + 0u64] == 0 { return -1 }
+    let p = mat4_transform_point(ef, entity_id.to_u64() * ef_stride() + 36u64, wx, wy, wz)
+    out_p.x = p.x
+    out_p.y = p.y
+    out_p.z = p.z
+    0
+}
+
+@export("bue_init_world")
+pub fn bue_init_world(mut wf: [f64], mut wi: [i32], mut ef: [f64], mut ei: [i32]) -> i32 {
+    init_world_impl(mut wf, mut wi, mut ef, mut ei)
+}
+
+@export("bue_create_entity")
+pub fn bue_create_entity(
+    wf: [f64], mut wi: [i32], mut ef: [f64], mut ei: [i32],
+    parent_id: i32, tag_id: i32, layer: i32
+) -> i32 {
+    create_entity_impl(wf, mut wi, mut ef, mut ei, parent_id, tag_id, layer)
+}
+
+@export("bue_instantiate")
+pub fn bue_instantiate(
+    wf: [f64], mut wi: [i32], mut ef: [f64], mut ei: [i32],
+    src_id: i32, new_parent_id: i32, deep_clone: i32
+) -> i32 {
+    instantiate_impl(wf, mut wi, mut ef, mut ei, src_id, new_parent_id, deep_clone)
+}
+
+@export("bue_destroy_entity")
+pub fn bue_destroy_entity(mut wi: [i32], mut ei: [i32], entity_id: i32, immediate: i32) -> i32 {
+    destroy_entity_impl(mut wi, mut ei, entity_id, immediate)
+}
+
+@export("bue_set_parent")
+pub fn bue_set_parent(mut ef: [f64], mut ei: [i32], child_id: i32, parent_id: i32, world_pos_stays: i32) -> i32 {
+    set_parent_impl(mut ef, mut ei, child_id, parent_id, world_pos_stays)
+}
+
+@export("bue_update_transforms")
+pub fn bue_update_transforms(mut ef: [f64], mut ei: [i32]) -> i32 {
+    update_transforms_impl(mut ef, mut ei)
+}
+
+@export("bue_transform_point")
+pub fn bue_transform_point(ef: [f64], ei: [i32], entity_id: i32, lx: f64, ly: f64, lz: f64, mut out_p: Vec3) -> i32 {
+    transform_point_impl(ef, ei, entity_id, lx, ly, lz, mut out_p)
+}
+
+@export("bue_inverse_transform_point")
+pub fn bue_inverse_transform_point(ef: [f64], ei: [i32], entity_id: i32, wx: f64, wy: f64, wz: f64, mut out_p: Vec3) -> i32 {
+    inverse_transform_point_impl(ef, ei, entity_id, wx, wy, wz, mut out_p)
+}
+
+test "parent child TRS hierarchy, instantiate deep clone, and destroy subtree" {
+    let wf = [0.0f64; 32]
+    let wi = [0i32; 16]
+    let ef = [0.0f64; 6144]
+    let ei = [0i32; 1024]
+    assert init_world_impl(mut wf, mut wi, mut ef, mut ei) == 0
+
+    let parent = create_entity_impl(wf, mut wi, mut ef, mut ei, -1, 1, 0)
+    let child = create_entity_impl(wf, mut wi, mut ef, mut ei, parent, 2, 0)
+    assert parent == 0 && child == 1
+
+    // Parent at (10, 0, 0), rotated +90 deg around Y, scaled x2
+    let pfb = parent.to_u64() * ef_stride()
+    ef[pfb + 0u64] = 10.0
+    let pq = euler_to_quat_val(0.0, 90.0, 0.0)
+    ef[pfb + 3u64] = pq.x
+    ef[pfb + 4u64] = pq.y
+    ef[pfb + 5u64] = pq.z
+    ef[pfb + 6u64] = pq.w
+    ef[pfb + 7u64] = 2.0
+    ef[pfb + 8u64] = 2.0
+    ef[pfb + 9u64] = 2.0
+
+    // Child local (0, 1, 3): rotated +90Y -> (+3, 1, 0), scaled x2 -> (+6, 2, 0), + parent (10, 0, 0) => (16, 2, 0)
+    let cfb = child.to_u64() * ef_stride()
+    ef[cfb + 1u64] = 1.0
+    ef[cfb + 2u64] = 3.0
+
+    assert update_transforms_impl(mut ef, mut ei) == 2
+    assert std.f64.abs(ef[cfb + 10u64] - 16.0) < 1.0e-12
+    assert std.f64.abs(ef[cfb + 11u64] - 2.0) < 1.0e-12
+    assert std.f64.abs(ef[cfb + 12u64] - 0.0) < 1.0e-12
+
+    // TransformPoint <-> InverseTransformPoint roundtrip
+    let wp = Vec3 {}
+    let lp = Vec3 {}
+    assert transform_point_impl(ef, ei, child, 1.5, -0.5, 2.0, mut wp) == 0
+    assert inverse_transform_point_impl(ef, ei, child, wp.x, wp.y, wp.z, mut lp) == 0
+    assert std.f64.abs(lp.x - 1.5) < 1.0e-11
+    assert std.f64.abs(lp.y - (-0.5)) < 1.0e-11
+    assert std.f64.abs(lp.z - 2.0) < 1.0e-11
+
+    // Deep clone parent + child
+    let clone_root = instantiate_impl(wf, mut wi, mut ef, mut ei, parent, -1, 1)
+    assert clone_root == 2
+    assert wi[1u64] == 4
+    // Destroy original parent subtree immediately
+    assert destroy_entity_impl(mut wi, mut ei, parent, 1) == 2
+    assert wi[1u64] == 2
+}

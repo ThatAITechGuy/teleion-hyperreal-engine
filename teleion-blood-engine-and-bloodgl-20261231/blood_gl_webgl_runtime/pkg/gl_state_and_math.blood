@@ -1,0 +1,212 @@
+// Wave 30B — BloodGL State, Material/Lighting Structs, OKLab Optics & Binary Command Stream
+namespace blood_gl
+
+// Standard WebGL 2.0 / OpenGL ES 3.0 Bitmasks & Capability Constants
+// COLOR_BUFFER_BIT = 0x4000 (16384), DEPTH_BUFFER_BIT = 0x0100 (256)
+// DEPTH_TEST = 0x0B71 (2929), CULL_FACE = 0x0B44 (2884)
+// Render flags bitmask passed to rasterizer: bit 0 = DEPTH_TEST, bit 1 = CULL_FACE, bit 2 = CHECKER_FLOOR
+
+/// Compact Blinn-Phong + Fresnel + OKLab Material & Lighting State (64 B <= 64 B Copy).
+@repr(C)
+@derive(Copy)
+pub struct GlLightMaterial {
+    pub albedo_r: f32,
+    pub albedo_g: f32,
+    pub albedo_b: f32,
+    pub metallic: f32,
+    pub roughness: f32,
+    pub rim_strength: f32,
+    pub oklab_cap: f32,
+    pub ambient: f32,
+    pub light_x: f32,
+    pub light_y: f32,
+    pub light_z: f32,
+    pub light_intensity: f32,
+    pub cam_x: f32,
+    pub cam_y: f32,
+    pub cam_z: f32,
+    pub pattern_mode: f32,
+}
+
+/// Compact 3D transform result helper (32 B Copy).
+@repr(C)
+@derive(Copy)
+pub struct ClipVert {
+    pub cx: f64,
+    pub cy: f64,
+    pub cz: f64,
+    pub cw: f64,
+}
+
+/// Full interpolated vertex attributes for near-plane clipping (64 B Copy -> 8 f64s).
+@repr(C)
+@derive(Copy)
+pub struct RasterVert {
+    pub cx: f32,
+    pub cy: f32,
+    pub cz: f32,
+    pub cw: f32,
+    pub wx: f32,
+    pub wy: f32,
+    pub wz: f32,
+    pub nx: f32,
+    pub ny: f32,
+    pub nz: f32,
+    pub u: f32,
+    pub v: f32,
+}
+
+pub fn make_default_material_impl() -> GlLightMaterial {
+    GlLightMaterial {
+        albedo_r: 0.72f32,
+        albedo_g: 0.58f32,
+        albedo_b: 0.36f32,
+        metallic: 0.78f32,
+        roughness: 0.32f32,
+        rim_strength: 0.38f32,
+        oklab_cap: 0.135f32,
+        ambient: 0.18f32,
+        light_x: 0.58f32,
+        light_y: 0.72f32,
+        light_z: 0.38f32,
+        light_intensity: 1.55f32,
+        cam_x: 0.0f32,
+        cam_y: 2.2f32,
+        cam_z: 6.0f32,
+        pattern_mode: 0.0f32,
+    }
+}
+
+/// Multiply column-major 4x4 matrix (OpenGL/WebGL convention) by (x, y, z, w).
+pub fn mat4_mul_x(m: [f32], x: f64, y: f64, z: f64, w: f64) -> f64 {
+    m[0u64].to_f64() * x + m[4u64].to_f64() * y + m[8u64].to_f64() * z + m[12u64].to_f64() * w
+}
+
+pub fn mat4_mul_y(m: [f32], x: f64, y: f64, z: f64, w: f64) -> f64 {
+    m[1u64].to_f64() * x + m[5u64].to_f64() * y + m[9u64].to_f64() * z + m[13u64].to_f64() * w
+}
+
+pub fn mat4_mul_z(m: [f32], x: f64, y: f64, z: f64, w: f64) -> f64 {
+    m[2u64].to_f64() * x + m[6u64].to_f64() * y + m[10u64].to_f64() * z + m[14u64].to_f64() * w
+}
+
+pub fn mat4_mul_w(m: [f32], x: f64, y: f64, z: f64, w: f64) -> f64 {
+    m[3u64].to_f64() * x + m[7u64].to_f64() * y + m[11u64].to_f64() * z + m[15u64].to_f64() * w
+}
+
+/// Deterministic overflow-safe screen micro-grain hash in [-0.5, 0.5].
+pub fn pixel_grain(px: i32, py: i32) -> f64 {
+    let a = (px.to_u64() & 65535u64) * 374761393u64 + (py.to_u64() & 65535u64) * 668265263u64
+    let b = (a ^ (a >> 13u64)) & 4294967295u64
+    let c = ((b * 1274126177u64) ^ ((b * 1274126177u64) >> 16u64)) & 65535u64
+    (c.to_f64() / 65535.0) - 0.5
+}
+
+/// ACES / Kodak 2383 Filmic Tone-Map + OKLab Anti-Cartoon Chroma Clamp (AP-R14 <= 0.145) -> sRGB [0..1].
+pub fn lin_to_srgb_fast(v: f64) -> f64 {
+    let x = std.f64.clamp(v, 0.0, 1.0)
+    if x <= 0.0031308 { x * 12.92 } else { 1.055 * std.f64.pow(x, 1.0 / 2.4) - 0.055 }
+}
+
+pub fn aces_filmic(x: f64) -> f64 {
+    let v = std.f64.max(0.0, x)
+    std.f64.clamp((v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14), 0.0, 1.0)
+}
+
+/// Clamp linear RGB strictly within OKLab chroma ceiling `max_c <= 0.145` and return sRGB bytes packed in u32 (R|G<<8|B<<16|255<<24).
+pub fn tonemap_oklab_pack_rgba(lr: f64, lg: f64, lb: f64, max_c: f64, grain: f64) -> u32 {
+    let cap = std.f64.clamp(max_c, 0.02, 0.145)
+    // Filmic ACES/Kodak highlight roll-off + subtle shadow toe anchor
+    let tr = aces_filmic(lr)
+    let tg = aces_filmic(lg)
+    let tb = aces_filmic(lb)
+
+    // Exact Ottosson linear RGB -> OKLab chroma clamp
+    let l_ = std.f64.cbrt(std.f64.max(0.0, 0.4122214708 * tr + 0.5363325363 * tg + 0.0514459929 * tb))
+    let m_ = std.f64.cbrt(std.f64.max(0.0, 0.2119034982 * tr + 0.6806995451 * tg + 0.1073969566 * tb))
+    let s_ = std.f64.cbrt(std.f64.max(0.0, 0.0883024619 * tr + 0.2817188376 * tg + 0.6299787005 * tb))
+    let ok_l = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
+    let ok_a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
+    let ok_b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    let chroma = std.f64.hypot(ok_a, ok_b)
+
+    let fr: f64 = tr
+    let fg: f64 = tg
+    let fb: f64 = tb
+    if chroma > cap && chroma > 1e-9 {
+        let sc = cap / chroma
+        let ca = ok_a * sc
+        let cb = ok_b * sc
+        let l2 = ok_l + 0.3963377774 * ca + 0.2158037573 * cb
+        let m2 = ok_l - 0.1055613458 * ca - 0.0638541728 * cb
+        let s2 = ok_l - 0.0894841775 * ca - 1.2914855480 * cb
+        let l3 = l2 * l2 * l2
+        let m3 = m2 * m2 * m2
+        let s3 = s2 * s2 * s2
+        fr = 4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3
+        fg = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3
+        fb = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3
+    }
+
+    let sr = std.f64.clamp(lin_to_srgb_fast(fr) + grain, 0.0, 1.0)
+    let sg = std.f64.clamp(lin_to_srgb_fast(fg) + grain, 0.0, 1.0)
+    let sb = std.f64.clamp(lin_to_srgb_fast(fb) + grain, 0.0, 1.0)
+
+    let rb = std.f64.round(sr * 255.0).to_u32() & 255u32
+    let gb = std.f64.round(sg * 255.0).to_u32() & 255u32
+    let bb = std.f64.round(sb * 255.0).to_u32() & 255u32
+    rb | (gb << 8u32) | (bb << 16u32) | (255u32 << 24u32)
+}
+
+/// Append a binary command record [opcode, arg_count, arg0, arg1, arg2, arg3] into caller command stream `cmd_buf`.
+/// `cursor[0]` holds current u32 word count; returns new word count or -1 on overflow.
+pub fn cmd_push_impl(
+    mut cmd_buf: [u32],
+    mut cursor: [u32],
+    opcode: u32,
+    a0: u32,
+    a1: u32,
+    a2: u32,
+    a3: u32
+) -> i32 {
+    if cursor.len() < 1u64 { return -1 }
+    let pos = cursor[0u64].to_u64()
+    if pos + 6u64 > cmd_buf.len() { return -1 }
+    cmd_buf[pos + 0u64] = opcode
+    cmd_buf[pos + 1u64] = 4u32
+    cmd_buf[pos + 2u64] = a0
+    cmd_buf[pos + 3u64] = a1
+    cmd_buf[pos + 4u64] = a2
+    cmd_buf[pos + 5u64] = a3
+    let next_pos = (pos + 6u64).to_u32()
+    cursor[0u64] = next_pos
+    next_pos.to_i32()
+}
+
+/// Compute overflow-safe deterministic FNV-style 32-bit checksum over recorded BloodGL command stream.
+pub fn cmd_checksum_impl(cmd_buf: [u32], word_count: u32) -> u32 {
+    let n = word_count.to_u64()
+    if n > cmd_buf.len() { return 0u32 }
+    let h: u64 = 2166136261u64
+    for i in 0u64..n {
+        let v = cmd_buf[i].to_u64()
+        h = ((h ^ v) * 16777619u64) & 4294967295u64
+    }
+    h.to_u32()
+}
+
+@export("bgl_default_material")
+pub fn bgl_default_material(mut out_mat: GlLightMaterial) -> i32 {
+    out_mat = make_default_material_impl()
+    0
+}
+
+@export("bgl_cmd_push")
+pub fn bgl_cmd_push(mut cmd_buf: [u32], mut cursor: [u32], opcode: u32, a0: u32, a1: u32, a2: u32, a3: u32) -> i32 {
+    cmd_push_impl(mut cmd_buf, mut cursor, opcode, a0, a1, a2, a3)
+}
+
+@export("bgl_cmd_checksum")
+pub fn bgl_cmd_checksum(cmd_buf: [u32], word_count: u32) -> u32 {
+    cmd_checksum_impl(cmd_buf, word_count)
+}

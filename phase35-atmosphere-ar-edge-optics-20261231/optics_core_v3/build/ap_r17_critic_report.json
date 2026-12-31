@@ -1,0 +1,163 @@
+{
+  "schema_version": "teleion.ap_r17_critic_report.v1",
+  "phase": "35A",
+  "all_benchmarks_pass": true,
+  "target_glare_reduction_pct": 75.0,
+  "target_guard_v2_floor": 93.0,
+  "comparison_sheet": "renders/ap_r17_before_after_proof.png",
+  "benchmarks": [
+    {
+      "name": "w1_cybertron_tunnel.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "wasm_apply_ms": 402.49,
+      "before_glare": {
+        "edge_white_glare_ratio": 0.02135417553055702,
+        "edge_luma_p99": 237,
+        "edge_luma_p95": 198,
+        "global_white_clip_ratio": 0.006866319444444445,
+        "mean_luma": 55.5320764843325,
+        "mean_edge_luma": 82.24252535781783,
+        "edge_pixel_count": 235036,
+        "glare_pixel_count": 5019,
+        "elapsed_ms": 73.03
+      },
+      "after_glare": {
+        "edge_white_glare_ratio": 0,
+        "edge_luma_p99": 195,
+        "edge_luma_p95": 170,
+        "global_white_clip_ratio": 0,
+        "mean_luma": 56.35949654554346,
+        "mean_edge_luma": 79.00230075899205,
+        "edge_pixel_count": 253494,
+        "glare_pixel_count": 0,
+        "elapsed_ms": 63.08
+      },
+      "glare_reduction_pct": 100.0,
+      "edge_p99_drop": 42.0,
+      "blood_vs_python_parity": {
+        "max_glare_ratio_delta": 0.0,
+        "max_edge_p99_delta": 0.09,
+        "parity_ok": true
+      },
+      "guard_v2_before": {
+        "verdict": "PASS",
+        "score": 97.65,
+        "oklab_p90": 0.0494,
+        "critical_flags": []
+      },
+      "guard_v2_after": {
+        "verdict": "PASS",
+        "score": 99.41,
+        "oklab_p90": 0.0492,
+        "critical_flags": [],
+        "warning_flags": []
+      },
+      "after_file": "renders/w1_after_ap_r17.png"
+    },
+    {
+      "name": "d1_cybertron_nocturne.png",
+      "resolution": [
+        1280,
+        720
+      ],
+      "wasm_apply_ms": 434.59,
+      "before_glare": {
+        "edge_white_glare_ratio": 0.045293922658844576,
+        "edge_luma_p99": 249,
+        "edge_luma_p95": 220,
+        "global_white_clip_ratio": 0.0123046875,
+        "mean_luma": 58.531928201595896,
+        "mean_edge_luma": 76.01699951341128,
+        "edge_pixel_count": 159889,
+        "glare_pixel_count": 7242,
+        "elapsed_ms": 72.74
+      },
+      "after_glare": {
+        "edge_white_glare_ratio": 0,
+        "edge_luma_p99": 210,
+        "edge_luma_p95": 175,
+        "global_white_clip_ratio": 0,
+        "mean_luma": 58.71687874064818,
+        "mean_edge_luma": 74.58257528845552,
+        "edge_pixel_count": 196564,
+        "glare_pixel_count": 0,
+        "elapsed_ms": 64.84
+      },
+      "glare_reduction_pct": 100.0,
+      "edge_p99_drop": 39.0,
+      "blood_vs_python_parity": {
+        "max_glare_ratio_delta": 0.0,
+        "max_edge_p99_delta": 0.3,
+        "parity_ok": true
+      },
+      "guard_v2_before": {
+        "verdict": "PASS",
+        "score": 93.48,
+        "oklab_p90": 0.0469,
+        "critical_flags": []
+      },
+      "guard_v2_after": {
+        "verdict": "PASS",
+        "score": 94.66,
+        "oklab_p90": 0.0453,
+        "critical_flags": [],
+        "warning_flags": []
+      },
+      "after_file": "renders/d1_after_ap_r17.png"
+    },
+    {
+      "name": "blood_gl_pure_software_render.png",
+      "resolution": [
+        640,
+        360
+      ],
+      "wasm_apply_ms": 111.82,
+      "before_glare": {
+        "edge_white_glare_ratio": 0.012502311818013687,
+        "edge_luma_p99": 227,
+        "edge_luma_p95": 210,
+        "global_white_clip_ratio": 0.0023307291666666667,
+        "mean_luma": 85.60284002275449,
+        "mean_edge_luma": 113.49822686147274,
+        "edge_pixel_count": 27035,
+        "glare_pixel_count": 338,
+        "elapsed_ms": 17.55
+      },
+      "after_glare": {
+        "edge_white_glare_ratio": 0,
+        "edge_luma_p99": 198,
+        "edge_luma_p95": 182,
+        "global_white_clip_ratio": 0,
+        "mean_luma": 84.84886646718434,
+        "mean_edge_luma": 101.04073316846004,
+        "edge_pixel_count": 33966,
+        "glare_pixel_count": 0,
+        "elapsed_ms": 15.4
+      },
+      "glare_reduction_pct": 100.0,
+      "edge_p99_drop": 29.0,
+      "blood_vs_python_parity": {
+        "max_glare_ratio_delta": 0.0,
+        "max_edge_p99_delta": 0.49,
+        "parity_ok": true
+      },
+      "guard_v2_before": {
+        "verdict": "PASS",
+        "score": 93.53,
+        "oklab_p90": 0.0785,
+        "critical_flags": []
+      },
+      "guard_v2_after": {
+        "verdict": "PASS",
+        "score": 93.45,
+        "oklab_p90": 0.0761,
+        "critical_flags": [],
+        "warning_flags": []
+      },
+      "after_file": "renders/bgl_after_ap_r17.png"
+    }
+  ]
+}

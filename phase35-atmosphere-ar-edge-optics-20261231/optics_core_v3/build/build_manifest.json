@@ -1,0 +1,31 @@
+{
+  "schema_version": "teleion.blood_build_manifest.v1",
+  "phase": "35A",
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "emit": "cdylib",
+  "opt_level": "2",
+  "modules": [
+    "ar_atmosphere_kernel.blood"
+  ],
+  "wasm_file": "build/blood_ar_atmosphere.wasm",
+  "header_file": "build/blood_ar_atmosphere.h",
+  "wasm_bytes": 27555,
+  "wasm_sha256": "cf62bc9d54cd13fb6800b17f039a85640b0dc95f7c59fd3dffee68812f4fe37d",
+  "wasm_imports": 0,
+  "wasm_exports": 7,
+  "exports_list": [
+    "memory",
+    "__wasm_call_ctors",
+    "blood_alloc",
+    "blood_free",
+    "__blood_last_trap_ptr",
+    "baa_apply_ap_r17_optics",
+    "baa_measure_edge_glare"
+  ],
+  "blood_check_ok": true,
+  "blood_lint_findings": 0,
+  "check_summary": "ok: check",
+  "test_summary": "ok listed=0 picked=1 executed=1 passed=1 failed=0 skipped=0 refused=0",
+  "lint_summary": "ok: 0 lint findings"
+}

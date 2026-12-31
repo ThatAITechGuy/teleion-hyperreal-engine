@@ -1,0 +1,116 @@
+{
+  "schema_version": "teleion.blood_polygon_pixel_selftest.v1",
+  "self_test_ok": true,
+  "elapsed_ms": 83.68,
+  "wasm_bytes": 58749,
+  "wasm_sha256": "ebc6732243c2497ffb003f44cf3d5b6ad312154cf23f0c5700c1865f8021d74c",
+  "wasm_imports": 0,
+  "checks": [
+    {
+      "name": "zero_import_wasm_8_exports",
+      "ok": true,
+      "detail": {
+        "wasmBytes": 58749,
+        "importCount": 0,
+        "exports": [
+          "bpp_build_control_cage",
+          "bpp_catmull_clark_subdivide",
+          "bpp_audit_and_triangulate",
+          "bpp_sdf_polygonize",
+          "bpp_guard_pixel_metrics",
+          "bpp_resample_lanczos3",
+          "bpp_edge_preserving_denoise",
+          "bpp_kodak2383_grade"
+        ]
+      }
+    },
+    {
+      "name": "catmull_clark_2level_watertight_and_creases",
+      "ok": true,
+      "detail": {
+        "cube_chi2": {
+          "cageVerts": 8,
+          "cageQuads": 6,
+          "l2Verts": 98,
+          "l2Quads": 96,
+          "l2Tris": 192,
+          "eulerChi": 2,
+          "nakedEdges": 0,
+          "nonManifoldEdges": 0,
+          "signedVolume": 2.8015,
+          "surfaceArea": 9.7279,
+          "minY": 0.121528,
+          "maxNormErr": 2.22e-16,
+          "elapsedMs": 0.93
+        },
+        "torus_chi0": {
+          "cageVerts": 16,
+          "cageQuads": 16,
+          "l2Verts": 256,
+          "l2Quads": 256,
+          "l2Tris": 512,
+          "eulerChi": 0,
+          "nakedEdges": 0,
+          "nonManifoldEdges": 0,
+          "signedVolume": 2.6145,
+          "surfaceArea": 15.4993,
+          "minY": 0.203125,
+          "maxNormErr": 2.22e-16,
+          "elapsedMs": 0.14
+        },
+        "arch_hub_creased_chi2": {
+          "cageVerts": 32,
+          "cageQuads": 30,
+          "l2Verts": 482,
+          "l2Quads": 480,
+          "l2Tris": 960,
+          "eulerChi": 2,
+          "nakedEdges": 0,
+          "nonManifoldEdges": 0,
+          "signedVolume": 23.6618,
+          "surfaceArea": 44.5897,
+          "minY": 0,
+          "maxNormErr": 2.22e-16,
+          "elapsedMs": 0.15
+        }
+      }
+    },
+    {
+      "name": "sdf_3d_surface_nets_watertight_manifolds",
+      "ok": true,
+      "detail": {
+        "elapsedMs": 1.61,
+        "gyroidSubdL1": {
+          "verts": 986,
+          "quads": 984,
+          "tris": 1968,
+          "eulerChi": 2,
+          "nakedEdges": 0,
+          "nonManifoldEdges": 0,
+          "signedVolume": 3.3591
+        },
+        "csgCubeMinus3Cyls": {
+          "verts": 1360,
+          "quads": 1368,
+          "tris": 2736,
+          "eulerChi": -8,
+          "nakedEdges": 0,
+          "nonManifoldEdges": 0,
+          "signedVolume": 5.5402
+        }
+      }
+    },
+    {
+      "name": "pixel_lanczos3_bilateral_denoise_and_kodak2383_ap_r14",
+      "ok": true,
+      "detail": {
+        "denoiseNoiseRmsBefore": 10.1,
+        "denoiseNoiseRmsAfter": 2.896,
+        "edgePreservationJump": 198.59,
+        "lanczosDownDim": "64x36",
+        "oklabP90Raw": 0.3015,
+        "oklabP90KodakGraded": 0.1404
+      }
+    }
+  ]
+}

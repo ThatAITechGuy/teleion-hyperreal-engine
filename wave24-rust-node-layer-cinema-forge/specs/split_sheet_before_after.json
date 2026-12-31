@@ -1,0 +1,40 @@
+{
+  "title": "BEFORE / AFTER · RUST 22-NODE OPTICAL PROOF",
+  "tile_width": 960,
+  "tile_height": 540,
+  "columns": 2,
+  "pairs": [
+    {
+      "label": "01 · CATHEDRAL SUNBEAM (KODAK 2383 + HALATION)",
+      "raw_path": "../../wave23-cross-agent-expansion-20261231/wave23a_kinetic_architectural_atrium/renders/p0_hero_cathedral_sunbeam.png",
+      "graph_path": "../graphs/01_kodak2383_cathedral_optics.json",
+      "split_pos": 0.50,
+      "left_badge": "RAW",
+      "right_badge": "RUST 2383"
+    },
+    {
+      "label": "02 · MURANO GYROID LENS (GUIDED LEADR + CAUSTIC)",
+      "raw_path": "../../wave23-cross-agent-expansion-20261231/wave23b_glass_optics_caustic_forge/renders/p0_murano_gyroid_lens.png",
+      "graph_path": "../graphs/02_murano_caustic_macro_lab.json",
+      "split_pos": 0.50,
+      "left_badge": "RAW",
+      "right_badge": "RUST OPTICS"
+    },
+    {
+      "label": "03 · CYCLES BRUTALIST PAVILION (AGX + 35MM GRAIN)",
+      "raw_path": "../../wave23-cross-agent-expansion-20261231/wave23c_blender_cycles_brutalist_pavilion/renders/pavilion_01_hero_dusk.png",
+      "graph_path": "../graphs/01_kodak2383_cathedral_optics.json",
+      "split_pos": 0.50,
+      "left_badge": "RAW",
+      "right_badge": "RUST 2383"
+    },
+    {
+      "label": "04 · MIDNIGHT TOUGE VIADUCT (NOCTURNE ANAMORPHIC)",
+      "raw_path": "../../wave23-cross-agent-expansion-20261231/wave23e_aaa_drift_and_streamer_sanctuary/renders/touge_p1_dusk_viaduct.png",
+      "graph_path": "../graphs/03_midnight_touge_nocturne_drift.json",
+      "split_pos": 0.50,
+      "left_badge": "RAW",
+      "right_badge": "NOCTURNE"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "verified_utc": "2026-12-31T18:26:34Z",
+  "self_test_ok": true,
+  "chrome_launched": false,
+  "checks": [
+    {
+      "name": "node_esm_syntax",
+      "ok": true,
+      "checked": 4,
+      "errors": {}
+    },
+    {
+      "name": "example_unity_bouncing_ball_raycast",
+      "ok": true,
+      "result": {
+        "example": "unity_bouncing_ball_raycast",
+        "ok": true,
+        "wasm_imports": 0,
+        "wasm_bytes": 46979,
+        "steps": 120,
+        "lifecycle_order": [
+          "awake",
+          "start"
+        ],
+        "physics": {
+          "minY": 0.5,
+          "maxBounceVelY": 6.8239,
+          "finalBallPos": [
+            0.9093,
+            1.9433,
+            0
+          ],
+          "groundHits": 1,
+          "audioTriggers": 2
+        },
+        "raycasts": {
+          "ballHit": "HeroBall",
+          "ballDistance": 4.5,
+          "boxHit": "TargetPedestal",
+          "boxDistance": 4
+        },
+        "scene_roundtrip": {
+          "entities": 5,
+          "posDrift": 0,
+          "stateHash": "481987d60eafa9e8"
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "name": "example_webgl2_rotating_lit_meshes",
+      "ok": true,
+      "result": {
+        "example": "webgl2_rotating_lit_meshes",
+        "ok": true,
+        "wasm_imports": 0,
+        "resolution": [
+          320,
+          180
+        ],
+        "meshes": {
+          "beveled_cube_tris": 44,
+          "geodesic_icosahedron_tris": 320
+        },
+        "frame_stats": {
+          "drawCalls": 2,
+          "drawnTris": 153,
+          "culledTris": 211,
+          "pixelsShaded": 12798
+        },
+        "frame_checksums": [
+          "7e2f0f2c",
+          "e0b56081",
+          "0297ea70"
+        ],
+        "command_stream": {
+          "words": 108,
+          "commandCount": 18,
+          "checksumHex": "ffd5d5cb",
+          "hwReplayDraws": 2
+        }
+      },
+      "stderr": ""
+    },
+    {
+      "name": "hardened_server_and_dual_wasm_mime",
+      "ok": true,
+      "result": {
+        "self_test_ok": true,
+        "request_queue_size": 128,
+        "health_200": true,
+        "mounts": {
+          "/vendor/30a/": {
+            "present": true,
+            "wasm_ready": true,
+            "wasm_bytes": 46979,
+            "shim_ready": true
+          },
+          "/vendor/30b/": {
+            "present": true,
+            "wasm_ready": true,
+            "wasm_bytes": 52258,
+            "shim_ready": true
+          }
+        },
+        "favicon_204": true,
+        "http_206_range_ok": true,
+        "traversal_blocked": true,
+        "wasm_mime_checks": {
+          "30a_wasm": {
+            "present": true,
+            "ok": true,
+            "content_type": "application/wasm",
+            "magic_ok": true
+          },
+          "30b_wasm": {
+            "present": true,
+            "ok": true,
+            "content_type": "application/wasm",
+            "magic_ok": true
+          }
+        },
+        "exact_wasm_mime_table_ok": true
+      },
+      "stderr": ""
+    },
+    {
+      "name": "studio_html_craft_and_controls_audit",
+      "ok": true,
+      "external_cdn_hits": 0,
+      "backdrop_filter_hits": 0,
+      "verified_control_ids": 25,
+      "missing_ids": []
+    },
+    {
+      "name": "zero_home_directory_leaks",
+      "ok": true,
+      "leaks": []
+    },
+    {
+      "name": "publishable_repo_layout",
+      "ok": true,
+      "missing": []
+    }
+  ],
+  "errors": []
+}

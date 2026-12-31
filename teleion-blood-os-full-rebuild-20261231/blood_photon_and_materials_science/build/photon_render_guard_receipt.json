@@ -1,0 +1,48 @@
+{
+  "schema_version": "teleion.blood_photon_render_guard.v1",
+  "phase": "31B",
+  "render_file": "renders/blood_photon_materials_pathtrace.png",
+  "verdict": "PASS",
+  "passed_wave31b_bar": true,
+  "composite_score": 93.16,
+  "oklab_chroma_p90": 0.0689,
+  "critical_flags": [],
+  "warning_flags": [],
+  "node_scores": {
+    "N1_GEOMETRY_SILHOUETTE": 100.0,
+    "N2_MULTISCALE_TEXTURE_SPEC": 88.88,
+    "N3_BLOCKY_FLAT_DETECTOR": 100.0,
+    "N4_OKLAB_CHROMA_OPTICS": 100.0,
+    "N5_CONTACT_OCCLUSION": 74.34
+  },
+  "metrics": {
+    "resolution": [
+      512,
+      288
+    ],
+    "yavg_bt709": 64.17,
+    "luma_p05": 11.61,
+    "luma_p50": 52.04,
+    "luma_p99": 233.23,
+    "specular_p99_over_p50": 4.482,
+    "oklab_chroma_p50": 0.0386,
+    "oklab_chroma_p90": 0.0689,
+    "oklab_chroma_p99": 0.1317,
+    "shannon_entropy_bits": 7.16,
+    "spectral_beta": 2.66,
+    "contact_contrast": 0.3655,
+    "lower_p10": 15.46,
+    "lower_edge_density": 0.727,
+    "orientation_entropy_bits": 3.5831,
+    "cardinal_axis_ratio": 0.1668,
+    "sobel_edge_density": 0.6636,
+    "sobel_mean_grad": 0.07304,
+    "micro_rms": 0.05052,
+    "meso_rms": 0.03757,
+    "macro_rms": 0.05834,
+    "flat_blocky_ratio": 0.0013,
+    "plastic_patch_ratio": 0.0003,
+    "mean_local_luma_std": 18.835,
+    "mean_tile_color_diversity": 84.98
+  }
+}

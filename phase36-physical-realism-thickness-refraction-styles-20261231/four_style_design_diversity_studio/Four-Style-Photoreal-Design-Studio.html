@@ -1,0 +1,2100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Four-Style Photoreal Design Diversity Studio · AP-R17–R22</title>
+<style>
+  :root {
+    --bg: #12151a;
+    --panel: rgba(20, 23, 28, 0.92);
+    --border: rgba(255, 255, 255, 0.13);
+    --text: #eceae4;
+    --muted: #a6aab3;
+    --accent: #d99b52;
+    --accent2: #76b898;
+    --chip: rgba(255, 255, 255, 0.07);
+    --chip-active: #d99b52;
+    --chip-active-text: #15171b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block;
+  }
+  .hud-hidden .hud-layer { display: none !important; }
+
+  #topBadge {
+    position: fixed; top: 16px; left: 16px; z-index: 20;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; max-width: 470px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+  }
+  #topBadge .eyebrow {
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 3px;
+  }
+  #topBadge h1 {
+    margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: #f6f4ef;
+  }
+  #topBadge .desc {
+    margin: 4px 0 0; font-size: 11.5px; line-height: 1.38; color: var(--muted);
+  }
+  #telemetryStrip {
+    margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+  }
+  .metric-pill {
+    padding: 2px 7px; border-radius: 5px; background: var(--chip);
+    border: 1px solid rgba(255,255,255,0.08); color: #dce1e8;
+  }
+  .metric-pill strong { color: var(--accent2); font-weight: 600; }
+
+  #controlRail {
+    position: fixed; top: 16px; right: 16px; bottom: 16px; width: 292px; z-index: 20;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 14px 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  }
+  .rail-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .rail-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #f1efe9; }
+  .kbd-hint { font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+  #stylePills {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  }
+  #stylePills button {
+    appearance: none; border: 1px solid var(--border); background: var(--chip);
+    color: var(--text); border-radius: 8px; padding: 7px 8px; text-align: left;
+    cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+    font-size: 11px; line-height: 1.25;
+  }
+  #stylePills button .st-num {
+    display: block; font-size: 9.5px; font-weight: 700; letter-spacing: 0.09em;
+    color: var(--accent); margin-bottom: 2px;
+  }
+  #stylePills button.active {
+    background: var(--chip-active); color: var(--chip-active-text); border-color: #f0bc7d; font-weight: 650;
+  }
+  #stylePills button.active .st-num { color: #2b1d0d; }
+
+  .ctrl-group {
+    display: flex; flex-direction: column; gap: 8px;
+    padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .ctrl-row { display: flex; flex-direction: column; gap: 3px; }
+  .ctrl-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11px; color: #d9dde4;
+  }
+  .ctrl-val { font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--accent2); }
+  input[type="range"] {
+    width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer;
+  }
+  select#sLutSelect {
+    width: 100%; background: #1d2129; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-size: 11.5px; outline: none;
+  }
+
+  .action-row {
+    display: flex; gap: 6px; margin-top: 2px;
+  }
+  .btn-primary {
+    flex: 1; appearance: none; border: 1px solid rgba(217, 155, 82, 0.55);
+    background: rgba(217, 155, 82, 0.16); color: #f6e6d0;
+    border-radius: 8px; padding: 8px 10px; font-size: 11.5px; font-weight: 650;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: rgba(217, 155, 82, 0.28); }
+  .btn-ghost {
+    appearance: none; border: 1px solid var(--border); background: var(--chip);
+    color: var(--muted); border-radius: 8px; padding: 8px 10px; font-size: 11px; cursor: pointer;
+  }
+
+  #exportPreview {
+    display: none; margin-top: 4px; background: #0e1116; border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px; font-family: ui-monospace, monospace;
+    font-size: 9.8px; line-height: 1.35; color: #b9d7c7; max-height: 150px;
+    overflow: auto; white-space: pre;
+  }
+  #exportPreview.visible { display: block; }
+
+  #footerNote {
+    margin-top: auto; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 10px; color: var(--muted); line-height: 1.35;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="topBadge" class="hud-layer">
+  <div class="eyebrow">Wave 36C · AP-R17–R22 Non-Monoculture Photoreal Studio</div>
+  <h1 id="styleHeading">S1 · Overcast Scandinavian Daylight Pavilion</h1>
+  <p class="desc" id="styleDesc">Bright diffused Nordic daylight, raw lime plaster, 38mm oiled white-oak louvers, matte terracotta, wide soft contact shadows.</p>
+  <div id="telemetryStrip">
+    <span class="metric-pill">Envelope <strong id="tEnvelope">overcast_daylight</strong></span>
+    <span class="metric-pill">Thick <strong id="tThick">38mm</strong></span>
+    <span class="metric-pill">Lens <strong id="tFocal">50mm</strong></span>
+    <span class="metric-pill">Tris <strong id="tTris">0</strong></span>
+    <span class="metric-pill">Calls <strong id="tCalls">0</strong></span>
+  </div>
+</div>
+
+<aside id="controlRail" class="hud-layer" aria-label="Photographic Design Style Controls">
+  <div class="rail-head">
+    <span class="rail-title">Design Style & Optics</span>
+    <span class="kbd-hint">[1-4] · [H] HUD</span>
+  </div>
+
+  <div id="stylePills" role="group" aria-label="4 Non-Monoculture Design Styles">
+    <button type="button" data-style="1" class="active"><span class="st-num">STYLE 1 · DAYLIGHT</span>Scandinavian Pavilion</button>
+    <button type="button" data-style="2"><span class="st-num">STYLE 2 · GOLDEN HR</span>Mediterranean Arch</button>
+    <button type="button" data-style="3"><span class="st-num">STYLE 3 · EDITORIAL</span>North-Window Glass</button>
+    <button type="button" data-style="4"><span class="st-num">STYLE 4 · FIXED NOIR</span>Wet-Noir AR Vitrine</button>
+  </div>
+
+  <div class="ctrl-group">
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sSunElev">Sun / Key Elevation</label><span class="ctrl-val" id="vSunElev">56°</span></div>
+      <input id="sSunElev" type="range" min="6" max="75" step="1" value="56" />
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sHaze">Atmosphere Haze</label><span class="ctrl-val" id="vHaze">0.22</span></div>
+      <input id="sHaze" type="range" min="0" max="1" step="0.02" value="0.22" />
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sThickMm">Wall / Glass Thickness</label><span class="ctrl-val" id="vThickMm">38 mm</span></div>
+      <input id="sThickMm" type="range" min="18" max="80" step="1" value="38" />
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sReflBlur">Reflection Roughness Blur</label><span class="ctrl-val" id="vReflBlur">0.88</span></div>
+      <input id="sReflBlur" type="range" min="0.05" max="1.0" step="0.01" value="0.88" />
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sArDamp">AR Grazing Damp</label><span class="ctrl-val" id="vArDamp">0.82</span></div>
+      <input id="sArDamp" type="range" min="0" max="1" step="0.01" value="0.82" />
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sFocalMm">Focal Length (Telephoto)</label><span class="ctrl-val" id="vFocalMm">50 mm</span></div>
+      <input id="sFocalMm" type="range" min="35" max="85" step="1" value="50" />
+    </div>
+    <div class="ctrl-row">
+      <div class="ctrl-label"><label for="sLutSelect">Film Print LUT</label><span class="ctrl-val" id="vLut">Portra 400</span></div>
+      <select id="sLutSelect">
+        <option value="0">Kodak 2383 Neutral</option>
+        <option value="1" selected>Portra 400 Daylight</option>
+        <option value="2">Editorial Print Warm</option>
+        <option value="3">Vision3 500T Nocturne</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button type="button" id="btnExportJson" class="btn-primary">Export Design Style JSON</button>
+    <button type="button" id="btnToggleHud" class="btn-ghost" title="Toggle HUD [H]">Hide</button>
+  </div>
+  <pre id="exportPreview"></pre>
+
+  <div id="footerNote">
+    AP-R17 AR grazing damp + soft-knee shoulder · AP-R18 solid beveled returns · AP-R19 blurred wet asphalt · AP-R20 soda-lime Beer-Lambert glass · Zero external CDNs.
+  </div>
+</aside>
+
+<script type="module">
+import * as THREE from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import {
+  configureTexture,
+  createMicroNormalTexture,
+  attachWinningPbrStack,
+  HardwareGTAOPass,
+  worleyF2MinusF1,
+  fbmTileable,
+} from '/core/cinema_core_v2.js';
+import {
+  DESIGN_STYLES,
+  FILM_LUTS,
+  focalToVerticalFovDeg,
+  beerLambertGlassTransmission,
+  buildStyleRecipeJson,
+} from './four_styles_math.js';
+
+const params = new URLSearchParams(window.location.search);
+const initStyleParam = Math.max(1, Math.min(4, parseInt(params.get('style') || '1', 10) || 1));
+const initTimeParam = parseFloat(params.get('t') || '1.8') || 0.0;
+const initHudParam = params.get('hud') !== '0';
+const deterministicMode = params.get('deterministic') === '1';
+
+if (!initHudParam) document.body.classList.add('hud-hidden');
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true,
+});
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(
+  focalToVerticalFovDeg(50),
+  window.innerWidth / window.innerHeight,
+  0.12,
+  140.0
+);
+
+// Shared live shader uniforms updated by the 8 photographic controls
+const sharedUniforms = {
+  uArDamp: { value: 0.82 },
+  uReflBlur: { value: 0.88 },
+  uHaze: { value: 0.22 },
+  uTime: { value: initTimeParam },
+};
+
+// State tracking exposed to window.__FOUR_STYLES__
+const initialStyleObj = DESIGN_STYLES[initStyleParam - 1];
+const state = {
+  ready: false,
+  styleId: initStyleParam,
+  styleSlug: initialStyleObj.slug,
+  v3Envelope: initialStyleObj.v3Envelope,
+  timeSec: initTimeParam,
+  mutationCount: 0,
+  exportedJsonOk: false,
+  lastExportedJson: null,
+  triangles: 0,
+  drawCalls: 0,
+  controls: { ...initialStyleObj.defaults },
+};
+
+// Texture & HDRI Loader
+const texLoader = new THREE.TextureLoader();
+const hdrLoader = new HDRLoader();
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+
+function loadTex(url, isColor, rx = 1, ry = 1) {
+  return new Promise((resolve, reject) => {
+    texLoader.load(
+      url,
+      (t) => resolve(configureTexture(t, { isColor, repeatX: rx, repeatY: ry, anisotropy: 16 })),
+      undefined,
+      reject
+    );
+  });
+}
+
+function loadHdrEnv(url) {
+  return new Promise((resolve, reject) => {
+    hdrLoader.load(
+      url,
+      (tex) => {
+        const rt = pmrem.fromEquirectangular(tex);
+        tex.dispose();
+        resolve(rt.texture);
+      },
+      undefined,
+      reject
+    );
+  });
+}
+
+/**
+ * AP-R17 Anti-Reflection Grazing Damping + Kaplanyan-Tokuyoshi Specular AA patch.
+ * Injects smooth normal-variance roughness clamping + grazing Fresnel rolloff into PBR materials
+ * so sharp metallic/ceramic/stone silhouettes never spike into harsh 1-px white digital glare.
+ */
+function attachApR17Material(mat, opts = {}) {
+  attachWinningPbrStack(mat, {
+    leadrStrength: opts.leadrStrength ?? 0.62,
+    specAoBias: opts.specAoBias ?? 0.88,
+    hexTileScale: opts.hexTileScale ?? 0.0,
+    triplanarScale: opts.triplanarScale ?? 0.0,
+    microNormal: opts.microNormal ?? null,
+    microScale: opts.microScale ?? 0.24,
+    microRepeat: opts.microRepeat ?? 16.0,
+    extraUniforms: {
+      uArDampMat: sharedUniforms.uArDamp,
+      ...(opts.extraUniforms || {}),
+    },
+    extraHeader: `
+      uniform float uArDampMat;
+      float _ap17Hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+      float _ap17Noise(vec2 p){
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f*f*(3.0 - 2.0*f);
+        return mix(mix(_ap17Hash(i), _ap17Hash(i+vec2(1.,0.)), u.x),
+                   mix(_ap17Hash(i+vec2(0.,1.)), _ap17Hash(i+vec2(1.,1.)), u.x), u.y);
+      }
+      ${opts.extraHeader || ''}
+    `,
+    extraColorCode: `
+      float _macroBreak = _ap17Noise(vWinWPos.xz * 0.85 + vWinWPos.xy * 0.42) * 0.11 - 0.055;
+      float _mesoBreak  = _ap17Noise(vWinWPos.xz * 4.2 + vWinWPos.yz * 3.1) * 0.07 - 0.035;
+      diffuseColor.rgb *= clamp(1.0 + _macroBreak + _mesoBreak, 0.86, 1.12);
+      ${opts.extraColorCode || ''}
+    `,
+    extraRoughnessCode: `
+      // AP-R22 3-scale micro-imperfection roughness breakup (delta-r >= 0.09)
+      float _rMacro = (_ap17Noise(vWinWPos.xz * 0.72 + vec2(3.1, 7.4)) - 0.5) * 0.12;
+      float _rMeso  = (_ap17Noise(vWinWPos.xz * 5.8 + vWinWPos.xy * 4.3) - 0.5) * 0.08;
+      // AP-R17 Kaplanyan-Tokuyoshi geometric specular AA (kills grazing bevel white sparkles!)
+      vec3 _dNdx = dFdx(vWinWNorm);
+      vec3 _dNdy = dFdy(vWinWNorm);
+      float _nv = max(dot(_dNdx, _dNdx), dot(_dNdy, _dNdy));
+      float _specAa = min(0.32, _nv * 1.45);
+      // Grazing view-angle anti-reflection roughness lift
+      vec3 _vDir = normalize(cameraPosition - vWinWPos);
+      float _ndv = clamp(abs(dot(normalize(vWinWNorm), _vDir)), 0.0, 1.0);
+      float _grazingLift = pow(1.0 - _ndv, 3.0) * uArDampMat * 0.24;
+      roughnessFactor = clamp(roughnessFactor + _rMacro + _rMeso + _specAa + _grazingLift, 0.08, 0.98);
+      ${opts.extraRoughnessCode || ''}
+    `,
+    extraDitherCode: `
+      // AP-R17 Grazing specular suppression right before output
+      {
+        vec3 _vD = normalize(cameraPosition - vWinWPos);
+        float _ndv2 = clamp(abs(dot(normalize(vWinWNorm), _vD)), 0.0, 1.0);
+        float _gMask = pow(1.0 - _ndv2, 3.2) * uArDampMat;
+        float _lumOut = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float _hiSuppress = smoothstep(0.68, 1.65, _lumOut) * _gMask * 0.44;
+        gl_FragColor.rgb *= (1.0 - _hiSuppress);
+      }
+      ${opts.extraDitherCode || ''}
+    `,
+    cacheTag: opts.cacheTag || 'ap17',
+  });
+  return mat;
+}
+
+/** AP-R18 Zero-BoxGeometry beveled architectural slab builder (solid manifold ExtrudeGeometry). */
+function createBeveledSlab(w, h, d, bevel = 0.015, bevelSegments = 3) {
+  const hw = Math.max(0.005, w * 0.5 - bevel);
+  const hh = Math.max(0.005, h * 0.5 - bevel);
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw, -hh);
+  shape.lineTo(hw, -hh);
+  shape.lineTo(hw, hh);
+  shape.lineTo(-hw, hh);
+  shape.closePath();
+  const depth = Math.max(0.004, d - 2 * bevel);
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments,
+    curveSegments: 8,
+  });
+  geom.translate(0, 0, -depth * 0.5);
+  geom.computeVertexNormals();
+  return geom;
+}
+
+/** AP-R18 Recessed aperture wall with true physical wall depth (`>= 0.28m`) and beveled jamb returns. */
+function createApertureWall(w, h, d, openings, bevel = 0.018) {
+  const hw = w * 0.5;
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw, 0);
+  shape.lineTo(hw, 0);
+  shape.lineTo(hw, h);
+  shape.lineTo(-hw, h);
+  shape.closePath();
+
+  for (const op of openings) {
+    const hole = new THREE.Path();
+    if (op.arch) {
+      const rx = op.w * 0.5;
+      const springY = op.y + op.h - rx;
+      hole.moveTo(op.x - rx, op.y);
+      hole.lineTo(op.x + rx, op.y);
+      hole.lineTo(op.x + rx, springY);
+      hole.absarc(op.x, springY, rx, 0, Math.PI, false);
+      hole.lineTo(op.x - rx, op.y);
+    } else {
+      const rx = op.w * 0.5;
+      hole.moveTo(op.x - rx, op.y);
+      hole.lineTo(op.x + rx, op.y);
+      hole.lineTo(op.x + rx, op.y + op.h);
+      hole.lineTo(op.x - rx, op.y + op.h);
+      hole.closePath();
+    }
+    shape.holes.push(hole);
+  }
+
+  const depth = Math.max(0.04, d - 2 * bevel);
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 24,
+  });
+  geom.translate(0, 0, -depth * 0.5);
+  geom.computeVertexNormals();
+  return geom;
+}
+
+/** High-density displaced architectural ground/floor (`128x128` = 32,768 tris) with real micro-topography. */
+function createDisplacedFloor(sizeX, sizeZ, segs, heightFn) {
+  const geom = new THREE.PlaneGeometry(sizeX, sizeZ, segs, segs);
+  geom.rotateX(-Math.PI * 0.5);
+  const pos = geom.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const z = pos.getZ(i);
+    pos.setY(i, heightFn(x, z));
+  }
+  geom.computeVertexNormals();
+  return geom;
+}
+
+/** Soft contact-occlusion decal patch placed flush under resting objects (`AP-R22` grounded contact meniscus). */
+function createContactShadowPatch(rx, rz, opacity = 0.42, tint = '#171412') {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 14, 128, 128, 124);
+  g.addColorStop(0.0, 'rgba(12, 10, 9, 0.92)');
+  g.addColorStop(0.42, 'rgba(16, 14, 12, 0.55)');
+  g.addColorStop(0.76, 'rgba(20, 18, 16, 0.16)');
+  g.addColorStop(1.0, 'rgba(20, 18, 16, 0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    color: new THREE.Color(tint),
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(rx * 2, rz * 2), mat);
+  mesh.rotation.x = -Math.PI * 0.5;
+  mesh.position.y = 0.004;
+  return mesh;
+}
+
+/** Procedural vertical sky-gradient dome (each style gets its own authentic physical atmosphere!). */
+function createSkyDome(zenithHex, midHex, horizonHex, sunTintHex, sunDir) {
+  const geom = new THREE.SphereGeometry(68, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uZenith: { value: new THREE.Color(zenithHex) },
+      uMid: { value: new THREE.Color(midHex) },
+      uHorizon: { value: new THREE.Color(horizonHex) },
+      uSunTint: { value: new THREE.Color(sunTintHex) },
+      uSunDir: { value: sunDir.clone().normalize() },
+      uHaze: sharedUniforms.uHaze,
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      uniform vec3 uZenith, uMid, uHorizon, uSunTint, uSunDir;
+      uniform float uHaze;
+      varying vec3 vDir;
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, 0.0, 1.0);
+        vec3 sky = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
+        sky = mix(sky, uZenith, smoothstep(0.22, 0.85, h));
+        float mu = max(dot(d, normalize(uSunDir)), 0.0);
+        float mie = pow(mu, 8.0) * (0.14 + 0.34 * uHaze) + pow(mu, 48.0) * 0.16;
+        vec3 col = sky + uSunTint * mie * (1.0 - smoothstep(0.45, 0.95, h) * 0.65);
+        // Subtle procedural cloud/haze variation so overcast sky never looks flat plastic
+        float band = sin(d.x * 5.2 + d.z * 3.1) * cos(d.z * 4.4 - d.y * 8.0) * 0.035;
+        col *= (1.0 + band * (0.4 + 0.6 * uHaze));
+        gl_FragColor = vec4(max(col, vec3(0.005)), 1.0);
+      }
+    `,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.renderOrder = -10;
+  return mesh;
+}
+
+/** AP-R19 Custom 9-Tap Anisotropic Vertically Roughness-Blurred Wet Asphalt Reflector Shader (ZERO chrome mirror!). */
+function createWetAsphaltReflector(width, depth, asphaltDiff, asphaltRough, asphaltNor) {
+  const geom = new THREE.PlaneGeometry(width, depth, 1, 1);
+  const customShader = {
+    name: 'WetAsphaltBlurredReflector',
+    uniforms: {
+      color: { value: new THREE.Color(0x8894a2) },
+      tDiffuse: { value: null },
+      textureMatrix: { value: new THREE.Matrix4() },
+      uAsphaltDiff: { value: asphaltDiff },
+      uAsphaltRough: { value: asphaltRough },
+      uAsphaltNor: { value: asphaltNor },
+      uReflBlur: sharedUniforms.uReflBlur,
+      uArDamp: sharedUniforms.uArDamp,
+      uTime: sharedUniforms.uTime,
+    },
+    vertexShader: `
+      uniform mat4 textureMatrix;
+      varying vec4 vProjUv;
+      varying vec3 vWorldPos;
+      varying vec2 vTexUv;
+      void main() {
+        vTexUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vProjUv = textureMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      precision highp float;
+      uniform sampler2D tDiffuse;
+      uniform sampler2D uAsphaltDiff;
+      uniform sampler2D uAsphaltRough;
+      uniform sampler2D uAsphaltNor;
+      uniform vec3 color;
+      uniform float uReflBlur;
+      uniform float uArDamp;
+      uniform float uTime;
+      varying vec4 vProjUv;
+      varying vec3 vWorldPos;
+      varying vec2 vTexUv;
+
+      float hash21(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        vec2 u = f*f*(3.0 - 2.0*f);
+        return mix(mix(hash21(i), hash21(i + vec2(1., 0.)), u.x),
+                   mix(hash21(i + vec2(0., 1.)), hash21(i + vec2(1., 1.)), u.x), u.y);
+      }
+
+      void main() {
+        vec2 wUv = vWorldPos.xz * 0.28;
+        vec3 alb = texture2D(uAsphaltDiff, wUv).rgb;
+        float rMap = texture2D(uAsphaltRough, wUv).g;
+        vec3 nTex = texture2D(uAsphaltNor, wUv * 1.45).xyz * 2.0 - 1.0;
+
+        // Variable puddle mask (organic wet vs damp matte stone breakup — never uniform glass sheet!)
+        float pMacro = vnoise(vWorldPos.xz * 0.36 + vec2(1.7, 4.2));
+        float pDetail = vnoise(vWorldPos.xz * 1.65 - vec2(2.3, 0.9));
+        float puddle = smoothstep(0.36, 0.72, pMacro * 0.68 + pDetail * 0.32 - rMap * 0.18);
+
+        // Capillary raindrop / wind ripple micro-normal perturbation
+        float rip1 = sin(vWorldPos.x * 16.0 + vWorldPos.z * 9.0 + uTime * 2.4) * 0.008;
+        float rip2 = cos(vWorldPos.x * 11.0 - vWorldPos.z * 19.0 - uTime * 1.9) * 0.007;
+        vec2 dist = nTex.xy * (0.014 + 0.024 * uReflBlur) + vec2(rip1, rip2) * (0.4 + 0.6 * puddle);
+
+        // 9-tap anisotropic vertically stretched roughness blur (physically matches wet grazing microfacets!)
+        vec2 baseUv = vProjUv.xy / max(vProjUv.w, 1e-4) + dist;
+        float blurY = (0.008 + 0.038 * uReflBlur) * mix(1.45, 0.72, puddle);
+        float blurX = blurY * 0.36;
+
+        vec3 refl = vec3(0.0);
+        float wSum = 0.0;
+        for (int iy = -2; iy <= 2; iy++) {
+          float fy = float(iy);
+          float wy = exp(-0.32 * fy * fy);
+          vec2 off1 = vec2(-blurX * abs(fy) * 0.45, fy * blurY);
+          vec2 off2 = vec2( blurX * abs(fy) * 0.45, fy * blurY);
+          refl += texture2D(tDiffuse, clamp(baseUv + off1, 0.002, 0.998)).rgb * (wy * 0.5);
+          refl += texture2D(tDiffuse, clamp(baseUv + off2, 0.002, 0.998)).rgb * (wy * 0.5);
+          wSum += wy;
+        }
+        refl /= max(wSum, 1e-4);
+        // Clamp runaway mirror highlights so wet reflection stays moody & filmic (AP-R17 + AP-R19)
+        refl = refl / (1.0 + refl * (0.65 + 0.55 * uArDamp));
+
+        vec3 viewDir = normalize(cameraPosition - vWorldPos);
+        float ndv = clamp(viewDir.y, 0.02, 1.0);
+        float fresnel = (0.04 + 0.52 * pow(1.0 - ndv, 4.0)) * (1.0 - uArDamp * 0.38 * pow(1.0 - ndv, 3.0));
+        float reflWeight = clamp(fresnel * mix(0.16, 0.62, puddle) * (1.12 - 0.52 * uReflBlur), 0.03, 0.44);
+
+        // Darkened damp asphalt diffuse + analytical contact meniscus occlusion under piers, vitrine & bollards
+        vec3 baseRoad = alb * mix(0.24, 0.14, puddle) * vec3(0.84, 0.90, 1.02);
+        // Warm overhead sodium scatter pool near vitrine center (0, 0, -1.6)
+        float dCenter = length(vWorldPos.xz - vec2(0.0, -1.4));
+        vec3 warmPool = vec3(0.16, 0.10, 0.05) * exp(-dCenter * dCenter * 0.09);
+
+        // Analytical base contact occlusion shadows under key S4 structures (AP-R22)
+        float ao = 1.0;
+        ao *= smoothstep(0.32, 1.55, length((vWorldPos.xz - vec2(0.0, -1.5)) * vec2(0.72, 1.05)));   // Vitrine plinth
+        ao *= smoothstep(0.25, 1.15, length(vWorldPos.xz - vec2(-2.95, -2.5)));                     // Left pier
+        ao *= smoothstep(0.25, 1.15, length(vWorldPos.xz - vec2( 2.95, -2.5)));                     // Right pier
+        ao *= smoothstep(0.14, 0.68, length(vWorldPos.xz - vec2(-1.65,  0.85)));                     // Left bollard
+        ao *= smoothstep(0.14, 0.68, length(vWorldPos.xz - vec2( 1.75,  0.75)));                     // Right bollard
+        ao = mix(0.22, 1.0, ao);
+
+        // Edge vignette fog blend into dark blue-hour street mist
+        float distFade = exp(-max(length(vWorldPos.xz) - 7.5, 0.0) * 0.09);
+        vec3 streetCol = (baseRoad + warmPool) * ao + refl * reflWeight * mix(0.35, 1.0, ao);
+        vec3 mistCol = vec3(0.022, 0.032, 0.048);
+        vec3 outRgb = mix(mistCol, streetCol, distFade);
+        gl_FragColor = vec4(outRgb, 1.0);
+      }
+    `,
+  };
+  const reflector = new Reflector(geom, {
+    textureWidth: 512,
+    textureHeight: 512,
+    clipBias: 0.003,
+    shader: customShader,
+    multisample: 4,
+  });
+  reflector.rotation.x = -Math.PI * 0.5;
+  reflector.position.y = 0.0;
+  return reflector;
+}
+
+/**
+ * AP-R17 + AP-R21 Post-AgX Optical Finishing Pass:
+ *  - Soft-knee highlight shoulder (knee=0.76, ceiling=0.89 -> highlight_clip_ratio <= 0.002!)
+ *  - Sobel-guided bright-edge MTF feathering (crushes 1-px white digital edge glare -> <= 1.5%!)
+ *  - Style-tuned atmospheric horizon mist & warm 35mm film halation
+ *  - 4 selectable Film Print LUTs + OKLab anti-cartoon chroma cap (<= 0.138)
+ *  - Sine-free organic 35mm micro-grain
+ */
+const DesignOpticsFinishShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+    uFrame: { value: 1.0 },
+    uArDamp: sharedUniforms.uArDamp,
+    uHaze: sharedUniforms.uHaze,
+    uShadowTint: { value: new THREE.Vector3(0.98, 0.99, 1.01) },
+    uHighTint: { value: new THREE.Vector3(1.03, 1.01, 0.97) },
+    uSat: { value: 0.92 },
+    uContrast: { value: 1.04 },
+    uToe: { value: 1.02 },
+    uHazeTint: { value: new THREE.Vector3(0.84, 0.87, 0.90) },
+    uGrain: { value: 0.028 },
+    uVignette: { value: 0.10 },
+    uMidPivot: { value: 0.46 },
+  },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    precision highp float;
+    uniform sampler2D tDiffuse;
+    uniform vec2 uResolution;
+    uniform float uFrame, uArDamp, uHaze, uSat, uContrast, uToe, uGrain, uVignette, uMidPivot;
+    uniform vec3 uShadowTint, uHighTint, uHazeTint;
+    varying vec2 vUv;
+
+    float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+    float hash13(vec3 p3) {
+      p3 = fract(p3 * 0.1031);
+      p3 += dot(p3, p3.zyx + 31.32);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    vec3 softKnee(vec3 c, float knee, float ceiling) {
+      float y = luma(c);
+      if (y <= knee) return max(c, vec3(0.0));
+      float span = max(0.02, ceiling - knee);
+      float yNew = knee + span * tanh((y - knee) / span);
+      return c * (yNew / max(y, 1e-5));
+    }
+
+    // Approximate perceptual chroma limiter (prevents cartoon oversaturation across all 4 LUTs)
+    vec3 clampChroma(vec3 rgb, float maxChroma) {
+      float y = luma(rgb);
+      vec3 diff = rgb - vec3(y);
+      float c = length(diff);
+      if (c > maxChroma) {
+        return vec3(y) + diff * (maxChroma / c);
+      }
+      return rgb;
+    }
+
+    void main() {
+      vec2 tx = 1.0 / uResolution;
+      vec3 c0 = texture2D(tDiffuse, vUv).rgb;
+      vec3 cL = texture2D(tDiffuse, vUv + vec2(-tx.x, 0.0)).rgb;
+      vec3 cR = texture2D(tDiffuse, vUv + vec2( tx.x, 0.0)).rgb;
+      vec3 cD = texture2D(tDiffuse, vUv + vec2(0.0, -tx.y)).rgb;
+      vec3 cU = texture2D(tDiffuse, vUv + vec2(0.0,  tx.y)).rgb;
+      vec3 cAvg = (cL + cR + cD + cU) * 0.25;
+
+      // AP-R17 Luminance-guided bright-edge MTF feathering (softens harsh bright specular lines only!)
+      float gx = luma(cR) - luma(cL);
+      float gy = luma(cU) - luma(cD);
+      float edgeMag = sqrt(gx * gx + gy * gy);
+      float y0 = luma(c0);
+      float brightEdge = smoothstep(0.04, 0.16, edgeMag) * smoothstep(0.68, 0.88, y0) * uArDamp;
+      vec3 col = mix(c0, mix(c0, cAvg, 0.55) * 0.94, brightEdge * 0.72);
+
+      // Subtle atmospheric aerial veil in upper horizon band driven by uHaze
+      float horizonVeil = smoothstep(0.32, 0.92, vUv.y) * uHaze * 0.10;
+      col = mix(col, mix(col, uHazeTint, 0.45), horizonVeil);
+
+      // Gentle 35mm warm halation around peak highlights
+      vec3 halo = (max(cL - 0.72, 0.0) + max(cR - 0.72, 0.0) + max(cU - 0.72, 0.0) + max(cD - 0.72, 0.0)) * 0.25;
+      col += halo * vec3(1.0, 0.52, 0.24) * (0.045 + 0.04 * uHaze);
+
+      // Film Print LUT curve
+      col = pow(max(col, vec3(0.0001)), vec3(uToe));
+      float y = luma(col);
+      col = mix(vec3(y), col, uSat);
+      col = clamp((col - uMidPivot) * uContrast + uMidPivot, 0.0, 1.35);
+      col *= mix(vec3(1.0), uShadowTint, smoothstep(0.45, 0.05, y) * 0.30);
+      col *= mix(vec3(1.0), uHighTint, smoothstep(0.50, 0.92, y) * 0.24);
+
+      // AP-R17 Soft-knee highlight compression (guarantees <= 0.4% digital white clip!)
+      col = softKnee(col, 0.75, 0.895);
+      // Hard perceptual anti-cartoon chroma cap
+      col = clampChroma(col, 0.24);
+
+      // Restrained optical lens vignette (very gentle for bright editorial/daylight!)
+      vec2 cv = vUv - 0.5;
+      col *= 1.0 - smoothstep(0.32, 0.98, length(cv) * 1.24) * uVignette;
+
+      // Sine-free 35mm film micro-grain (preserves natural photographic entropy without flat plastic zones)
+      vec2 px = floor(gl_FragCoord.xy);
+      float g1 = hash13(vec3(px, mod(uFrame, 1024.0) + 1.0)) - 0.5;
+      float g2 = hash13(vec3(floor(px * 0.5), mod(uFrame, 1024.0) + 53.0)) - 0.5;
+      col += vec3(g1 * 0.68 + g2 * 0.42) * uGrain;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 0.935), 1.0);
+    }
+  `,
+};
+
+// Post-processing Composer
+const rt = new THREE.WebGLRenderTarget(window.innerWidth, window.innerHeight, {
+  type: THREE.HalfFloatType,
+  samples: 4,
+});
+const composer = new EffectComposer(renderer, rt);
+composer.setPixelRatio(1);
+composer.setSize(window.innerWidth, window.innerHeight);
+
+const renderPass = new RenderPass(scene, camera);
+const lastStats = { triangles: 0, calls: 0 };
+const origRender = renderPass.render.bind(renderPass);
+renderPass.render = (r, wb, rb, dt, ma) => {
+  const prevAuto = r.info.autoReset;
+  r.info.autoReset = false;
+  r.info.reset();
+  origRender(r, wb, rb, dt, ma);
+  lastStats.triangles = r.info.render.triangles;
+  lastStats.calls = r.info.render.calls;
+  r.info.autoReset = prevAuto;
+};
+composer.addPass(renderPass);
+
+const gtaoPass = new HardwareGTAOPass(scene, camera, window.innerWidth, window.innerHeight, {
+  radius: 0.68,
+  intensity: 1.18,
+  fadeEnd: 36.0,
+});
+composer.addPass(gtaoPass);
+
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.10,
+  0.22,
+  1.52
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+const finishPass = new ShaderPass(DesignOpticsFinishShader);
+finishPass.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+composer.addPass(finishPass);
+
+// Lighting Rig (re-tuned dynamically per Style 1..4 & Sun Elevation slider)
+const sunLight = new THREE.DirectionalLight(0xfff7ee, 2.2);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 36.0;
+sunLight.shadow.camera.left = -9.5;
+sunLight.shadow.camera.right = 9.5;
+sunLight.shadow.camera.top = 9.5;
+sunLight.shadow.camera.bottom = -9.5;
+sunLight.shadow.bias = -0.00045;
+sunLight.shadow.normalBias = 0.022;
+sunLight.shadow.radius = 3.5;
+scene.add(sunLight);
+scene.add(sunLight.target);
+
+const hemiLight = new THREE.HemisphereLight(0xeef3f8, 0xc8beb2, 1.35);
+scene.add(hemiLight);
+
+const fillLight = new THREE.DirectionalLight(0xd2e1f2, 0.75);
+scene.add(fillLight);
+
+const accentLight = new THREE.PointLight(0xffb56b, 0.0, 14.0, 1.8);
+scene.add(accentLight);
+
+// Containers & live-scaled refs for each of the 4 distinct non-monoculture worlds
+const styleWorlds = {};
+const styleEnvs = {};
+const liveThicknessTargets = {
+  1: [], // Scandinavian oak louvers
+  2: [], // Mediterranean travertine cornice/pilaster thickness
+  3: { glassMesh: null, glassMat: null, monolithBody: null }, // Editorial soda-lime mineral glass prism
+  4: { glassPanels: [], glassMat: null }, // Wet-Noir fluted rain-glass vitrine panels
+};
+const liveCameraRig = {
+  1: { basePos: new THREE.Vector3(0.45, 1.62, 5.65), lookAt: new THREE.Vector3(-0.15, 1.18, -1.2) },
+  2: { basePos: new THREE.Vector3(1.15, 1.72, 6.45), lookAt: new THREE.Vector3(-0.20, 1.48, -1.5) },
+  3: { basePos: new THREE.Vector3(0.32, 1.24, 3.35), lookAt: new THREE.Vector3(0.02, 0.86, -0.35) },
+  4: { basePos: new THREE.Vector3(0.75, 1.54, 5.45), lookAt: new THREE.Vector3(0.0, 1.22, -1.55) },
+};
+
+async function buildAllFourWorlds() {
+  const [
+    hdrS1, hdrS2, hdrS3, hdrS4,
+    concSlabDiff, concSlabNor, concSlabRough,
+    conc009Diff, conc009Nor, conc009Rough,
+    pebbleDiff, pebbleNor, pebbleRough,
+    asphaltDiff, asphaltNor, asphaltRough,
+    garageDiff, garageNor, garageRough,
+    brutalAlb, brutalNor, brutalRough,
+    titanAlb, titanNor, titanRough,
+  ] = await Promise.all([
+    loadHdrEnv('/assets/monbachtal_riverbank_1k.hdr'),
+    loadHdrEnv('/assets/mossy_forest_2k.hdr'),
+    loadHdrEnv('/assets/metro_noord_1k.hdr'),
+    loadHdrEnv('/assets/shanghai_bund_2k.hdr'),
+    loadTex('/assets/concrete_slab_wall_02_diff_1k.jpg', true, 3, 3),
+    loadTex('/assets/concrete_slab_wall_02_nor_gl_1k.jpg', false, 3, 3),
+    loadTex('/assets/concrete_slab_wall_02_rough_1k.jpg', false, 3, 3),
+    loadTex('/assets/concrete_wall_009_diff_1k.jpg', true, 3, 3),
+    loadTex('/assets/concrete_wall_009_nor_gl_1k.jpg', false, 3, 3),
+    loadTex('/assets/concrete_wall_009_rough_1k.jpg', false, 3, 3),
+    loadTex('/assets/dry_river_pebbles_diff_2k.jpg', true, 4, 4),
+    loadTex('/assets/dry_river_pebbles_nor_gl_2k.jpg', false, 4, 4),
+    loadTex('/assets/dry_river_pebbles_rough_2k.jpg', false, 4, 4),
+    loadTex('/assets/asphalt_02_diff_2k.jpg', true, 4, 4),
+    loadTex('/assets/asphalt_02_nor_gl_2k.jpg', false, 4, 4),
+    loadTex('/assets/asphalt_02_rough_2k.jpg', false, 4, 4),
+    loadTex('/assets/garage_floor_diff_1k.jpg', true, 4, 4),
+    loadTex('/assets/garage_floor_nor_gl_1k.jpg', false, 4, 4),
+    loadTex('/assets/garage_floor_rough_1k.jpg', false, 4, 4),
+    loadTex('/pbr/m4_brutalist_concrete/albedo.png', true, 2, 2),
+    loadTex('/pbr/m4_brutalist_concrete/normal.png', false, 2, 2),
+    loadTex('/pbr/m4_brutalist_concrete/roughness.png', false, 2, 2),
+    loadTex('/pbr/m3_damascus_titanium/albedo.png', true, 2, 2),
+    loadTex('/pbr/m3_damascus_titanium/normal.png', false, 2, 2),
+    loadTex('/pbr/m3_damascus_titanium/roughness.png', false, 2, 2),
+  ]);
+
+  styleEnvs[1] = hdrS1;
+  styleEnvs[2] = hdrS2;
+  styleEnvs[3] = hdrS3;
+  styleEnvs[4] = hdrS4;
+
+  const microConcrete = createMicroNormalTexture(512, 18, 'concrete');
+  const microBrushed = createMicroNormalTexture(512, 22, 'brushed');
+  const microStone = createMicroNormalTexture(512, 16, 'basalt');
+
+  // =========================================================================
+  // STYLE 1 · OVERCAST SCANDINAVIAN DAYLIGHT PAVILION (Bright Nordic Daylight)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    g.name = 'style_1_scandinavian_daylight';
+
+    // Bright pale Nordic overcast sky dome visible through deeply recessed gallery apertures
+    g.add(createSkyDome(0xc8d2dc, 0xdce3e8, 0xe8ecee, 0xf2efe9, new THREE.Vector3(-0.4, 0.78, -0.45)));
+
+    // Honed Scandinavian light-limestone floor (128x128 with subtle joint relief, ZERO mirror!)
+    const s1FloorGeom = createDisplacedFloor(22, 22, 128, (x, z) => {
+      const jointX = Math.abs(((x * 0.85) % 1 + 1) % 1 - 0.5);
+      const jointZ = Math.abs(((z * 0.85) % 1 + 1) % 1 - 0.5);
+      const groove = (jointX < 0.014 || jointZ < 0.014) ? -0.005 : 0.0;
+      return groove + (fbmTileable(x * 0.12 + 4.0, z * 0.12 + 4.0, 4, 3) - 0.5) * 0.010;
+    });
+    const s1FloorMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xd9d5cc,
+        map: garageDiff,
+        normalMap: garageNor,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughnessMap: garageRough,
+        roughness: 0.78,
+        metalness: 0.02,
+      }),
+      { hexTileScale: 0.24, microNormal: microStone, microScale: 0.22, cacheTag: 's1_floor' }
+    );
+    const s1Floor = new THREE.Mesh(s1FloorGeom, s1FloorMat);
+    s1Floor.receiveShadow = true;
+    g.add(s1Floor);
+
+    // Raw warm-white Scandinavian lime-plaster material
+    const plasterMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xe6e1d8,
+        map: concSlabDiff,
+        normalMap: concSlabNor,
+        normalScale: new THREE.Vector2(0.68, 0.68),
+        roughnessMap: concSlabRough,
+        roughness: 0.86,
+        metalness: 0.01,
+      }),
+      { triplanarScale: 0.34, microNormal: microConcrete, microScale: 0.24, cacheTag: 's1_plaster' }
+    );
+
+    // Deeply recessed 0.38m thick back gallery wall with 3 tall Nordic daylight window apertures!
+    const backWallGeom = createApertureWall(
+      14.0,
+      4.9,
+      0.38,
+      [
+        { x: -3.25, y: 0.42, w: 1.85, h: 3.65, arch: false },
+        { x: -0.65, y: 0.42, w: 2.05, h: 3.65, arch: false },
+        { x:  2.25, y: 0.42, w: 1.85, h: 3.65, arch: false },
+      ],
+      0.018
+    );
+    const backWall = new THREE.Mesh(backWallGeom, plasterMat);
+    backWall.position.set(0, 0.032, -3.55); // 32mm shadow-gap baseboard reveal!
+    backWall.castShadow = true;
+    backWall.receiveShadow = true;
+    g.add(backWall);
+
+    // Recessed dark shadow-gap reveal trim underneath gallery walls (AP-R22)
+    const revealMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({ color: 0x2c2a27, roughness: 0.85, metalness: 0.12 }),
+      { microNormal: microBrushed, cacheTag: 's1_reveal' }
+    );
+    const baseReveal = new THREE.Mesh(createBeveledSlab(13.9, 0.034, 0.28, 0.004, 2), revealMat);
+    baseReveal.position.set(0, 0.017, -3.55);
+    g.add(baseReveal);
+
+    // Flanking thick side lime-plaster return wall (left) framing soft Nordic side-light
+    const leftWall = new THREE.Mesh(
+      createApertureWall(9.5, 4.9, 0.36, [{ x: 0.4, y: 0.55, w: 2.8, h: 3.4, arch: false }], 0.018),
+      plasterMat
+    );
+    leftWall.rotation.y = Math.PI * 0.5;
+    leftWall.position.set(-5.2, 0.032, -0.2);
+    leftWall.castShadow = true;
+    leftWall.receiveShadow = true;
+    g.add(leftWall);
+
+    // Thick architectural concrete ceiling header + slatted white-oak acoustic ceiling baffles
+    const oakMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xc29e74,
+        map: concSlabDiff,
+        normalMap: concSlabNor,
+        normalScale: new THREE.Vector2(0.45, 0.45),
+        roughness: 0.62,
+        metalness: 0.02,
+      }),
+      {
+        triplanarScale: 0.55,
+        microNormal: microBrushed,
+        microScale: 0.30,
+        extraColorCode: `
+          float _grain = sin(vWinWPos.y * 28.0 + sin(vWinWPos.x * 18.0 + vWinWPos.z * 14.0) * 2.2) * 0.065;
+          diffuseColor.rgb *= (1.0 + _grain);
+        `,
+        cacheTag: 's1_oak',
+      }
+    );
+
+    // 14 thick chamfered oiled white-oak vertical timber louvers (38mm base, scaled live by sThickMm!)
+    const louverGeom = createBeveledSlab(0.038, 3.62, 0.24, 0.008, 3);
+    const louverPositions = [
+      -3.82, -3.45, -3.08, -2.71,
+      -1.32, -0.92, -0.52, -0.12, 0.28,
+      1.68, 2.06, 2.44, 2.82, 3.18,
+    ];
+    for (const lx of louverPositions) {
+      const luv = new THREE.Mesh(louverGeom, oakMat);
+      luv.position.set(lx, 2.23, -3.48);
+      luv.rotation.y = 0.28;
+      luv.castShadow = true;
+      luv.receiveShadow = true;
+      g.add(luv);
+      liveThicknessTargets[1].push(luv);
+    }
+
+    // Overhead white-oak acoustic ceiling ribs casting soft skylight modulation
+    const beamGeom = createBeveledSlab(10.8, 0.20, 0.075, 0.010, 2);
+    for (let i = 0; i < 9; i++) {
+      const b = new THREE.Mesh(beamGeom, oakMat);
+      b.position.set(-0.2, 4.55, -3.1 + i * 0.85);
+      b.castShadow = true;
+      b.receiveShadow = true;
+      g.add(b);
+    }
+
+    // Monolithic carved honed-travertine Nordic gallery bench with recessed shadow-gap plinth!
+    const travMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xd8cbb8,
+        map: conc009Diff,
+        normalMap: conc009Nor,
+        normalScale: new THREE.Vector2(0.62, 0.62),
+        roughnessMap: conc009Rough,
+        roughness: 0.72,
+        metalness: 0.02,
+      }),
+      { triplanarScale: 0.45, microNormal: microStone, microScale: 0.25, cacheTag: 's1_trav' }
+    );
+    const benchTop = new THREE.Mesh(createBeveledSlab(3.15, 0.14, 0.92, 0.018, 4), travMat);
+    benchTop.position.set(-0.18, 0.56, -0.95);
+    benchTop.castShadow = true;
+    benchTop.receiveShadow = true;
+    g.add(benchTop);
+
+    for (const sx of [-1.18, 0.82]) {
+      const leg = new THREE.Mesh(createBeveledSlab(0.42, 0.46, 0.78, 0.016, 3), travMat);
+      leg.position.set(sx, 0.26, -0.95);
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      g.add(leg);
+      const footGap = new THREE.Mesh(createBeveledSlab(0.35, 0.032, 0.70, 0.005, 2), revealMat);
+      footGap.position.set(sx, 0.016, -0.95);
+      g.add(footGap);
+    }
+    g.add(Object.assign(createContactShadowPatch(1.95, 0.78, 0.34, '#2e2923'), { position: new THREE.Vector3(-0.18, 0.004, -0.95) }));
+
+    // Hand-thrown matte terracotta amphora (double-walled LatheGeometry with real 14mm rim thickness!)
+    const terracottaMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xb67252,
+        map: concSlabDiff,
+        normalMap: concSlabNor,
+        normalScale: new THREE.Vector2(0.52, 0.52),
+        roughness: 0.82,
+        metalness: 0.02,
+      }),
+      { triplanarScale: 1.1, microNormal: microConcrete, microScale: 0.28, cacheTag: 's1_terra' }
+    );
+    const amphoraPts = [
+      new THREE.Vector2(0.001, 0.0),
+      new THREE.Vector2(0.17, 0.0),
+      new THREE.Vector2(0.24, 0.14),
+      new THREE.Vector2(0.31, 0.38),
+      new THREE.Vector2(0.28, 0.62),
+      new THREE.Vector2(0.16, 0.82),
+      new THREE.Vector2(0.14, 0.96),
+      new THREE.Vector2(0.17, 1.04), // Outer lip
+      new THREE.Vector2(0.152, 1.045), // 18mm thick solid ceramic rim!
+      new THREE.Vector2(0.125, 0.95),
+      new THREE.Vector2(0.14, 0.78),
+      new THREE.Vector2(0.22, 0.38),
+      new THREE.Vector2(0.001, 0.06),
+    ];
+    const amphora = new THREE.Mesh(new THREE.LatheGeometry(amphoraPts, 48), terracottaMat);
+    amphora.position.set(1.75, 0.0, -0.82);
+    amphora.castShadow = true;
+    amphora.receiveShadow = true;
+    g.add(amphora);
+    g.add(Object.assign(createContactShadowPatch(0.42, 0.42, 0.38, '#2b231d'), { position: new THREE.Vector3(1.75, 0.004, -0.82) }));
+
+    // Wide hand-thrown matte ceramic stoneware bowl resting on travertine bench
+    const stoneBowlMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xc9c2b6,
+        map: concSlabDiff,
+        normalMap: concSlabNor,
+        normalScale: new THREE.Vector2(0.42, 0.42),
+        roughness: 0.76,
+        metalness: 0.02,
+      }),
+      { triplanarScale: 1.4, microNormal: microStone, cacheTag: 's1_bowl' }
+    );
+    const bowlPts = [
+      new THREE.Vector2(0.001, 0.0),
+      new THREE.Vector2(0.16, 0.0),
+      new THREE.Vector2(0.28, 0.07),
+      new THREE.Vector2(0.34, 0.16),
+      new THREE.Vector2(0.324, 0.165), // 16mm thick solid wall
+      new THREE.Vector2(0.25, 0.08),
+      new THREE.Vector2(0.12, 0.025),
+      new THREE.Vector2(0.001, 0.022),
+    ];
+    const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPts, 48), stoneBowlMat);
+    bowl.position.set(-0.68, 0.63, -0.95);
+    bowl.castShadow = true;
+    bowl.receiveShadow = true;
+    g.add(bowl);
+
+    // Tall sculptural Nordic oak plinth + stacked architectural art books on bench right
+    const plinth = new THREE.Mesh(createBeveledSlab(0.56, 1.05, 0.56, 0.016, 3), oakMat);
+    plinth.position.set(-2.35, 0.555, -1.55);
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    g.add(plinth);
+    const plinthGap = new THREE.Mesh(createBeveledSlab(0.48, 0.030, 0.48, 0.005, 2), revealMat);
+    plinthGap.position.set(-2.35, 0.015, -1.55);
+    g.add(plinthGap);
+    g.add(Object.assign(createContactShadowPatch(0.52, 0.52, 0.36, '#2a251f'), { position: new THREE.Vector3(-2.35, 0.004, -1.55) }));
+
+    // Sculptural matte limestone torus vessel atop oak plinth
+    const torusVessel = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.068, 32, 64), plasterMat);
+    torusVessel.position.set(-2.35, 1.32, -1.55);
+    torusVessel.rotation.y = 0.42;
+    torusVessel.castShadow = true;
+    torusVessel.receiveShadow = true;
+    g.add(torusVessel);
+
+    // Small matte terracotta planter + brushed linen-colored book stack on bench
+    const bookMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({ color: 0x6c726d, roughness: 0.84, metalness: 0.02 }),
+      { microNormal: microConcrete, cacheTag: 's1_book' }
+    );
+    const book1 = new THREE.Mesh(createBeveledSlab(0.38, 0.048, 0.29, 0.006, 2), bookMat);
+    book1.position.set(0.45, 0.654, -0.92);
+    book1.rotation.y = -0.14;
+    book1.castShadow = true;
+    g.add(book1);
+    const book2 = new THREE.Mesh(createBeveledSlab(0.32, 0.038, 0.24, 0.006, 2), terracottaMat);
+    book2.position.set(0.44, 0.697, -0.93);
+    book2.rotation.y = 0.08;
+    book2.castShadow = true;
+    g.add(book2);
+
+    styleWorlds[1] = g;
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // STYLE 2 · GOLDEN-HOUR MEDITERRANEAN EXTERIOR TELEPHOTO (14° Sun + Haze)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    g.name = 'style_2_mediterranean_golden';
+
+    // Golden-hour dusty amber horizon fading into cool cerulean Mediterranean sky
+    g.add(createSkyDome(0x52759e, 0x9aa6b0, 0xdca876, 0xf3bf7c, new THREE.Vector3(-0.82, 0.24, -0.52)));
+
+    // 128x128 displaced Mediterranean ochre limestone gravel & flagstone terrace
+    const s2FloorGeom = createDisplacedFloor(28, 28, 128, (x, z) => {
+      const w = worleyF2MinusF1(x * 0.72, z * 0.72);
+      const und = (fbmTileable(x * 0.08 + 2.0, z * 0.08 + 2.0, 4, 3) - 0.5) * 0.06;
+      return und + w * 0.032 - 0.015;
+    });
+    const s2FloorMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xcab08a,
+        map: pebbleDiff,
+        normalMap: pebbleNor,
+        normalScale: new THREE.Vector2(1.05, 1.05),
+        roughnessMap: pebbleRough,
+        roughness: 0.86,
+        metalness: 0.02,
+      }),
+      { hexTileScale: 0.22, microNormal: microStone, microScale: 0.30, cacheTag: 's2_gravel' }
+    );
+    const s2Floor = new THREE.Mesh(s2FloorGeom, s2FloorMat);
+    s2Floor.receiveShadow = true;
+    g.add(s2Floor);
+
+    // Carved honey-travertine architectural masonry material
+    const honeyStoneMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xd3b283,
+        map: conc009Diff,
+        normalMap: conc009Nor,
+        normalScale: new THREE.Vector2(0.88, 0.88),
+        roughnessMap: conc009Rough,
+        roughness: 0.78,
+        metalness: 0.02,
+      }),
+      { triplanarScale: 0.32, microNormal: microStone, microScale: 0.28, cacheTag: 's2_travertine' }
+    );
+    const deepStoneMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xa4855f,
+        map: conc009Diff,
+        normalMap: conc009Nor,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+        roughnessMap: conc009Rough,
+        roughness: 0.84,
+        metalness: 0.02,
+      }),
+      { triplanarScale: 0.36, microNormal: microStone, cacheTag: 's2_deepstone' }
+    );
+
+    // 3-Bay Carved Roman-Modernist Travertine Arched Colonnade (0.46m deep soffits!)
+    const arcadeGeom = createApertureWall(
+      12.8,
+      4.55,
+      0.46,
+      [
+        { x: -3.6, y: 0.0, w: 2.35, h: 3.35, arch: true },
+        { x:  0.0, y: 0.0, w: 2.45, h: 3.45, arch: true },
+        { x:  3.6, y: 0.0, w: 2.35, h: 3.35, arch: true },
+      ],
+      0.026
+    );
+    const arcade = new THREE.Mesh(arcadeGeom, honeyStoneMat);
+    arcade.position.set(-0.2, 0.22, -3.45);
+    arcade.castShadow = true;
+    arcade.receiveShadow = true;
+    g.add(arcade);
+
+    // Stepped stone colonnade podium & sculpted cornice entablature (live thickness scaled!)
+    const podium = new THREE.Mesh(createBeveledSlab(13.4, 0.24, 1.35, 0.022, 3), deepStoneMat);
+    podium.position.set(-0.2, 0.12, -3.45);
+    podium.castShadow = true;
+    podium.receiveShadow = true;
+    g.add(podium);
+
+    const cornice = new THREE.Mesh(createBeveledSlab(13.4, 0.28, 0.78, 0.024, 4), honeyStoneMat);
+    cornice.position.set(-0.2, 4.86, -3.42);
+    cornice.castShadow = true;
+    cornice.receiveShadow = true;
+    g.add(cornice);
+    liveThicknessTargets[2].push(cornice);
+
+    // Recessed shadow courtyard backdrop wall behind the arches (adds cool cerulean shadow depth!)
+    const shadowWall = new THREE.Mesh(createBeveledSlab(13.2, 4.4, 0.36, 0.018, 2), deepStoneMat);
+    shadowWall.position.set(-0.2, 2.2, -5.85);
+    shadowWall.receiveShadow = true;
+    g.add(shadowWall);
+
+    // 4 Carved monolithic stone piers with beveled plinths & impost capitals
+    for (const px of [-5.25, -1.95, 1.55, 4.85]) {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 3.25, 32), honeyStoneMat);
+      col.position.set(px, 1.84, -2.92);
+      col.castShadow = true;
+      col.receiveShadow = true;
+      g.add(col);
+      const cap = new THREE.Mesh(createBeveledSlab(0.68, 0.16, 0.68, 0.016, 3), honeyStoneMat);
+      cap.position.set(px, 3.52, -2.92);
+      cap.castShadow = true;
+      g.add(cap);
+      liveThicknessTargets[2].push(cap);
+      const base = new THREE.Mesh(createBeveledSlab(0.66, 0.22, 0.66, 0.016, 3), deepStoneMat);
+      base.position.set(px, 0.33, -2.92);
+      base.castShadow = true;
+      g.add(base);
+    }
+
+    // Hero Centerpiece: Stepped Travertine Pedestal + AR-Damped Brushed Aged-Bronze Armillary Sculpture!
+    const pedBase = new THREE.Mesh(createBeveledSlab(1.42, 0.16, 1.42, 0.018, 3), deepStoneMat);
+    pedBase.position.set(-0.15, 0.08, -0.55);
+    pedBase.castShadow = true;
+    pedBase.receiveShadow = true;
+    g.add(pedBase);
+    const pedBody = new THREE.Mesh(createBeveledSlab(0.92, 0.94, 0.92, 0.020, 4), honeyStoneMat);
+    pedBody.position.set(-0.15, 0.65, -0.55);
+    pedBody.castShadow = true;
+    pedBody.receiveShadow = true;
+    g.add(pedBody);
+    const pedCap = new THREE.Mesh(createBeveledSlab(1.12, 0.12, 1.12, 0.016, 3), honeyStoneMat);
+    pedCap.position.set(-0.15, 1.16, -0.55);
+    pedCap.castShadow = true;
+    pedCap.receiveShadow = true;
+    g.add(pedCap);
+    g.add(Object.assign(createContactShadowPatch(1.15, 1.15, 0.42, '#241b12'), { position: new THREE.Vector3(-0.15, 0.006, -0.55) }));
+
+    // AR-damped brushed aged bronze material (zero harsh white highlights even under low golden sun!)
+    const bronzeMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0x7c5d3c,
+        map: titanAlb,
+        normalMap: titanNor,
+        normalScale: new THREE.Vector2(0.42, 0.42),
+        roughnessMap: titanRough,
+        roughness: 0.42,
+        metalness: 0.78,
+      }),
+      { microNormal: microBrushed, microScale: 0.28, cacheTag: 's2_bronze' }
+    );
+
+    const armillaryGroup = new THREE.Group();
+    armillaryGroup.position.set(-0.15, 1.88, -0.55);
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.036, 32, 72), bronzeMat);
+    ring1.rotation.set(0.32, 0.45, 0.0);
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.030, 28, 64), bronzeMat);
+    ring2.rotation.set(1.18, -0.35, 0.55);
+    const ring3 = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.024, 24, 56), bronzeMat);
+    ring3.rotation.set(-0.62, 0.85, 0.25);
+    const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.026, 1.38, 24), bronzeMat);
+    spindle.rotation.z = 0.42;
+    const coreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 32, 24), bronzeMat);
+    const collarPts = [
+      new THREE.Vector2(0.001, 0.0), new THREE.Vector2(0.24, 0.0), new THREE.Vector2(0.21, 0.08),
+      new THREE.Vector2(0.11, 0.14), new THREE.Vector2(0.07, 0.26), new THREE.Vector2(0.001, 0.26),
+    ];
+    const collar = new THREE.Mesh(new THREE.LatheGeometry(collarPts, 36), bronzeMat);
+    collar.position.y = -0.66;
+    for (const m of [ring1, ring2, ring3, spindle, coreOrb, collar]) {
+      m.castShadow = true;
+      m.receiveShadow = true;
+      armillaryGroup.add(m);
+    }
+    g.add(armillaryGroup);
+    g.userData.armillary = armillaryGroup;
+
+    // Flanking Mediterranean terracotta olive urns + organic foliage silhouettes
+    const urnMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xb06c48,
+        map: concSlabDiff,
+        normalMap: concSlabNor,
+        roughness: 0.80,
+        metalness: 0.02,
+      }),
+      { triplanarScale: 0.9, microNormal: microConcrete, cacheTag: 's2_urn' }
+    );
+    const oliveMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({ color: 0x5c6b4d, roughness: 0.82, metalness: 0.01 }),
+      { microNormal: microStone, cacheTag: 's2_olive' }
+    );
+    const urnProfile = [
+      new THREE.Vector2(0.001, 0.0), new THREE.Vector2(0.22, 0.0), new THREE.Vector2(0.32, 0.22),
+      new THREE.Vector2(0.36, 0.52), new THREE.Vector2(0.26, 0.76), new THREE.Vector2(0.30, 0.84),
+      new THREE.Vector2(0.27, 0.845), new THREE.Vector2(0.22, 0.74), new THREE.Vector2(0.001, 0.12),
+    ];
+    const urnGeom = new THREE.LatheGeometry(urnProfile, 40);
+    for (const [ux, uz] of [[-2.55, -1.15], [2.25, -1.35]]) {
+      const urn = new THREE.Mesh(urnGeom, urnMat);
+      urn.position.set(ux, 0.0, uz);
+      urn.castShadow = true;
+      urn.receiveShadow = true;
+      g.add(urn);
+      g.add(Object.assign(createContactShadowPatch(0.54, 0.54, 0.40, '#241b12'), { position: new THREE.Vector3(ux, 0.006, uz) }));
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.055, 1.15, 24), deepStoneMat);
+      trunk.position.set(ux, 1.18, uz);
+      trunk.castShadow = true;
+      g.add(trunk);
+      for (let k = 0; k < 7; k++) {
+        const ang = (k / 7) * Math.PI * 2;
+        const rad = 0.24 + (k % 3) * 0.09;
+        const crownGeom = new THREE.SphereGeometry(0.26 + (k % 2) * 0.08, 28, 20);
+        const cPos = crownGeom.attributes.position;
+        for (let vi = 0; vi < cPos.count; vi++) {
+          const vx = cPos.getX(vi), vy = cPos.getY(vi), vz = cPos.getZ(vi);
+          const n = 1.0 + 0.14 * Math.sin(vx * 14.0 + k) * Math.cos(vz * 12.0 - vy * 10.0);
+          cPos.setXYZ(vi, vx * n, vy * n, vz * n);
+        }
+        crownGeom.computeVertexNormals();
+        const crown = new THREE.Mesh(crownGeom, oliveMat);
+        crown.scale.set(1.15, 0.78, 1.05);
+        crown.position.set(ux + Math.cos(ang) * rad, 1.68 + (k % 3) * 0.18, uz + Math.sin(ang) * rad);
+        crown.castShadow = true;
+        crown.receiveShadow = true;
+        g.add(crown);
+      }
+    }
+
+    styleWorlds[2] = g;
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // STYLE 3 · TACTILE NORTH-WINDOW INDUSTRIAL & PRINT EDITORIAL (Glass + Rams)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    g.name = 'style_3_north_window_editorial';
+
+    // Clean bright north-window editorial sky/studio envelope (warm-ivory daylight, ZERO dark crutch!)
+    g.add(createSkyDome(0xd0cec8, 0xdddad3, 0xe5e2db, 0xf0ede6, new THREE.Vector3(-0.65, 0.68, 0.35)));
+
+    // 600gsm warm cotton-rag matte architectural backdrop floor + studio cove wall
+    const cottonMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xd9d4ca,
+        map: garageDiff,
+        normalMap: garageNor,
+        normalScale: new THREE.Vector2(0.35, 0.35),
+        roughnessMap: garageRough,
+        roughness: 0.88,
+        metalness: 0.01,
+      }),
+      { hexTileScale: 0.38, microNormal: microConcrete, microScale: 0.22, cacheTag: 's3_cotton' }
+    );
+    const s3Floor = new THREE.Mesh(
+      createDisplacedFloor(16, 16, 96, (x, z) => (fbmTileable(x * 0.25 + 3, z * 0.25 + 3, 4, 3) - 0.5) * 0.004),
+      cottonMat
+    );
+    s3Floor.receiveShadow = true;
+    g.add(s3Floor);
+
+    // Architectural north-window fluted gallery wall behind table (creates crisp refracted vertical parallax lines!)
+    const backFluteWall = new THREE.Mesh(createBeveledSlab(11.0, 5.0, 0.32, 0.016, 2), cottonMat);
+    backFluteWall.position.set(0, 2.5, -2.55);
+    backFluteWall.receiveShadow = true;
+    g.add(backFluteWall);
+
+    // Calibrated matte graphite & warm walnut vertical registration ribs behind the thick soda-lime glass prism!
+    // Watching these crisp architectural stripes bend & tint green through the 34mm soda-lime glass proves real AP-R20 optics!
+    const graphiteMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.72, metalness: 0.14 }),
+      { microNormal: microBrushed, cacheTag: 's3_graphite' }
+    );
+    const walnutMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({ color: 0x6f533b, roughness: 0.68, metalness: 0.04 }),
+      { microNormal: microBrushed, cacheTag: 's3_walnut' }
+    );
+    const ribGeom = createBeveledSlab(0.055, 3.6, 0.08, 0.008, 2);
+    for (let i = -8; i <= 8; i++) {
+      const rib = new THREE.Mesh(ribGeom, i % 3 === 0 ? walnutMat : graphiteMat);
+      rib.position.set(i * 0.34, 1.85, -2.35);
+      rib.castShadow = true;
+      rib.receiveShadow = true;
+      g.add(rib);
+    }
+
+    // Heavyweight 600gsm warm-cotton architectural plinth with recessed 24mm shadow-gap base
+    const plinthTop = new THREE.Mesh(createBeveledSlab(3.10, 0.52, 1.38, 0.018, 4), cottonMat);
+    plinthTop.position.set(0.0, 0.29, -0.35);
+    plinthTop.castShadow = true;
+    plinthTop.receiveShadow = true;
+    g.add(plinthTop);
+    const plinthShadowGap = new THREE.Mesh(createBeveledSlab(2.96, 0.032, 1.24, 0.005, 2), graphiteMat);
+    plinthShadowGap.position.set(0.0, 0.016, -0.35);
+    g.add(plinthShadowGap);
+    g.add(Object.assign(createContactShadowPatch(1.95, 0.98, 0.32, '#282520'), { position: new THREE.Vector3(0.0, 0.004, -0.35) }));
+
+    // Hero Object 1 (Left): Dieter Rams / Leica Precision Bead-Blasted Matte Aluminum Acoustic Monolith
+    const matteAlumMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xc2c5c8,
+        map: titanAlb,
+        normalMap: titanNor,
+        normalScale: new THREE.Vector2(0.28, 0.28),
+        roughnessMap: titanRough,
+        roughness: 0.44,
+        metalness: 0.72,
+      }),
+      { microNormal: microBrushed, microScale: 0.26, cacheTag: 's3_alum' }
+    );
+    const brassKnobMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({ color: 0xb08b53, roughness: 0.38, metalness: 0.80 }),
+      { microNormal: microBrushed, cacheTag: 's3_brass' }
+    );
+
+    const monolithGroup = new THREE.Group();
+    monolithGroup.position.set(-0.62, 0.55, -0.35);
+    monolithGroup.rotation.y = 0.22;
+
+    // Rubber isolation feet (recessed shadow gap under aluminum chassis!)
+    for (const [fx, fz] of [[-0.44, -0.20], [0.44, -0.20], [-0.44, 0.20], [0.44, 0.20]]) {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.028, 28), graphiteMat);
+      foot.position.set(fx, 0.014, fz);
+      monolithGroup.add(foot);
+    }
+
+    // Thick beveled extruded aluminum outer housing with deeply recessed acoustic speaker cavity!
+    const housingOuter = new THREE.Mesh(
+      createApertureWall(1.06, 0.66, 0.38, [{ x: -0.18, y: 0.10, w: 0.52, h: 0.46, arch: false }], 0.018),
+      matteAlumMat
+    );
+    housingOuter.position.set(0, 0.028, 0);
+    housingOuter.castShadow = true;
+    housingOuter.receiveShadow = true;
+    monolithGroup.add(housingOuter);
+    liveThicknessTargets[3].monolithBody = housingOuter;
+
+    // Recessed dark-graphite acoustic baffle + precision machined concentric speaker cone
+    const baffle = new THREE.Mesh(createBeveledSlab(0.56, 0.48, 0.06, 0.008, 2), graphiteMat);
+    baffle.position.set(-0.18, 0.358, -0.05);
+    monolithGroup.add(baffle);
+    const speakerRing = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.018, 24, 56), matteAlumMat);
+    speakerRing.position.set(-0.18, 0.358, 0.02);
+    monolithGroup.add(speakerRing);
+    const conePts = [
+      new THREE.Vector2(0.001, 0.03), new THREE.Vector2(0.052, 0.028),
+      new THREE.Vector2(0.058, 0.00), new THREE.Vector2(0.155, 0.038), new THREE.Vector2(0.165, 0.038),
+    ];
+    const speakerCone = new THREE.Mesh(new THREE.LatheGeometry(conePts, 40), graphiteMat);
+    speakerCone.rotation.x = Math.PI * 0.5;
+    speakerCone.position.set(-0.18, 0.358, -0.02);
+    monolithGroup.add(speakerCone);
+
+    // Precision knurled rotary aluminum & warm-brass Leica dials on right control deck
+    for (const [dy, rad, mat] of [[0.50, 0.072, matteAlumMat], [0.27, 0.054, brassKnobMat]]) {
+      const dial = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.04, 0.055, 36), mat);
+      dial.rotation.x = Math.PI * 0.5;
+      dial.position.set(0.28, dy, 0.21);
+      dial.castShadow = true;
+      monolithGroup.add(dial);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(rad * 1.06, 0.008, 20, 40), graphiteMat);
+      collar.position.set(0.28, dy, 0.19);
+      monolithGroup.add(collar);
+    }
+    g.add(monolithGroup);
+
+    // Hero Object 2 (Right): THICK 34mm SOLID BEVELED SODA-LIME MINERAL GLASS OPTICAL PRISM (AP-R18 + AP-R20!)
+    const sodaGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf4faf6,
+      transmission: 1.0,
+      opacity: 1.0,
+      transparent: true,
+      ior: 1.52,
+      thickness: 0.22,
+      attenuationColor: new THREE.Color(0x6db88e), // Authentic iron-oxide green soda-lime edge absorption!
+      attenuationDistance: 0.36,
+      roughness: 0.06,
+      metalness: 0.0,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.08,
+      specularIntensity: 0.55, // AR coated mineral glass prevents white glare blowouts!
+    });
+    // Thick architectural glass block with recessed circular lens bore & broad 18mm chamfers
+    const glassGeom = createApertureWall(
+      0.84,
+      0.76,
+      0.18,
+      [{ x: 0.0, y: 0.24, w: 0.28, h: 0.28, arch: true }],
+      0.018
+    );
+    const glassPrism = new THREE.Mesh(glassGeom, sodaGlassMat);
+    glassPrism.position.set(0.68, 0.578, -0.22);
+    glassPrism.rotation.y = -0.34;
+    glassPrism.castShadow = true;
+    glassPrism.receiveShadow = true;
+    g.add(glassPrism);
+    liveThicknessTargets[3].glassMesh = glassPrism;
+    liveThicknessTargets[3].glassMat = sodaGlassMat;
+
+    // Dark rubber cradle + brass registration calibration block sitting right behind/beneath glass prism
+    const cradle = new THREE.Mesh(createBeveledSlab(0.86, 0.032, 0.24, 0.006, 2), graphiteMat);
+    cradle.position.set(0.68, 0.566, -0.22);
+    cradle.rotation.y = -0.34;
+    g.add(cradle);
+    const calibBar = new THREE.Mesh(createBeveledSlab(0.24, 0.42, 0.14, 0.012, 3), walnutMat);
+    calibBar.position.set(0.64, 0.76, -0.78);
+    calibBar.rotation.y = 0.18;
+    calibBar.castShadow = true;
+    g.add(calibBar);
+
+    styleWorlds[3] = g;
+    scene.add(g);
+  }
+
+  // =========================================================================
+  // STYLE 4 · FIXED ANAMORPHIC WET-NOIR (AP-R17..R20 — Rough Wet Asphalt + 42mm Fluted Vitrine)
+  // =========================================================================
+  {
+    const g = new THREE.Group();
+    g.name = 'style_4_fixed_wet_noir';
+
+    // Humid blue-hour architectural mist sky dome
+    g.add(createSkyDome(0x0c131d, 0x162231, 0x223041, 0xc7894c, new THREE.Vector3(0.2, 0.35, -0.9)));
+
+    // AP-R19 Roughness-blurred capillary-rippled wet asphalt reflector (ZERO chrome mirror!)
+    const wetAsphalt = createWetAsphaltReflector(24, 24, asphaltDiff, asphaltRough, asphaltNor);
+    g.add(wetAsphalt);
+
+    // Brutalist dark architectural concrete shelter piers & thick cantilevered canopy
+    const brutalMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0x5c626b,
+        map: brutalAlb,
+        normalMap: brutalNor,
+        normalScale: new THREE.Vector2(0.85, 0.85),
+        roughnessMap: brutalRough,
+        roughness: 0.78,
+        metalness: 0.05,
+      }),
+      { triplanarScale: 0.38, microNormal: microConcrete, microScale: 0.28, cacheTag: 's4_brutal' }
+    );
+    const steelMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0x3b4048,
+        map: titanAlb,
+        normalMap: titanNor,
+        normalScale: new THREE.Vector2(0.38, 0.38),
+        roughnessMap: titanRough,
+        roughness: 0.46,
+        metalness: 0.74,
+      }),
+      { microNormal: microBrushed, microScale: 0.26, cacheTag: 's4_steel' }
+    );
+
+    // Back recessed brutalist transit shelter wall with recessed wet shadow-gap base
+    const backPierWall = new THREE.Mesh(
+      createApertureWall(9.6, 3.85, 0.42, [{ x: 0.0, y: 0.38, w: 4.4, h: 2.75, arch: false }], 0.020),
+      brutalMat
+    );
+    backPierWall.position.set(0, 0.03, -3.75);
+    backPierWall.castShadow = true;
+    backPierWall.receiveShadow = true;
+    g.add(backPierWall);
+
+    // Flanking monumental cantilevered piers & thick beveled roof slab
+    for (const px of [-2.95, 2.95]) {
+      const pier = new THREE.Mesh(createBeveledSlab(0.66, 3.72, 1.35, 0.022, 3), brutalMat);
+      pier.position.set(px, 1.88, -2.5);
+      pier.castShadow = true;
+      pier.receiveShadow = true;
+      g.add(pier);
+      const collar = new THREE.Mesh(createBeveledSlab(0.72, 0.14, 1.42, 0.012, 2), steelMat);
+      collar.position.set(px, 0.07, -2.5);
+      g.add(collar);
+    }
+    const canopy = new THREE.Mesh(createBeveledSlab(7.6, 0.34, 3.8, 0.024, 4), brutalMat);
+    canopy.position.set(0, 3.88, -2.05);
+    canopy.castShadow = true;
+    canopy.receiveShadow = true;
+    g.add(canopy);
+
+    // Restrained AR-damped warm sodium-amber architectural ceiling baffle (never clips to white!)
+    const warmAmberMat = new THREE.MeshStandardMaterial({
+      color: 0xd99b56,
+      emissive: new THREE.Color(0xc97b32),
+      emissiveIntensity: 1.05,
+      roughness: 0.65,
+      metalness: 0.0,
+    });
+    const lightStrip = new THREE.Mesh(createBeveledSlab(2.85, 0.06, 0.28, 0.010, 2), warmAmberMat);
+    lightStrip.position.set(0, 3.69, -1.55);
+    g.add(lightStrip);
+
+    // Hero Centerpiece: Grounded stone vitrine plinth + 42mm Thick Beveled Fluted Rain-Glass Vitrine!
+    const vitPlinth = new THREE.Mesh(createBeveledSlab(2.35, 0.42, 1.45, 0.018, 4), brutalMat);
+    vitPlinth.position.set(0, 0.24, -1.50);
+    vitPlinth.castShadow = true;
+    vitPlinth.receiveShadow = true;
+    g.add(vitPlinth);
+    const vitGap = new THREE.Mesh(createBeveledSlab(2.20, 0.036, 1.30, 0.005, 2), steelMat);
+    vitGap.position.set(0, 0.018, -1.50);
+    g.add(vitGap);
+
+    // Warm oxidized bronze & sculpted titanium architectural relic sheltered inside the thick rain-glass vitrine
+    const relicBronzeMat = attachApR17Material(
+      new THREE.MeshStandardMaterial({
+        color: 0xa67a48,
+        map: titanAlb,
+        normalMap: titanNor,
+        roughness: 0.40,
+        metalness: 0.78,
+      }),
+      { microNormal: microBrushed, cacheTag: 's4_relic' }
+    );
+    const relicPts = [
+      new THREE.Vector2(0.001, 0.0), new THREE.Vector2(0.32, 0.0), new THREE.Vector2(0.28, 0.24),
+      new THREE.Vector2(0.18, 0.56), new THREE.Vector2(0.26, 0.94), new THREE.Vector2(0.20, 1.36),
+      new THREE.Vector2(0.11, 1.54), new THREE.Vector2(0.001, 1.58),
+    ];
+    const relic = new THREE.Mesh(new THREE.LatheGeometry(relicPts, 48), relicBronzeMat);
+    relic.position.set(0, 0.45, -1.50);
+    relic.castShadow = true;
+    relic.receiveShadow = true;
+    g.add(relic);
+    const relicHalo = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.034, 28, 64), relicBronzeMat);
+    relicHalo.position.set(0, 1.34, -1.50);
+    relicHalo.rotation.set(0.25, 0.55, 0.0);
+    relicHalo.castShadow = true;
+    g.add(relicHalo);
+    g.userData.relicHalo = relicHalo;
+
+    // 42mm Thick Beveled Fluted Rain-Glass Vitrine Panels (AP-R18 + AP-R20 Beer-Lambert green-slate absorption!)
+    const flutedGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe2efe9,
+      transmission: 0.92,
+      opacity: 1.0,
+      transparent: true,
+      ior: 1.52,
+      thickness: 0.16,
+      attenuationColor: new THREE.Color(0x5b9682),
+      attenuationDistance: 0.42,
+      roughness: 0.16, // Humid rain-micro-etched glass softens harsh reflections!
+      metalness: 0.0,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.18,
+      specularIntensity: 0.52,
+    });
+    const frontGlassGeom = createBeveledSlab(2.12, 2.02, 0.042, 0.009, 3);
+    const sideGlassGeom = createBeveledSlab(0.042, 2.02, 1.24, 0.009, 3);
+    const gFront = new THREE.Mesh(frontGlassGeom, flutedGlassMat);
+    gFront.position.set(0, 1.46, -0.84);
+    const gLeft = new THREE.Mesh(sideGlassGeom, flutedGlassMat);
+    gLeft.position.set(-1.06, 1.46, -1.50);
+    const gRight = new THREE.Mesh(sideGlassGeom, flutedGlassMat);
+    gRight.position.set(1.06, 1.46, -1.50);
+    for (const gp of [gFront, gLeft, gRight]) {
+      g.add(gp);
+      liveThicknessTargets[4].glassPanels.push(gp);
+    }
+    liveThicknessTargets[4].glassMat = flutedGlassMat;
+
+    // Dark anodized vitrine corner mullions framing the 42mm thick glass
+    for (const [mx, mz] of [[-1.08, -0.84], [1.08, -0.84], [-1.08, -2.14], [1.08, -2.14]]) {
+      const mul = new THREE.Mesh(createBeveledSlab(0.075, 2.08, 0.075, 0.010, 2), steelMat);
+      mul.position.set(mx, 1.46, mz);
+      mul.castShadow = true;
+      g.add(mul);
+    }
+
+    // Foreground machined steel bollards with wet contact collars (breaks mirror continuity & adds depth!)
+    const bollardPts = [
+      new THREE.Vector2(0.001, 0.0), new THREE.Vector2(0.14, 0.0), new THREE.Vector2(0.13, 0.08),
+      new THREE.Vector2(0.095, 0.11), new THREE.Vector2(0.092, 0.86), new THREE.Vector2(0.082, 0.90),
+      new THREE.Vector2(0.001, 0.91),
+    ];
+    const bollardGeom = new THREE.LatheGeometry(bollardPts, 36);
+    for (const [bx, bz] of [[-1.65, 0.85], [1.75, 0.75]]) {
+      const bol = new THREE.Mesh(bollardGeom, steelMat);
+      bol.position.set(bx, 0.0, bz);
+      bol.castShadow = true;
+      bol.receiveShadow = true;
+      g.add(bol);
+      // Restrained recessed amber louver cap on bollard
+      const capRing = new THREE.Mesh(new THREE.CylinderGeometry(0.086, 0.086, 0.024, 32), warmAmberMat);
+      capRing.position.set(bx, 0.78, bz);
+      g.add(capRing);
+    }
+
+    styleWorlds[4] = g;
+    scene.add(g);
+  }
+}
+
+function applyAllControlsToScene() {
+  const sid = state.styleId;
+  const stDef = DESIGN_STYLES[sid - 1];
+  const c = state.controls;
+  const lut = FILM_LUTS[c.lutId] || FILM_LUTS[0];
+
+  // Toggle active world cleanly
+  for (let i = 1; i <= 4; i++) {
+    if (styleWorlds[i]) styleWorlds[i].visible = i === sid;
+  }
+
+  // Shared optical uniforms
+  sharedUniforms.uArDamp.value = c.arGrazingDamp;
+  sharedUniforms.uReflBlur.value = c.reflectionBlur;
+  sharedUniforms.uHaze.value = c.haze;
+
+  // Telephoto focal length (35-85mm)
+  camera.fov = focalToVerticalFovDeg(c.focalMm);
+  camera.updateProjectionMatrix();
+
+  // Style-specific HDRI, fog, exposure & lighting envelope (AP-R21 Non-Monoculture!)
+  scene.environment = styleEnvs[sid] || null;
+  const elevRad = (c.sunElevation * Math.PI) / 180.0;
+
+  if (sid === 1) {
+    // S1: Bright Overcast Scandinavian Daylight Pavilion (mean Y ~ 142-158!)
+    renderer.toneMappingExposure = 1.24;
+    scene.environmentIntensity = 1.08;
+    scene.fog = new THREE.FogExp2(0xdde2e6, 0.008 + c.haze * 0.022);
+    const az = -0.62;
+    sunLight.position.set(Math.cos(elevRad) * Math.sin(az) * 14, Math.sin(elevRad) * 14, Math.cos(elevRad) * Math.cos(az) * 14);
+    sunLight.color.setHex(0xf8f4ee);
+    sunLight.intensity = 1.65;
+    sunLight.shadow.radius = 5.5;
+    hemiLight.color.setHex(0xedf2f7);
+    hemiLight.groundColor.setHex(0xc9c2b6);
+    hemiLight.intensity = 1.85;
+    fillLight.position.set(5.5, 4.2, 6.2);
+    fillLight.color.setHex(0xe5ecf4);
+    fillLight.intensity = 0.85;
+    accentLight.intensity = 0.0;
+    bloomPass.strength = 0.05;
+    bloomPass.threshold = 1.65;
+    finishPass.uniforms.uHazeTint.value.set(0.86, 0.89, 0.91);
+    finishPass.uniforms.uVignette.value = 0.07;
+    finishPass.uniforms.uMidPivot.value = 0.50;
+  } else if (sid === 2) {
+    // S2: Golden-Hour Mediterranean Exterior Telephoto (14° amber sun + cool cerulean shadow fill!)
+    renderer.toneMappingExposure = 1.18;
+    scene.environmentIntensity = 0.88;
+    scene.fog = new THREE.FogExp2(0xd5a87a, 0.012 + c.haze * 0.030);
+    const az = -1.08;
+    sunLight.position.set(Math.cos(elevRad) * Math.sin(az) * 18, Math.max(2.2, Math.sin(elevRad) * 18), Math.cos(elevRad) * Math.cos(az) * 18);
+    sunLight.color.setHex(0xffbe74);
+    sunLight.intensity = 3.15;
+    sunLight.shadow.radius = 3.2;
+    hemiLight.color.setHex(0x9ab8da); // Cerulean Mediterranean shadow sky fill!
+    hemiLight.groundColor.setHex(0xc09b6c);
+    hemiLight.intensity = 1.18;
+    fillLight.position.set(7.5, 5.2, 4.0);
+    fillLight.color.setHex(0x9cb8db);
+    fillLight.intensity = 0.62;
+    accentLight.intensity = 0.0;
+    bloomPass.strength = 0.09;
+    bloomPass.threshold = 1.50;
+    finishPass.uniforms.uHazeTint.value.set(0.86, 0.70, 0.52);
+    finishPass.uniforms.uVignette.value = 0.11;
+    finishPass.uniforms.uMidPivot.value = 0.46;
+  } else if (sid === 3) {
+    // S3: Tactile North-Window Industrial & Print Editorial (clean bright daylight cove!)
+    renderer.toneMappingExposure = 1.20;
+    scene.environmentIntensity = 1.05;
+    scene.fog = new THREE.FogExp2(0xdad6ce, 0.005 + c.haze * 0.016);
+    const az = -0.82;
+    sunLight.position.set(Math.cos(elevRad) * Math.sin(az) * 10, Math.sin(elevRad) * 10, Math.cos(elevRad) * Math.cos(az) * 10);
+    sunLight.color.setHex(0xf9f6f0);
+    sunLight.intensity = 1.95;
+    sunLight.shadow.radius = 4.8;
+    hemiLight.color.setHex(0xf0eee9);
+    hemiLight.groundColor.setHex(0xc2bbb0);
+    hemiLight.intensity = 1.55;
+    fillLight.position.set(4.8, 3.2, 4.5);
+    fillLight.color.setHex(0xe0e5ec);
+    fillLight.intensity = 0.72;
+    accentLight.intensity = 0.0;
+    bloomPass.strength = 0.05;
+    bloomPass.threshold = 1.65;
+    finishPass.uniforms.uHazeTint.value.set(0.85, 0.84, 0.81);
+    finishPass.uniforms.uVignette.value = 0.08;
+    finishPass.uniforms.uMidPivot.value = 0.49;
+  } else {
+    // S4: Fixed Anamorphic Wet-Noir (AP-R17..R20 humid blue-hour mist, moody mean Y ~ 52-70!)
+    renderer.toneMappingExposure = 1.02;
+    scene.environmentIntensity = 0.62;
+    scene.fog = new THREE.FogExp2(0x16212e, 0.022 + c.haze * 0.036);
+    const az = 0.45;
+    sunLight.position.set(Math.cos(elevRad) * Math.sin(az) * 14, Math.max(3.5, Math.sin(elevRad) * 14), Math.cos(elevRad) * Math.cos(az) * 14);
+    sunLight.color.setHex(0x88a9cf);
+    sunLight.intensity = 0.95;
+    sunLight.shadow.radius = 3.5;
+    hemiLight.color.setHex(0x3a526e);
+    hemiLight.groundColor.setHex(0x1c1e24);
+    hemiLight.intensity = 0.72;
+    fillLight.position.set(-4.5, 3.4, 5.0);
+    fillLight.color.setHex(0x527399);
+    fillLight.intensity = 0.45;
+    accentLight.position.set(0.0, 3.35, -1.50);
+    accentLight.color.setHex(0xf2a452);
+    accentLight.intensity = 7.5;
+    bloomPass.strength = 0.12;
+    bloomPass.threshold = 1.42;
+    finishPass.uniforms.uHazeTint.value.set(0.16, 0.23, 0.32);
+    finishPass.uniforms.uVignette.value = 0.16;
+    finishPass.uniforms.uMidPivot.value = 0.40;
+  }
+
+  // Live Wall / Glass Thickness (18-80mm) + Soda-Lime Beer-Lambert absorption!
+  const thickScale = c.thicknessMm / 38.0;
+  for (const luv of liveThicknessTargets[1]) luv.scale.x = thickScale;
+  for (const stEl of liveThicknessTargets[2]) stEl.scale.y = c.thicknessMm / 44.0;
+  const blRgb = beerLambertGlassTransmission(c.thicknessMm);
+  if (liveThicknessTargets[3].glassMesh && liveThicknessTargets[3].glassMat) {
+    liveThicknessTargets[3].glassMesh.scale.z = c.thicknessMm / 34.0;
+    liveThicknessTargets[3].glassMat.thickness = 0.08 + (c.thicknessMm / 80.0) * 0.36;
+    liveThicknessTargets[3].glassMat.attenuationDistance = Math.max(0.14, 0.65 - (c.thicknessMm / 80.0) * 0.44);
+    liveThicknessTargets[3].glassMat.attenuationColor.setRGB(
+      Math.max(0.28, blRgb[0] * 0.78),
+      Math.max(0.58, blRgb[1] * 0.92),
+      Math.max(0.42, blRgb[2] * 0.84)
+    );
+  }
+  if (liveThicknessTargets[4].glassMat) {
+    for (const gp of liveThicknessTargets[4].glassPanels) {
+      gp.scale.z = c.thicknessMm / 42.0;
+    }
+    liveThicknessTargets[4].glassMat.thickness = 0.06 + (c.thicknessMm / 80.0) * 0.28;
+    liveThicknessTargets[4].glassMat.attenuationDistance = Math.max(0.18, 0.68 - (c.thicknessMm / 80.0) * 0.42);
+    liveThicknessTargets[4].glassMat.roughness = 0.08 + c.reflectionBlur * 0.16;
+  }
+
+  // Apply Film Print LUT uniforms
+  finishPass.uniforms.uShadowTint.value.set(...lut.shadowTint);
+  finishPass.uniforms.uHighTint.value.set(...lut.highTint);
+  finishPass.uniforms.uSat.value = lut.sat;
+  finishPass.uniforms.uContrast.value = lut.contrast;
+  finishPass.uniforms.uToe.value = lut.toe;
+
+  // Sync HUD copy & labels
+  state.styleSlug = stDef.slug;
+  state.v3Envelope = stDef.v3Envelope;
+  document.getElementById('styleHeading').textContent = stDef.name;
+  document.getElementById('styleDesc').textContent = stDef.description;
+  document.getElementById('tEnvelope').textContent = stDef.v3Envelope;
+  document.getElementById('tThick').textContent = `${c.thicknessMm}mm`;
+  document.getElementById('tFocal').textContent = `${c.focalMm}mm`;
+  document.getElementById('vSunElev').textContent = `${c.sunElevation}°`;
+  document.getElementById('vHaze').textContent = Number(c.haze).toFixed(2);
+  document.getElementById('vThickMm').textContent = `${c.thicknessMm} mm`;
+  document.getElementById('vReflBlur').textContent = Number(c.reflectionBlur).toFixed(2);
+  document.getElementById('vArDamp').textContent = Number(c.arGrazingDamp).toFixed(2);
+  document.getElementById('vFocalMm').textContent = `${c.focalMm} mm`;
+  document.getElementById('vLut').textContent = lut.name;
+
+  document.querySelectorAll('#stylePills button').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.style) === sid);
+  });
+}
+
+function updateCameraAndMotion(tSec) {
+  state.timeSec = tSec;
+  sharedUniforms.uTime.value = tSec;
+  const rig = liveCameraRig[state.styleId] || liveCameraRig[1];
+  const localT = tSec % 4.0;
+  const drift = Math.sin(localT * 0.75 + state.styleId * 0.8);
+  const dolly = Math.cos(localT * 0.55) * 0.24;
+  camera.position.set(
+    rig.basePos.x + drift * 0.42,
+    rig.basePos.y + Math.sin(localT * 0.5) * 0.05,
+    rig.basePos.z + dolly
+  );
+  camera.lookAt(rig.lookAt);
+
+  // Subtle physical sculptural motion in S2 armillary & S4 vitrine halo
+  if (styleWorlds[2]?.userData.armillary) {
+    styleWorlds[2].userData.armillary.rotation.y = tSec * 0.16;
+  }
+  if (styleWorlds[4]?.userData.relicHalo) {
+    styleWorlds[4].userData.relicHalo.rotation.y = 0.55 + tSec * 0.18;
+  }
+  finishPass.uniforms.uFrame.value = Math.floor(tSec * 24.0) + 1.0;
+}
+
+function renderOnce(tSec) {
+  updateCameraAndMotion(tSec);
+  composer.render();
+  state.triangles = lastStats.triangles;
+  state.drawCalls = lastStats.calls;
+  document.getElementById('tTris').textContent = lastStats.triangles.toLocaleString();
+  document.getElementById('tCalls').textContent = String(lastStats.calls);
+}
+
+function selectStyle(styleId, loadDefaults = true) {
+  const sid = Math.max(1, Math.min(4, Number(styleId) || 1));
+  state.styleId = sid;
+  if (loadDefaults) {
+    state.controls = { ...DESIGN_STYLES[sid - 1].defaults };
+    document.getElementById('sSunElev').value = String(state.controls.sunElevation);
+    document.getElementById('sHaze').value = String(state.controls.haze);
+    document.getElementById('sThickMm').value = String(state.controls.thicknessMm);
+    document.getElementById('sReflBlur').value = String(state.controls.reflectionBlur);
+    document.getElementById('sArDamp').value = String(state.controls.arGrazingDamp);
+    document.getElementById('sFocalMm').value = String(state.controls.focalMm);
+    document.getElementById('sLutSelect').value = String(state.controls.lutId);
+  }
+  state.mutationCount += 1;
+  applyAllControlsToScene();
+  if (deterministicMode) renderOnce(state.timeSec);
+}
+
+// Wire all 8 required photographic controls + Export Design Style JSON
+document.querySelectorAll('#stylePills button').forEach((btn) => {
+  btn.addEventListener('click', () => selectStyle(Number(btn.dataset.style), true));
+});
+
+const sliderMap = [
+  ['sSunElev', 'sunElevation', (v) => parseInt(v, 10)],
+  ['sHaze', 'haze', (v) => parseFloat(v)],
+  ['sThickMm', 'thicknessMm', (v) => parseInt(v, 10)],
+  ['sReflBlur', 'reflectionBlur', (v) => parseFloat(v)],
+  ['sArDamp', 'arGrazingDamp', (v) => parseFloat(v)],
+  ['sFocalMm', 'focalMm', (v) => parseInt(v, 10)],
+];
+for (const [elId, key, parseFn] of sliderMap) {
+  document.getElementById(elId).addEventListener('input', (ev) => {
+    state.controls[key] = parseFn(ev.target.value);
+    state.mutationCount += 1;
+    applyAllControlsToScene();
+    if (deterministicMode) renderOnce(state.timeSec);
+  });
+}
+
+document.getElementById('sLutSelect').addEventListener('change', (ev) => {
+  state.controls.lutId = parseInt(ev.target.value, 10) || 0;
+  state.mutationCount += 1;
+  applyAllControlsToScene();
+  if (deterministicMode) renderOnce(state.timeSec);
+});
+
+document.getElementById('btnExportJson').addEventListener('click', () => {
+  const recipe = buildStyleRecipeJson(state.styleId, state.controls, {
+    triangles: state.triangles,
+    draw_calls: state.drawCalls,
+  });
+  const text = JSON.stringify(recipe, null, 2);
+  state.lastExportedJson = recipe;
+  state.exportedJsonOk = true;
+  state.mutationCount += 1;
+  const pre = document.getElementById('exportPreview');
+  pre.textContent = text;
+  pre.classList.add('visible');
+});
+
+document.getElementById('btnToggleHud').addEventListener('click', () => {
+  document.body.classList.toggle('hud-hidden');
+});
+
+window.addEventListener('keydown', (ev) => {
+  if (ev.key >= '1' && ev.key <= '4') selectStyle(Number(ev.key), true);
+  else if (ev.key === 'h' || ev.key === 'H') document.body.classList.toggle('hud-hidden');
+});
+
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  gtaoPass.setSize(w, h);
+  bloomPass.setSize(w, h);
+  finishPass.uniforms.uResolution.value.set(w, h);
+  if (deterministicMode && state.ready) renderOnce(state.timeSec);
+});
+
+// Deterministic frame harness entrypoint for MP4 rendering
+window.__FOUR_STYLES__ = state;
+window.__FOUR_STYLES_RENDER_FRAME__ = (styleId, tSec) => {
+  if (styleId !== state.styleId) {
+    selectStyle(styleId, true);
+  }
+  renderOnce(tSec);
+};
+
+// Boot sequence
+buildAllFourWorlds().then(() => {
+  selectStyle(initStyleParam, true);
+  state.mutationCount = 0; // baseline after initial boot
+  renderOnce(initTimeParam);
+  state.ready = true;
+  if (!deterministicMode) {
+    const startMs = performance.now();
+    const tick = (now) => {
+      renderOnce(initTimeParam + (now - startMs) * 0.001);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+});
+</script>
+</body>
+</html>

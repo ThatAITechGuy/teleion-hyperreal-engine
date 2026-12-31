@@ -1,0 +1,224 @@
+// Wave 26-Prep — Blood-Native Real-Time Audio/Frame Analyzer & Online Gradient-Descent Learner
+namespace teleion_foundry
+
+/// Online style/tempo embedding learner state (caller-owned flat C ABI struct).
+/// Weights: [exposure, contrast, chroma_cap, grain, leadr_strength, tempo_norm].
+@repr(C)
+pub struct StyleLearner {
+    w_exposure: f64 = 1.05
+    w_contrast: f64 = 1.12
+    w_chroma_cap: f64 = 0.135
+    w_grain: f64 = 0.032
+    w_leadr: f64 = 0.56
+    w_tempo_norm: f64 = 0.55
+    last_loss: f64 = 1.0
+    ema_loss: f64 = 1.0
+    steps: i32 = 0
+    pad: i32 = 0
+}
+
+/// Analyze a Float32 mono audio buffer into `out[5]`:
+/// [rms, peak_dbfs, est_lufs, zero_crossing_rate, spectral_flux].
+@export("tf_analyze_audio")
+pub fn analyze_audio(pcm: [f32], mut out: [f64]) -> i32 {
+    let n = pcm.len()
+    if n < 2 || out.len() != 5 { return -1 }
+    let sum_sq = 0.0
+    let peak = 0.000001
+    let zcr: u64 = 0
+    let flux = 0.0
+    let prev = pcm[0u64].to_f64()
+
+    for i in 0u64..n {
+        let s = pcm[i].to_f64()
+        sum_sq += s * s
+        let a = s.abs()
+        if a > peak { peak = a }
+        if i > 0u64 {
+            if (prev >= 0.0 && s < 0.0) || (prev < 0.0 && s >= 0.0) { zcr += 1u64 }
+            let diff = s - prev
+            if diff > 0.0 { flux += diff }
+        }
+        prev = s
+    }
+
+    let mean_sq = sum_sq / n.to_f64()
+    let rms = std.f64.sqrt(mean_sq)
+    let peak_dbfs = 20.0 * std.f64.log10(peak)
+    let est_lufs = -0.691 + 10.0 * std.f64.log10(std.f64.max(mean_sq, 0.00000001))
+    out[0] = rms
+    out[1] = peak_dbfs
+    out[2] = est_lufs
+    out[3] = zcr.to_f64() / (n - 1u64).to_f64()
+    out[4] = flux / (n - 1u64).to_f64()
+    0
+}
+
+/// Analyze an RGBA8 frame into `out[6]`:
+/// [yavg_255, luma_std, sobel_edge_density, entropy_bits, oklab_mean_c, oklab_p90_c].
+@export("tf_analyze_frame_rgba")
+pub fn analyze_frame_rgba(rgba: [u8], width: i32, height: i32, mut out: [f64]) -> i32 {
+    if width < 2 || height < 2 || width > 2048 || height > 2048 || out.len() != 6 { return -1 }
+    let w = width.to_u64()
+    let h = height.to_u64()
+    let pixels = w * h
+    if rgba.len() != pixels * 4u64 { return -1 }
+
+    // 16-bin luma histogram + 64-bin OKLab chroma histogram for exact P90 without allocation bloat
+    let luma_bins: Vec<u64> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    let c_bins: Vec<u64> = [
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ]
+    let lab: Vec<f64> = [0.0, 0.0, 0.0, 0.0, 0.0]
+
+    let sum_y = 0.0
+    let sum_y2 = 0.0
+    let sum_c = 0.0
+    let edge_sum = 0.0
+    let edge_cnt: u64 = 0
+
+    for y in 0u64..h {
+        for x in 0u64..w {
+            let idx = (y * w + x) * 4u64
+            let r = rgba[idx + 0u64].to_f64() / 255.0
+            let g = rgba[idx + 1u64].to_f64() / 255.0
+            let b = rgba[idx + 2u64].to_f64() / 255.0
+            let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+            sum_y += lum
+            sum_y2 += lum * lum
+
+            let lb = std.num.min(15u64, std.f64.floor(lum * 16.0).to_u64())
+            luma_bins[lb] += 1u64
+
+            let _ = rgb_to_oklab_impl(r, g, b, mut lab)
+            let c = lab[3]
+            sum_c += c
+            let cb = std.num.min(63u64, std.f64.floor(std.f64.clamp(c / 0.32, 0.0, 0.9999) * 64.0).to_u64())
+            c_bins[cb] += 1u64
+
+            if x + 1u64 < w && y + 1u64 < h {
+                let ir = (y * w + x + 1u64) * 4u64
+                let id = ((y + 1u64) * w + x) * 4u64
+                let lum_r = (0.2126 * rgba[ir].to_f64() + 0.7152 * rgba[ir + 1u64].to_f64() + 0.0722 * rgba[ir + 2u64].to_f64()) / 255.0
+                let lum_d = (0.2126 * rgba[id].to_f64() + 0.7152 * rgba[id + 1u64].to_f64() + 0.0722 * rgba[id + 2u64].to_f64()) / 255.0
+                edge_sum += std.f64.hypot(lum_r - lum, lum_d - lum)
+                edge_cnt += 1u64
+            }
+        }
+    }
+
+    let pf = pixels.to_f64()
+    let mean_y = sum_y / pf
+    let var_y = std.f64.max(0.0, sum_y2 / pf - mean_y * mean_y)
+
+    let ent = 0.0
+    for bi in 0u64..16u64 {
+        let cnt = luma_bins[bi]
+        if cnt > 0u64 {
+            let p = cnt.to_f64() / pf
+            ent -= p * std.f64.log2(p)
+        }
+    }
+
+    let target_90 = std.f64.ceil(pf * 0.90).to_u64()
+    let acc: u64 = 0
+    let p90_c = 0.0
+    for ci in 0u64..64u64 {
+        acc += c_bins[ci]
+        if acc >= target_90 {
+            p90_c = (ci.to_f64() + 0.5) / 64.0 * 0.32
+            break
+        }
+    }
+
+    out[0] = mean_y * 255.0
+    out[1] = std.f64.sqrt(var_y)
+    out[2] = if edge_cnt > 0u64 { edge_sum / edge_cnt.to_f64() } else { 0.0 }
+    out[3] = ent
+    out[4] = sum_c / pf
+    out[5] = p90_c
+    0
+}
+
+/// Fast deterministic Guard-style photoreal quality proxy in [0.0, 100.0] from 6 analyzer metrics.
+@export("tf_learner_predict_guard_score")
+pub fn learner_predict_guard_score(metrics: [f64]) -> f64 {
+    if metrics.len() != 6 { return 0.0 }
+    let yavg = metrics[0]
+    let lstd = metrics[1]
+    let edge = metrics[2]
+    let ent = metrics[3]
+    let p90_c = metrics[5]
+
+    let s_luma = 1.0 - std.f64.clamp((yavg - 88.0).abs() / 120.0, 0.0, 1.0)
+    let s_std = std.f64.clamp(lstd / 0.24, 0.0, 1.0)
+    let s_edge = std.f64.clamp(edge / 0.14, 0.0, 1.0)
+    let s_ent = std.f64.clamp(ent / 3.4, 0.0, 1.0)
+    let chroma_pen = if p90_c > 0.145 { (p90_c - 0.145) * 180.0 } else { 0.0 }
+    let raw = (0.20 * s_luma + 0.22 * s_std + 0.24 * s_edge + 0.34 * s_ent) * 100.0 - chroma_pen
+    std.f64.clamp(raw, 0.0, 100.0)
+}
+
+/// One online gradient-descent step updating 6 style/tempo embedding weights toward target setpoints.
+/// `target` has 6 values: [target_exposure, target_contrast, target_chroma_cap, target_grain, target_leadr, target_tempo_norm].
+/// Returns current scalar MSE + anti-cartoon barrier loss.
+pub fn learner_step_impl(mut st: StyleLearner, target: [f64], lr: f64) -> f64 {
+    if target.len() != 6 || !lr.is_finite() || lr <= 0.0 || lr > 1.0 { return -1.0 }
+    let t0 = std.f64.clamp(target[0], 0.70, 1.50)
+    let t1 = std.f64.clamp(target[1], 0.80, 1.50)
+    let t2 = std.f64.clamp(target[2], 0.04, 0.145)
+    let t3 = std.f64.clamp(target[3], 0.01, 0.065)
+    let t4 = std.f64.clamp(target[4], 0.35, 0.75)
+    let t5 = std.f64.clamp(target[5], 0.10, 1.00)
+
+    let e0 = st.w_exposure - t0
+    let e1 = st.w_contrast - t1
+    let e2 = st.w_chroma_cap - t2
+    let e3 = st.w_grain - t3
+    let e4 = st.w_leadr - t4
+    let e5 = st.w_tempo_norm - t5
+
+    // Anti-cartoon barrier penalty if chroma weight exceeds 0.145
+    let barrier = std.f64.max(0.0, st.w_chroma_cap - 0.145)
+    let loss = (e0 * e0 + e1 * e1 + 12.0 * e2 * e2 + 20.0 * e3 * e3 + e4 * e4 + e5 * e5) / 6.0 + 40.0 * barrier * barrier
+
+    st.w_exposure = std.f64.clamp(st.w_exposure - lr * (2.0 / 6.0) * e0, 0.70, 1.50)
+    st.w_contrast = std.f64.clamp(st.w_contrast - lr * (2.0 / 6.0) * e1, 0.80, 1.50)
+    st.w_chroma_cap = std.f64.clamp(st.w_chroma_cap - lr * ((24.0 / 6.0) * e2 + 80.0 * barrier), 0.04, 0.145)
+    st.w_grain = std.f64.clamp(st.w_grain - lr * (40.0 / 6.0) * e3, 0.01, 0.065)
+    st.w_leadr = std.f64.clamp(st.w_leadr - lr * (2.0 / 6.0) * e4, 0.35, 0.75)
+    st.w_tempo_norm = std.f64.clamp(st.w_tempo_norm - lr * (2.0 / 6.0) * e5, 0.10, 1.00)
+
+    st.last_loss = loss
+    st.ema_loss = if st.steps == 0 { loss } else { 0.85 * st.ema_loss + 0.15 * loss }
+    st.steps += 1
+    loss
+}
+
+@export("tf_learner_step")
+pub fn learner_step(mut st: StyleLearner, target: [f64], lr: f64) -> f64 {
+    learner_step_impl(mut st, target, lr)
+}
+
+test "online learner converges smoothly and honors OKLab chroma ceiling" {
+    let st = StyleLearner {
+        w_exposure: 1.42,
+        w_contrast: 0.82,
+        w_chroma_cap: 0.21,
+        w_grain: 0.012,
+        w_leadr: 0.38,
+        w_tempo_norm: 0.20,
+    }
+    let target: Vec<f64> = [1.10, 1.18, 0.115, 0.036, 0.58, 0.66]
+    let first_loss = learner_step(mut st, target, 0.12)
+    let cur_loss = first_loss
+    for _ in 0..45 {
+        cur_loss = learner_step(mut st, target, 0.12)
+    }
+    assert cur_loss < first_loss * 0.05
+    assert st.w_chroma_cap <= 0.145
+    assert st.steps == 46
+}

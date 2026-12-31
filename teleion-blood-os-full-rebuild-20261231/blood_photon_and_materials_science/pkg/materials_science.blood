@@ -1,0 +1,398 @@
+// Wave 31B — Physically-Based Materials Science Kernel in Pure Blood v0.0.28
+// Complex Conductor Fresnel F(theta, n+ik) for Au/Cu/Ti/Ag/BluedSteel,
+// Airy Thin-Film Optical Interference (TiO2/MgF2/Oil), Exact Sellmeier Dispersion
+// (BK7/Quartz/Ruby/Diamond), GGX + Height-Correlated Smith G2 + Dupuy LEADR,
+// Analytical CIE 1931 2-deg Spectral-to-XYZ-to-sRGB + AP-R14 OKLab <= 0.145 + ACES Filmic.
+namespace blood_photon_materials
+
+/// Compact Materials Science optical probe result (48 B <= 64 B Copy).
+@repr(C)
+@derive(Copy)
+pub struct OpticalEval {
+    pub fresnel: f64,
+    pub ior_n: f64,
+    pub extinction_k: f64,
+    pub ggx_d: f64,
+    pub smith_g2: f64,
+    pub leadr_alpha: f64,
+}
+
+// ============================================================================
+// 1. Exact Complex Conductor Optical Constants n(lambda), k(lambda) (380..780 nm)
+//    0=24K Gold (Au), 1=Copper (Cu), 2=Titanium (Ti), 3=Silver (Ag), 4=Heat-Blued Steel
+// ============================================================================
+pub fn conductor_n(metal_id: i32, wl_nm: f64) -> f64 {
+    let u = std.f64.clamp((wl_nm - 380.0) / 400.0, 0.0, 1.0)
+    if metal_id == 0 {
+        // 24K Gold (Au, Johnson & Christy): sharp drop above 500 nm -> rich warm gold
+        if wl_nm < 480.0 {
+            std.f64.lerp(1.66, 1.18, (wl_nm - 380.0) / 100.0)
+        } else if wl_nm < 560.0 {
+            std.f64.lerp(1.18, 0.34, (wl_nm - 480.0) / 80.0)
+        } else {
+            std.f64.lerp(0.34, 0.15, std.f64.clamp((wl_nm - 560.0) / 220.0, 0.0, 1.0))
+        }
+    } else if metal_id == 1 {
+        // Copper (Cu, Johnson & Christy): red-orange absorption edge near 575 nm
+        if wl_nm < 540.0 {
+            std.f64.lerp(1.34, 1.04, (wl_nm - 380.0) / 160.0)
+        } else if wl_nm < 620.0 {
+            std.f64.lerp(1.04, 0.28, (wl_nm - 540.0) / 80.0)
+        } else {
+            std.f64.lerp(0.28, 0.22, std.f64.clamp((wl_nm - 620.0) / 160.0, 0.0, 1.0))
+        }
+    } else if metal_id == 2 {
+        // Aerospace Titanium (Ti, Johnson & Christy): neutral gunmetal
+        std.f64.lerp(1.98, 3.05, u)
+    } else if metal_id == 3 {
+        // Silver (Ag, Johnson & Christy): broadband ultra-low n -> ~96% mirror reflectance
+        std.f64.lerp(0.06, 0.045, u)
+    } else {
+        // Heat-Blued Steel (Fe base optical index)
+        std.f64.lerp(1.85, 2.92, u)
+    }
+}
+
+pub fn conductor_k(metal_id: i32, wl_nm: f64) -> f64 {
+    let u = std.f64.clamp((wl_nm - 380.0) / 400.0, 0.0, 1.0)
+    if metal_id == 0 {
+        // Au extinction k(lambda) rises strongly from 1.85 (blue) -> 4.65 (red)
+        if wl_nm < 500.0 {
+            std.f64.lerp(1.94, 1.86, (wl_nm - 380.0) / 120.0)
+        } else {
+            std.f64.lerp(1.86, 4.72, std.f64.clamp((wl_nm - 500.0) / 280.0, 0.0, 1.0))
+        }
+    } else if metal_id == 1 {
+        // Cu extinction k(lambda): dips near 520 nm, climbs to 4.85 in red
+        if wl_nm < 540.0 {
+            std.f64.lerp(2.05, 2.58, (wl_nm - 380.0) / 160.0)
+        } else {
+            std.f64.lerp(2.58, 4.88, std.f64.clamp((wl_nm - 540.0) / 240.0, 0.0, 1.0))
+        }
+    } else if metal_id == 2 {
+        // Ti extinction k(lambda)
+        std.f64.lerp(2.75, 3.85, u)
+    } else if metal_id == 3 {
+        // Ag extinction k(lambda): rises steeply 1.85 -> 5.35 across visible
+        std.f64.lerp(1.85, 5.35, u)
+    } else {
+        // Fe base extinction
+        std.f64.lerp(2.68, 3.45, u)
+    }
+}
+
+/// Exact unpolarized Fresnel reflectance F(cos_theta, n + i*k) for a complex conductor (Born & Wolf).
+pub fn fresnel_conductor_exact(cos_theta: f64, eta: f64, k: f64) -> f64 {
+    let ct = std.f64.clamp(cos_theta, 0.0, 1.0)
+    let ct2 = ct * ct
+    let st2 = std.f64.max(0.0, 1.0 - ct2)
+    let eta2 = eta * eta
+    let k2 = k * k
+    let t0 = eta2 - k2 - st2
+    let a2_plus_b2 = std.f64.sqrt(t0 * t0 + 4.0 * eta2 * k2)
+    let a = std.f64.sqrt(std.f64.max(0.0, 0.5 * (a2_plus_b2 + t0)))
+
+    let t1 = a2_plus_b2 + ct2
+    let t2 = 2.0 * a * ct
+    let rs = (t1 - t2) / std.f64.max(1e-12, t1 + t2)
+
+    let t3 = ct2 * a2_plus_b2 + st2 * st2
+    let t4 = t2 * st2
+    let rp = rs * (t3 - t4) / std.f64.max(1e-12, t3 + t4)
+
+    std.f64.clamp(0.5 * (rs + rp), 0.0, 1.0)
+}
+
+/// Exact unpolarized dielectric Fresnel reflectance F(cos_theta, n1, n2).
+pub fn fresnel_dielectric_exact(cos_i: f64, n1: f64, n2: f64) -> f64 {
+    let ci = std.f64.clamp(cos_i, 0.0, 1.0)
+    let sin_i2 = std.f64.max(0.0, 1.0 - ci * ci)
+    let ratio = n1 / std.f64.max(1e-6, n2)
+    let sin_t2 = ratio * ratio * sin_i2
+    if sin_t2 >= 1.0 { return 1.0 }
+    let ct = std.f64.sqrt(std.f64.max(0.0, 1.0 - sin_t2))
+    let rs = (n1 * ci - n2 * ct) / std.f64.max(1e-12, n1 * ci + n2 * ct)
+    let rp = (n2 * ci - n1 * ct) / std.f64.max(1e-12, n2 * ci + n1 * ct)
+    std.f64.clamp(0.5 * (rs * rs + rp * rp), 0.0, 1.0)
+}
+
+// ============================================================================
+// 2. Exact Airy Thin-Film Optical Interference (Multi-Bounce Phase Summation)
+// ============================================================================
+/// Evaluate thin-film interference reflectance for film thickness `d_nm`, film index `n_film`,
+/// incident angle `cos_theta`, wavelength `wl_nm`, over substrate `(sub_n, sub_k)`.
+pub fn thin_film_airy_impl(
+    cos_theta: f64,
+    wl_nm: f64,
+    d_nm: f64,
+    n_film: f64,
+    sub_n: f64,
+    sub_k: f64
+) -> f64 {
+    let ci = std.f64.clamp(cos_theta, 0.001, 1.0)
+    let nf = std.f64.max(1.01, n_film)
+    let sin_i2 = std.f64.max(0.0, 1.0 - ci * ci)
+    let sin_t2 = sin_i2 / (nf * nf)
+    let cos_t = std.f64.sqrt(std.f64.max(0.0001, 1.0 - sin_t2))
+
+    // Interface 0->1 (air to dielectric film)
+    let r01 = std.f64.sqrt(fresnel_dielectric_exact(ci, 1.0, nf))
+    // Interface 1->2 (film to conductor or dielectric substrate)
+    let r12 = if sub_k > 1e-4 {
+        std.f64.sqrt(fresnel_conductor_exact(cos_t, sub_n / nf, sub_k / nf))
+    } else {
+        std.f64.sqrt(fresnel_dielectric_exact(cos_t, nf, sub_n))
+    }
+    // Optical path difference phase shift + reflection phase flip (pi at air->film if nf > 1)
+    let opd = 2.0 * nf * d_nm * cos_t
+    let phi = (std.f64.TAU * opd) / std.f64.max(200.0, wl_nm)
+    // Relative phase between r01 = (1-nf)/(1+nf) < 0 and r12:
+    // -r12 for conductor has real part (sub_n^2 + sub_k^2 - nf^2) and imag part (+2*nf*sub_k)
+    let sub_phase = if sub_k > 1e-4 {
+        std.f64.atan2(2.0 * nf * sub_k, sub_n * sub_n + sub_k * sub_k - nf * nf)
+    } else if sub_n > nf {
+        0.0
+    } else {
+        std.f64.PI
+    }
+    let delta = phi + sub_phase
+    // Exact Airy infinite-bounce summation: |r01 + r12*e^(i*delta)|^2 / |1 + r01*r12*e^(i*delta)|^2
+    let c_d = std.f64.cos(delta)
+    let num = r01 * r01 + r12 * r12 + 2.0 * r01 * r12 * c_d
+    let den = 1.0 + r01 * r01 * r12 * r12 + 2.0 * r01 * r12 * c_d
+    std.f64.clamp(num / std.f64.max(1e-9, den), 0.0, 1.0)
+}
+
+// ============================================================================
+// 3. Exact Sellmeier Optical Dispersion n(lambda) for 4 Dielectrics
+//    0=BK7 Crown Glass, 1=Fused Optical Quartz, 2=Synthetic Ruby, 3=Diamond
+// ============================================================================
+pub fn sellmeier_ior_impl(mat_id: i32, wl_nm: f64) -> f64 {
+    let lam_um = std.f64.clamp(wl_nm, 360.0, 820.0) * 0.001
+    let l2 = lam_um * lam_um
+    if mat_id == 0 {
+        // Schott N-BK7 exact 3-term Sellmeier (n_d = 1.5168 at 587.6 nm)
+        let n2 = 1.0 + (1.03961212 * l2) / (l2 - 0.00600069867)
+                     + (0.231792344 * l2) / (l2 - 0.0200179144)
+                     + (1.01046945 * l2) / (l2 - 103.560653)
+        std.f64.sqrt(std.f64.max(1.0, n2))
+    } else if mat_id == 1 {
+        // Fused Silica / Optical Quartz (Malitson 1965: n_d = 1.4585 at 587.6 nm)
+        let n2 = 1.0 + (0.6961663 * l2) / (l2 - 0.00467914826)
+                     + (0.4079426 * l2) / (l2 - 0.0135120631)
+                     + (0.8974794 * l2) / (l2 - 97.9340025)
+        std.f64.sqrt(std.f64.max(1.0, n2))
+    } else if mat_id == 2 {
+        // Synthetic Ruby (Al2O3:Cr3+ ordinary ray Sellmeier: n_d = 1.7682 at 587.6 nm)
+        let n2 = 1.0 + (1.4313493 * l2) / (l2 - 0.0052799261)
+                     + (0.65054713 * l2) / (l2 - 0.0142382647)
+                     + (5.3414021 * l2) / (l2 - 325.017834)
+        std.f64.sqrt(std.f64.max(1.0, n2))
+    } else {
+        // Natural / CVD Diamond (Peter 1923 2-term Sellmeier: n_d = 2.4173 at 587.6 nm, high fire dispersion!)
+        let n2 = 1.0 + (0.3306 * l2) / (l2 - 0.030625)
+                     + (4.3356 * l2) / (l2 - 0.011236)
+        std.f64.sqrt(std.f64.max(1.0, n2))
+    }
+}
+
+// ============================================================================
+// 4. GGX Microfacet NDF + Height-Correlated Smith G2 + Dupuy LEADR Broadening
+// ============================================================================
+/// Dupuy LEADR effective isotropic roughness combining base roughness `alpha` & footprint slope variance `slope_var`.
+pub fn leadr_roughness_impl(base_alpha: f64, slope_var: f64) -> f64 {
+    let a = std.f64.clamp(base_alpha, 0.02, 1.0)
+    let sv = std.f64.max(0.0, slope_var)
+    std.f64.clamp(std.f64.sqrt(a * a + sv), 0.02, 1.0)
+}
+
+/// Trowbridge-Reitz GGX Normal Distribution Function D(n_dot_h, alpha).
+pub fn ggx_ndf_impl(ndoth: f64, alpha: f64) -> f64 {
+    let a = std.f64.clamp(alpha, 0.02, 1.0)
+    let a2 = a * a
+    let nh = std.f64.clamp(ndoth, 0.0, 1.0)
+    let d = (nh * nh) * (a2 - 1.0) + 1.0
+    a2 / std.f64.max(1e-12, std.f64.PI * d * d)
+}
+
+/// Heitz Height-Correlated Smith Masking-Shadowing G2(ndotv, ndotl, alpha).
+pub fn smith_g2_impl(ndotv: f64, ndotl: f64, alpha: f64) -> f64 {
+    let a = std.f64.clamp(alpha, 0.02, 1.0)
+    let a2 = a * a
+    let nv = std.f64.clamp(ndotv, 1e-4, 1.0)
+    let nl = std.f64.clamp(ndotl, 1e-4, 1.0)
+    let lv = 0.5 * (std.f64.sqrt(1.0 + a2 * (1.0 - nv * nv) / (nv * nv)) - 1.0)
+    let ll = 0.5 * (std.f64.sqrt(1.0 + a2 * (1.0 - nl * nl) / (nl * nl)) - 1.0)
+    1.0 / (1.0 + lv + ll)
+}
+
+// ============================================================================
+// 5. Analytical CIE 1931 2-deg Color Matching Functions (Wyman-Sloan-Shirley 2013)
+//    + XYZ -> Linear Rec.709 sRGB -> AP-R14 OKLab <= 0.145 -> ACES Filmic
+// ============================================================================
+pub fn cie1931_x(wl_nm: f64) -> f64 {
+    let t1 = (wl_nm - 442.0) * (if wl_nm < 442.0 { 0.0624 } else { 0.0374 })
+    let t2 = (wl_nm - 599.8) * (if wl_nm < 599.8 { 0.0264 } else { 0.0323 })
+    let t3 = (wl_nm - 501.1) * (if wl_nm < 501.1 { 0.0490 } else { 0.0382 })
+    0.362 * std.f64.exp(-0.5 * t1 * t1) + 1.056 * std.f64.exp(-0.5 * t2 * t2) - 0.065 * std.f64.exp(-0.5 * t3 * t3)
+}
+
+pub fn cie1931_y(wl_nm: f64) -> f64 {
+    let t1 = (wl_nm - 568.8) * (if wl_nm < 568.8 { 0.0213 } else { 0.0247 })
+    let t2 = (wl_nm - 530.9) * (if wl_nm < 530.9 { 0.0613 } else { 0.0322 })
+    0.821 * std.f64.exp(-0.5 * t1 * t1) + 0.286 * std.f64.exp(-0.5 * t2 * t2)
+}
+
+pub fn cie1931_z(wl_nm: f64) -> f64 {
+    let t1 = (wl_nm - 437.0) * (if wl_nm < 437.0 { 0.0845 } else { 0.0278 })
+    let t2 = (wl_nm - 459.0) * (if wl_nm < 459.0 { 0.0385 } else { 0.0725 })
+    1.217 * std.f64.exp(-0.5 * t1 * t1) + 0.681 * std.f64.exp(-0.5 * t2 * t2)
+}
+
+/// Convert CIE XYZ -> Linear sRGB -> ACES Filmic -> AP-R14 OKLab chroma clamp (<= 0.145) -> sRGB packed u32 RGBA.
+pub fn lin_to_srgb(v: f64) -> f64 {
+    let x = std.f64.clamp(v, 0.0, 1.0)
+    if x <= 0.0031308 { x * 12.92 } else { 1.055 * std.f64.pow(x, 1.0 / 2.4) - 0.055 }
+}
+
+pub fn aces_tone(x: f64) -> f64 {
+    let v = std.f64.max(0.0, x)
+    std.f64.clamp((v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14), 0.0, 1.0)
+}
+
+pub fn xyz_to_tonemapped_rgba(x_v: f64, y_v: f64, z_v: f64, oklab_cap: f64, grain: f64) -> u32 {
+    // Rec.709 / sRGB D65 XYZ-to-Linear-RGB matrix
+    let lr = std.f64.max(0.0,  3.2404542 * x_v - 1.5371385 * y_v - 0.4985314 * z_v)
+    let lg = std.f64.max(0.0, -0.9692660 * x_v + 1.8760108 * y_v + 0.0415560 * z_v)
+    let lb = std.f64.max(0.0,  0.0556434 * x_v - 0.2040259 * y_v + 1.0572252 * z_v)
+
+    let tr = aces_tone(lr)
+    let tg = aces_tone(lg)
+    let tb = aces_tone(lb)
+
+    let cap = std.f64.clamp(oklab_cap, 0.02, 0.145)
+    let l_ = std.f64.cbrt(std.f64.max(0.0, 0.4122214708 * tr + 0.5363325363 * tg + 0.0514459929 * tb))
+    let m_ = std.f64.cbrt(std.f64.max(0.0, 0.2119034982 * tr + 0.6806995451 * tg + 0.1073969566 * tb))
+    let s_ = std.f64.cbrt(std.f64.max(0.0, 0.0883024619 * tr + 0.2817188376 * tg + 0.6299787005 * tb))
+    let ok_l = 0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_
+    let ok_a = 1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_
+    let ok_b = 0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    let chroma = std.f64.hypot(ok_a, ok_b)
+
+    let fr: f64 = tr
+    let fg: f64 = tg
+    let fb: f64 = tb
+    if chroma > cap && chroma > 1e-9 {
+        let sc = cap / chroma
+        let ca = ok_a * sc
+        let cb = ok_b * sc
+        let l2 = ok_l + 0.3963377774 * ca + 0.2158037573 * cb
+        let m2 = ok_l - 0.1055613458 * ca - 0.0638541728 * cb
+        let s2 = ok_l - 0.0894841775 * ca - 1.2914855480 * cb
+        let l3 = l2 * l2 * l2
+        let m3 = m2 * m2 * m2
+        let s3 = s2 * s2 * s2
+        fr = 4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3
+        fg = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3
+        fb = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3
+    }
+
+    let sr = std.f64.clamp(lin_to_srgb(fr) + grain, 0.0, 1.0)
+    let sg = std.f64.clamp(lin_to_srgb(fg) + grain, 0.0, 1.0)
+    let sb = std.f64.clamp(lin_to_srgb(fb) + grain, 0.0, 1.0)
+    let rb = std.f64.round(sr * 255.0).to_u32() & 255u32
+    let gb = std.f64.round(sg * 255.0).to_u32() & 255u32
+    let bb = std.f64.round(sb * 255.0).to_u32() & 255u32
+    rb | (gb << 8u32) | (bb << 16u32) | (255u32 << 24u32)
+}
+
+// ============================================================================
+// Exported C11 Materials Science Wasm API (`bpm_*`)
+// ============================================================================
+@export("bpm_eval_conductor")
+pub fn bpm_eval_conductor(
+    metal_id: i32,
+    wl_nm: f64,
+    cos_theta: f64,
+    base_alpha: f64,
+    slope_var: f64,
+    mut out_ev: OpticalEval
+) -> i32 {
+    let n = conductor_n(metal_id, wl_nm)
+    let k = conductor_k(metal_id, wl_nm)
+    let fr = if metal_id == 4 {
+        // Heat-blued steel (300 C horological temper): 65 nm Fe3O4 oxide interference film
+        thin_film_airy_impl(cos_theta, wl_nm, 65.0, 2.35, n, k)
+    } else {
+        fresnel_conductor_exact(cos_theta, n, k)
+    }
+    let eff_a = leadr_roughness_impl(base_alpha, slope_var)
+    let d_ggx = ggx_ndf_impl(cos_theta, eff_a)
+    let g2 = smith_g2_impl(cos_theta, cos_theta, eff_a)
+    out_ev = OpticalEval {
+        fresnel: fr,
+        ior_n: n,
+        extinction_k: k,
+        ggx_d: d_ggx,
+        smith_g2: g2,
+        leadr_alpha: eff_a,
+    }
+    0
+}
+
+@export("bpm_eval_thin_film")
+pub fn bpm_eval_thin_film(cos_theta: f64, wl_nm: f64, d_nm: f64, n_film: f64, sub_n: f64, sub_k: f64) -> f64 {
+    thin_film_airy_impl(cos_theta, wl_nm, d_nm, n_film, sub_n, sub_k)
+}
+
+@export("bpm_eval_sellmeier")
+pub fn bpm_eval_sellmeier(mat_id: i32, wl_nm: f64) -> f64 {
+    sellmeier_ior_impl(mat_id, wl_nm)
+}
+
+@export("bpm_eval_cie1931")
+pub fn bpm_eval_cie1931(wl_nm: f64, mut out3: [f64]) -> i32 {
+    if out3.len() < 3u64 { return -1 }
+    out3[0u64] = cie1931_x(wl_nm)
+    out3[1u64] = cie1931_y(wl_nm)
+    out3[2u64] = cie1931_z(wl_nm)
+    0
+}
+
+@export("bpm_xyz_to_srgb_oklab")
+pub fn bpm_xyz_to_srgb_oklab(x_v: f64, y_v: f64, z_v: f64, oklab_cap: f64) -> u32 {
+    xyz_to_tonemapped_rgba(x_v, y_v, z_v, oklab_cap, 0.0)
+}
+
+test "materials science physics: Au/Ag Fresnel, Sellmeier BK7/Diamond, Airy AR thin-film & LEADR" {
+    // 1. 24K Gold reflects strongly in red (650 nm) vs blue (450 nm) -> golden hue!
+    let au_red = fresnel_conductor_exact(1.0, conductor_n(0, 650.0), conductor_k(0, 650.0))
+    let au_blue = fresnel_conductor_exact(1.0, conductor_n(0, 450.0), conductor_k(0, 450.0))
+    assert au_red > 0.90 && au_blue < 0.48 && au_red > au_blue + 0.45
+
+    // 2. Silver reflects > 93% across visible spectrum
+    let ag_550 = fresnel_conductor_exact(1.0, conductor_n(3, 550.0), conductor_k(3, 550.0))
+    assert ag_550 > 0.93
+
+    // 3. Exact Sellmeier dispersion at Fraunhofer d-line (587.6 nm) and normal dispersion (n_blue > n_red)
+    let n_bk7 = sellmeier_ior_impl(0, 587.6)
+    let n_qtz = sellmeier_ior_impl(1, 587.6)
+    let n_rby = sellmeier_ior_impl(2, 587.6)
+    let n_dia = sellmeier_ior_impl(3, 587.6)
+    assert (n_bk7 - 1.5168).abs() < 0.002
+    assert (n_qtz - 1.4585).abs() < 0.002
+    assert (n_rby - 1.7682).abs() < 0.003
+    assert (n_dia - 2.4173).abs() < 0.005
+    assert sellmeier_ior_impl(3, 430.0) > sellmeier_ior_impl(3, 680.0) + 0.03
+
+    // 4. Quarter-wave MgF2 AR coating on sapphire lowers reflectance vs bare sapphire at 550 nm
+    let bare_sapphire = fresnel_dielectric_exact(1.0, 1.0, 1.77)
+    let ar_sapphire = thin_film_airy_impl(1.0, 550.0, 550.0 / (4.0 * 1.38), 1.38, 1.77, 0.0)
+    assert ar_sapphire < bare_sapphire * 0.25
+
+    // 5. Dupuy LEADR strictly broadens roughness with slope variance & Smith G2 in (0, 1]
+    let a_eff = leadr_roughness_impl(0.15, 0.04)
+    assert a_eff > 0.24 && a_eff < 0.26
+    let g2 = smith_g2_impl(0.7, 0.7, a_eff)
+    assert g2 > 0.0 && g2 <= 1.0
+}

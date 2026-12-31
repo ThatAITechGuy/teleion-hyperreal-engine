@@ -1,0 +1,5296 @@
+{
+  "schema_version": "teleion.qd.variety_archive.v1",
+  "combinatorial_space": 44236800000,
+  "axis_cardinalities": {
+    "silhouette_archetype": 10,
+    "symmetry_and_break": 8,
+    "material_patina_family": 10,
+    "atmosphere_lighting_regime": 10,
+    "ar_edge_optics_preset": 5,
+    "camera_lens_grammar": 6,
+    "scale_class": 6,
+    "motion_tempo_dna": 6,
+    "weathering_story": 8,
+    "structural_subassembly_budget": 5,
+    "dimensional_driver": 16,
+    "cross_domain_accent": 8
+  },
+  "synthesis_params": {
+    "count": 24,
+    "seed": 42,
+    "repulsion": 0.75,
+    "temp": 0.65,
+    "dim_targets": {
+      "d25_siggraph_demo_wow": 92.0,
+      "d35_analog_optical_cinema": 90.0
+    },
+    "candidate_pool_size": 448,
+    "elapsed_ms": 1400.94
+  },
+  "active_references": {
+    "silhouette": {
+      "id": "ref_blueprint_threejs_t3",
+      "label": "Three.js Architectural Blueprint Contour",
+      "modality": "contour_drawing",
+      "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png",
+      "palette_hex": [
+        "#081826",
+        "#143648",
+        "#296a85",
+        "#3588a6",
+        "#a9b6bb"
+      ],
+      "contour_polyline": [
+        0.6133,
+        0.7158,
+        0.6102,
+        0.6345,
+        0.3705,
+        0.2503,
+        0.2759,
+        0.2863,
+        0.2834,
+        0.2861,
+        0.3628,
+        0.2807,
+        0.2333,
+        0.3097,
+        0.3158,
+        0.5867,
+        0.7065,
+        0.7357,
+        0.7646,
+        0.6013,
+        0.431,
+        0.3662,
+        0.306,
+        0.2902,
+        0.3143,
+        0.3363,
+        0.354,
+        0.4152,
+        0.5599,
+        0.6793,
+        0.819,
+        0.7779
+      ]
+    },
+    "material": {
+      "id": "ref_sr71_cycles_moe",
+      "label": "SR-71 Blackbird Cycles MoE Plate",
+      "modality": "render",
+      "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png",
+      "palette_hex": [
+        "#1a2633",
+        "#475667",
+        "#8a9299",
+        "#a5a8aa",
+        "#c9c9c8"
+      ],
+      "contour_polyline": [
+        0.4322,
+        0.8227,
+        0.7766,
+        0.4892,
+        0.2772,
+        0.1813,
+        0.1486,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.14,
+        0.1756,
+        0.2743,
+        0.3692,
+        0.5738,
+        0.604,
+        0.6572,
+        0.4529,
+        0.421,
+        0.3769,
+        0.2277,
+        0.1915,
+        0.1728,
+        0.1714,
+        0.1687,
+        0.1832,
+        0.2004,
+        0.196,
+        0.1811,
+        0.2219
+      ]
+    },
+    "motion": {
+      "id": "ref_vid_teleion_factory_45s",
+      "label": "Inside Teleion Video Factory (45s 16:9)",
+      "modality": "video",
+      "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4",
+      "palette_hex": [
+        "#182026",
+        "#31424c",
+        "#627368",
+        "#a88d65",
+        "#dad3c4"
+      ],
+      "contour_polyline": [
+        0.7904,
+        0.8707,
+        0.8512,
+        0.7256,
+        0.5757,
+        0.5018,
+        0.5366,
+        0.6189,
+        0.6496,
+        0.5814,
+        0.4603,
+        0.3843,
+        0.4146,
+        0.5198,
+        0.6017,
+        0.5819,
+        0.4704,
+        0.3573,
+        0.3338,
+        0.4127,
+        0.5191,
+        0.5594,
+        0.506,
+        0.4231,
+        0.4096,
+        0.5105,
+        0.6746,
+        0.7975,
+        0.8106,
+        0.739,
+        0.6756,
+        0.6962
+      ]
+    },
+    "dimension": {
+      "id": "og_dim_siggraph_cinema",
+      "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+      "modality": "omnigraph_dim",
+      "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl",
+      "palette_hex": [
+        "#1c2330",
+        "#3a495e",
+        "#768799",
+        "#c89658",
+        "#ded7c8"
+      ],
+      "contour_polyline": [
+        0.6472,
+        0.6471,
+        0.6172,
+        0.5817,
+        0.5679,
+        0.5887,
+        0.6349,
+        0.681,
+        0.7005,
+        0.6826,
+        0.6381,
+        0.5932,
+        0.5737,
+        0.5885,
+        0.6247,
+        0.6552,
+        0.6553,
+        0.6194,
+        0.5652,
+        0.5253,
+        0.5281,
+        0.5807,
+        0.6627,
+        0.7361,
+        0.7649,
+        0.7345,
+        0.6596,
+        0.5761,
+        0.5223,
+        0.5185,
+        0.5577,
+        0.6114
+      ]
+    }
+  },
+  "anti_collapse_metrics": {
+    "unique_genomes": 24,
+    "requested_count": 24,
+    "map_elites_cells_filled": 24,
+    "map_elites_total_cells": 64,
+    "map_elites_coverage_ratio": 0.375,
+    "max_pairwise_cosine_sim": 0.3522,
+    "mean_pairwise_cosine_sim": 0.0973,
+    "min_hamming_genome_distance": 0.5833,
+    "mean_hamming_genome_distance": 0.8699,
+    "mean_genome_diversity": 0.892,
+    "mean_quality_score": 86.81,
+    "max_oklab_chroma_p90": 0.0365,
+    "gate_checks": {
+      "combinatorial_space_gt_50m": true,
+      "all_genomes_unique": true,
+      "max_pairwise_cosine_le_0_68": true,
+      "min_hamming_ge_0_45": true,
+      "mean_genome_diversity_ge_0_62": true,
+      "map_elites_collision_free": true,
+      "ap_r01_to_r17_compliant": true
+    },
+    "gate_passed": true
+  },
+  "map_elites": {
+    "rows": 8,
+    "cols": 8,
+    "row_labels": [
+      "S0: Swept Aero & Foil",
+      "S1: Vaulted Cathedral",
+      "S2: Articulated Bio-Rig",
+      "S3: Dihedral Facet Prism",
+      "S4: Brutalist Cantilever",
+      "S5: Biomorphic Shell",
+      "S6: Turbine & Kinetic",
+      "S7: Terraced Ziggurat"
+    ],
+    "col_labels": [
+      "A0: Stratosphere Ti",
+      "A1: Marine Overcast",
+      "A2: Blue-Hour Noir",
+      "A3: Golden Mie Dust",
+      "A4: Clerestory Shafts",
+      "A5: Volcanic Graze",
+      "A6: Alpine Mist",
+      "A7: Hangar & Storm"
+    ],
+    "grid": [
+      [
+        null,
+        null,
+        {
+          "id": "QD-21",
+          "title": "Blue-Hour Wet Anodized Gunmetal Swept Delta",
+          "quality_score": 88.05,
+          "uniqueness_score": 69.8,
+          "archetype_short": "Swept Delta",
+          "material_short": "Anodized Gunmetal",
+          "atmosphere_short": "Blue-Hour Wet",
+          "primary_hex": "#8995a2"
+        },
+        null,
+        {
+          "id": "QD-03",
+          "title": "Clerestory Rays Carbon-Kevlar Hydrofoil Hull",
+          "quality_score": 88.56,
+          "uniqueness_score": 71.9,
+          "archetype_short": "Hydrofoil Hull",
+          "material_short": "Carbon-Kevlar",
+          "atmosphere_short": "Clerestory Rays",
+          "primary_hex": "#96938c"
+        },
+        {
+          "id": "QD-17",
+          "title": "Volcanic Graze Mach-3 Titanium Swept Delta",
+          "quality_score": 85.08,
+          "uniqueness_score": 75.8,
+          "archetype_short": "Swept Delta",
+          "material_short": "Mach-3 Titanium",
+          "atmosphere_short": "Volcanic Graze",
+          "primary_hex": "#9e9d9e"
+        },
+        null,
+        {
+          "id": "QD-10",
+          "title": "Hangar Practical Terracotta Lime Hydrofoil Hull",
+          "quality_score": 85.88,
+          "uniqueness_score": 76.2,
+          "archetype_short": "Hydrofoil Hull",
+          "material_short": "Terracotta Lime",
+          "atmosphere_short": "Hangar Practical",
+          "primary_hex": "#b49d8d"
+        }
+      ],
+      [
+        null,
+        null,
+        null,
+        {
+          "id": "QD-15",
+          "title": "Golden Mie Patinated Bronze Cathedral Vault",
+          "quality_score": 85.73,
+          "uniqueness_score": 63.9,
+          "archetype_short": "Cathedral Vault",
+          "material_short": "Patinated Bronze",
+          "atmosphere_short": "Golden Mie",
+          "primary_hex": "#9e9f91"
+        },
+        null,
+        null,
+        null,
+        {
+          "id": "QD-07",
+          "title": "Hangar Practical Cedar & Iron Cathedral Vault",
+          "quality_score": 84.22,
+          "uniqueness_score": 73.3,
+          "archetype_short": "Cathedral Vault",
+          "material_short": "Cedar & Iron",
+          "atmosphere_short": "Hangar Practical",
+          "primary_hex": "#a79581"
+        }
+      ],
+      [
+        null,
+        {
+          "id": "QD-24",
+          "title": "Marine Overcast Cedar & Iron Quadruped Rig",
+          "quality_score": 85.01,
+          "uniqueness_score": 66.8,
+          "archetype_short": "Quadruped Rig",
+          "material_short": "Cedar & Iron",
+          "atmosphere_short": "Marine Overcast",
+          "primary_hex": "#a39587"
+        },
+        {
+          "id": "QD-06",
+          "title": "Blue-Hour Wet Oxidized Corten Quadruped Rig",
+          "quality_score": 86.98,
+          "uniqueness_score": 67.7,
+          "archetype_short": "Quadruped Rig",
+          "material_short": "Oxidized Corten",
+          "atmosphere_short": "Blue-Hour Wet",
+          "primary_hex": "#a28a7f"
+        },
+        null,
+        {
+          "id": "QD-12",
+          "title": "Clerestory Rays Basalt & Moss Quadruped Rig",
+          "quality_score": 84.48,
+          "uniqueness_score": 65.6,
+          "archetype_short": "Quadruped Rig",
+          "material_short": "Basalt & Moss",
+          "atmosphere_short": "Clerestory Rays",
+          "primary_hex": "#93978c"
+        },
+        null,
+        null,
+        null
+      ],
+      [
+        {
+          "id": "QD-16",
+          "title": "Stratosphere Carbon-Kevlar Dihedral Prism",
+          "quality_score": 84.77,
+          "uniqueness_score": 74.6,
+          "archetype_short": "Dihedral Prism",
+          "material_short": "Carbon-Kevlar",
+          "atmosphere_short": "Stratosphere",
+          "primary_hex": "#929594"
+        },
+        null,
+        null,
+        {
+          "id": "QD-23",
+          "title": "Golden Mie Board Concrete Dihedral Prism",
+          "quality_score": 83.95,
+          "uniqueness_score": 63.9,
+          "archetype_short": "Dihedral Prism",
+          "material_short": "Board Concrete",
+          "atmosphere_short": "Golden Mie",
+          "primary_hex": "#a9a59c"
+        },
+        null,
+        null,
+        {
+          "id": "QD-05",
+          "title": "Alpine Mist Anodized Gunmetal Dihedral Prism",
+          "quality_score": 88.41,
+          "uniqueness_score": 66.8,
+          "archetype_short": "Dihedral Prism",
+          "material_short": "Anodized Gunmetal",
+          "atmosphere_short": "Alpine Mist",
+          "primary_hex": "#8e99a0"
+        },
+        null
+      ],
+      [
+        {
+          "id": "QD-08",
+          "title": "Stratosphere Board Concrete Cantilever Obs",
+          "quality_score": 80.91,
+          "uniqueness_score": 74.9,
+          "archetype_short": "Cantilever Obs",
+          "material_short": "Board Concrete",
+          "atmosphere_short": "Stratosphere",
+          "primary_hex": "#a3a7a6"
+        },
+        {
+          "id": "QD-13",
+          "title": "Marine Overcast Cedar & Iron Cantilever Obs",
+          "quality_score": 86.16,
+          "uniqueness_score": 66.8,
+          "archetype_short": "Cantilever Obs",
+          "material_short": "Cedar & Iron",
+          "atmosphere_short": "Marine Overcast",
+          "primary_hex": "#a39587"
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "id": "QD-20",
+          "title": "Alpine Mist Ceramic Thermal Cantilever Obs",
+          "quality_score": 88.77,
+          "uniqueness_score": 68.5,
+          "archetype_short": "Cantilever Obs",
+          "material_short": "Ceramic Thermal",
+          "atmosphere_short": "Alpine Mist",
+          "primary_hex": "#a2a7a8"
+        },
+        null
+      ],
+      [
+        {
+          "id": "QD-19",
+          "title": "Stratosphere Patinated Bronze Biomorphic Shell",
+          "quality_score": 89.05,
+          "uniqueness_score": 66.8,
+          "archetype_short": "Biomorphic Shell",
+          "material_short": "Patinated Bronze",
+          "atmosphere_short": "Stratosphere",
+          "primary_hex": "#98a19b"
+        },
+        null,
+        null,
+        null,
+        null,
+        {
+          "id": "QD-01",
+          "title": "Volcanic Graze Ceramic Thermal Biomorphic Shell",
+          "quality_score": 93.86,
+          "uniqueness_score": 73.7,
+          "archetype_short": "Biomorphic Shell",
+          "material_short": "Ceramic Thermal",
+          "atmosphere_short": "Volcanic Graze",
+          "primary_hex": "#a5a3a2"
+        },
+        {
+          "id": "QD-09",
+          "title": "Alpine Mist Mach-3 Titanium Biomorphic Shell",
+          "quality_score": 89.33,
+          "uniqueness_score": 75.5,
+          "archetype_short": "Biomorphic Shell",
+          "material_short": "Mach-3 Titanium",
+          "atmosphere_short": "Alpine Mist",
+          "primary_hex": "#9ba1a3"
+        },
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        {
+          "id": "QD-02",
+          "title": "Golden Mie Patinated Bronze Turbine Nacelle",
+          "quality_score": 88.81,
+          "uniqueness_score": 69.7,
+          "archetype_short": "Turbine Nacelle",
+          "material_short": "Patinated Bronze",
+          "atmosphere_short": "Golden Mie",
+          "primary_hex": "#9e9f91"
+        },
+        null,
+        {
+          "id": "QD-11",
+          "title": "Volcanic Graze Anodized Gunmetal Kinetic Pendulum",
+          "quality_score": 83.7,
+          "uniqueness_score": 71.3,
+          "archetype_short": "Kinetic Pendulum",
+          "material_short": "Anodized Gunmetal",
+          "atmosphere_short": "Volcanic Graze",
+          "primary_hex": "#91959b"
+        },
+        null,
+        {
+          "id": "QD-18",
+          "title": "Hangar Practical Basalt & Moss Turbine Nacelle",
+          "quality_score": 86.44,
+          "uniqueness_score": 67.7,
+          "archetype_short": "Turbine Nacelle",
+          "material_short": "Basalt & Moss",
+          "atmosphere_short": "Hangar Practical",
+          "primary_hex": "#93978b"
+        }
+      ],
+      [
+        null,
+        {
+          "id": "QD-04",
+          "title": "Marine Overcast Oxidized Corten Stepped Ziggurat",
+          "quality_score": 89.12,
+          "uniqueness_score": 75.9,
+          "archetype_short": "Stepped Ziggurat",
+          "material_short": "Oxidized Corten",
+          "atmosphere_short": "Marine Overcast",
+          "primary_hex": "#a78e80"
+        },
+        {
+          "id": "QD-14",
+          "title": "Blue-Hour Wet Ceramic Thermal Stepped Ziggurat",
+          "quality_score": 85.37,
+          "uniqueness_score": 72.3,
+          "archetype_short": "Stepped Ziggurat",
+          "material_short": "Ceramic Thermal",
+          "atmosphere_short": "Blue-Hour Wet",
+          "primary_hex": "#9ca2a9"
+        },
+        null,
+        {
+          "id": "QD-22",
+          "title": "Clerestory Rays Carbon-Kevlar Stepped Ziggurat",
+          "quality_score": 90.74,
+          "uniqueness_score": 65.6,
+          "archetype_short": "Stepped Ziggurat",
+          "material_short": "Carbon-Kevlar",
+          "atmosphere_short": "Clerestory Rays",
+          "primary_hex": "#96938c"
+        },
+        null,
+        null,
+        null
+      ]
+    ]
+  },
+  "blueprints": [
+    {
+      "id": "QD-01",
+      "genome_hash": "3ae5df494653",
+      "title": "Volcanic Graze Ceramic Thermal Biomorphic Shell",
+      "map_cell": {
+        "row": 5,
+        "col": 5,
+        "cell_key": "R5C5",
+        "row_label": "S5: Biomorphic Shell",
+        "col_label": "A5: Volcanic Graze"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "biomorphic_shell_vessel",
+          "label": "Biomorphic Ribbed Shell Vessel",
+          "short": "Biomorphic Shell"
+        },
+        "symmetry_and_break": {
+          "id": "golden_asymmetry_cantilever",
+          "label": "Golden-Ratio 1.618 Cantilever Offset",
+          "short": "Golden-Ratio 1.618 Can"
+        },
+        "material_patina_family": {
+          "id": "brushed_ceramic_thermal_tile",
+          "label": "Brushed Silica-Ceramic Thermal Shield Tiles",
+          "short": "Ceramic Thermal"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "volcanic_ash_low_sun_graze",
+          "label": "Volcanic Basalt Ash Grazing Sun",
+          "short": "Volcanic Graze"
+        },
+        "ar_edge_optics_preset": {
+          "id": "noir_stealth_ar",
+          "label": "Noir Stealth AR (F90<=0.80)",
+          "short": "Noir AR"
+        },
+        "camera_lens_grammar": {
+          "id": "75mm_grazing_raking_surface_study",
+          "label": "75mm Grazing Raking Micro-Relief (FOV 27 deg)",
+          "short": "75mm Grazing Raking Mi"
+        },
+        "scale_class": {
+          "id": "orbital_megastructure_600m",
+          "label": "600m Megastructure / Drydock Span",
+          "short": "600m Megastructure / D"
+        },
+        "motion_tempo_dna": {
+          "id": "static_monolithic_atmospheric_drift",
+          "label": "Monolithic Stillness + Atmospheric Fog Drift",
+          "short": "Monolithic Stillness +"
+        },
+        "weathering_story": {
+          "id": "industrial_soot_exhaust_plume",
+          "label": "Exhaust Plume Carbon Soot & Nozzle Patina",
+          "short": "Exhaust Plume Carbon S"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass4_hero_cutaway_480k_108sub",
+          "label": "Pass 4 Hero Cutaway (480K tris / 108 sub / 15K rivets)",
+          "short": "P4 480K"
+        },
+        "dimensional_driver": {
+          "id": "latent_02_siggraph_3d_vfx_intensity",
+          "label": "Latent-02 SIGGRAPH 3D/VFX Axis",
+          "short": "L02 VFX"
+        },
+        "cross_domain_accent": {
+          "id": "braided_hydraulic_manifold_routing",
+          "label": "Braided Steel Hydraulic Manifold Routing",
+          "short": "Braided Steel Hydrauli"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 5,
+        "atmosphere_lighting_regime": 6,
+        "symmetry_and_break": 3,
+        "material_patina_family": 8,
+        "ar_edge_optics_preset": 2,
+        "camera_lens_grammar": 5,
+        "scale_class": 5,
+        "motion_tempo_dna": 0,
+        "weathering_story": 6,
+        "structural_subassembly_budget": 3,
+        "dimensional_driver": 13,
+        "cross_domain_accent": 5
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 90.4,
+          "material_grounding": 82.6,
+          "atmosphere_motion_grounding": 92.5,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#37383b",
+        "#575a5f",
+        "#828386",
+        "#a5a3a2",
+        "#cac5bf"
+      ],
+      "synthesized_contour_32": [
+        0.6204,
+        0.7587,
+        0.8051,
+        0.8355,
+        0.7279,
+        0.6138,
+        0.5161,
+        0.4181,
+        0.3465,
+        0.324,
+        0.3743,
+        0.4227,
+        0.502,
+        0.6099,
+        0.6658,
+        0.7454,
+        0.7285,
+        0.643,
+        0.5374,
+        0.3855,
+        0.2621,
+        0.2098,
+        0.1966,
+        0.2179,
+        0.252,
+        0.2715,
+        0.2714,
+        0.274,
+        0.3088,
+        0.3643,
+        0.4644,
+        0.55
+      ],
+      "pass_escalation": {
+        "pass_tier": 4,
+        "triangles": 480000,
+        "sub_assemblies": 108,
+        "instanced_fasteners": 15200,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "20x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 600.0,
+        "camera_focal_mm": 75
+      },
+      "ar_optics": {
+        "preset_id": "noir_stealth_ar",
+        "preset_label": "Noir Stealth AR (F90<=0.80)",
+        "f90_max": 0.8,
+        "spec_aa_variance": 0.44,
+        "feather_edge": 0.32,
+        "highlight_knee": 0.81,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.03,
+        "mie_anisotropy_g": 0.72,
+        "oklab_chroma_p90": 0.01,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 93.86,
+        "uniqueness_score": 73.7,
+        "mean_archive_diversity": 0.8784,
+        "dpp_marginal_logdet": -0.141,
+        "nearest_neighbor_id": "QD-20",
+        "nearest_neighbor_cosine": 0.2731,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Volcanic Graze Ceramic Thermal Biomorphic Shell (600m Megastructure / Drydock Span); Golden-Ratio 1.618 Cantilever Offset; Exhaust Plume Carbon Soot & Nozzle Patina; Braided Steel Hydraulic Manifold Routing; 75mm Grazing Raking Micro-Relief (FOV 27 deg); Noir Stealth AR (F90<=0.80); Pass 4 (480,000 tris, 108 sub-assemblies, 15,200 fasteners, 10-ch LEADR PBR); OmniGraph driver Latent-02 SIGGRAPH 3D/VFX Axis."
+    },
+    {
+      "id": "QD-02",
+      "genome_hash": "fc4b94432fbf",
+      "title": "Golden Mie Patinated Bronze Turbine Nacelle",
+      "map_cell": {
+        "row": 6,
+        "col": 3,
+        "cell_key": "R6C3",
+        "row_label": "S6: Turbine & Kinetic",
+        "col_label": "A3: Golden Mie Dust"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "turbine_nacelle_gantry",
+          "label": "Multi-Petal Turbine Nacelle Gantry",
+          "short": "Turbine Nacelle"
+        },
+        "symmetry_and_break": {
+          "id": "axial_helical_offset_vents",
+          "label": "Axial Core + Helical Exhaust Louvers",
+          "short": "Axial Core + Helical E"
+        },
+        "material_patina_family": {
+          "id": "hand_forged_patinated_bronze",
+          "label": "Hand-Forged Patinated Verdigris Bronze",
+          "short": "Patinated Bronze"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "golden_hour_dry_dust_scatter",
+          "label": "Golden Hour Dry Dust Forward Mie Scatter",
+          "short": "Golden Mie"
+        },
+        "ar_edge_optics_preset": {
+          "id": "golden_mie_haze_ar",
+          "label": "Golden Mie Haze AR (F90<=0.84)",
+          "short": "Golden AR"
+        },
+        "camera_lens_grammar": {
+          "id": "50mm_orthographic_blueprint_elevation",
+          "label": "50mm Technical Elevation Profile (FOV 31 deg)",
+          "short": "50mm Technical Elevati"
+        },
+        "scale_class": {
+          "id": "human_kinetic_prop_2m",
+          "label": "2.0m Human-Scale Kinetic Instrument",
+          "short": "2.0m Human-Scale Kinet"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "rain_runoff_efflorescence_drips",
+          "label": "Rain Runoff Mineral Efflorescence Streaks",
+          "short": "Rain Runoff Mineral Ef"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass2_bevel_145k_54sub",
+          "label": "Pass 2 Bevel & Seam (145K tris / 54 sub / 4.2K rivets)",
+          "short": "P2 145K"
+        },
+        "dimensional_driver": {
+          "id": "d28_monetization_velocity",
+          "label": "D28 Studio Ship Velocity",
+          "short": "D28 ShipVel"
+        },
+        "cross_domain_accent": {
+          "id": "calder_counterweight_tension_cables",
+          "label": "Counterweight Stainless Tension Cables",
+          "short": "Counterweight Stainles"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 6,
+        "atmosphere_lighting_regime": 4,
+        "symmetry_and_break": 4,
+        "material_patina_family": 3,
+        "ar_edge_optics_preset": 1,
+        "camera_lens_grammar": 1,
+        "scale_class": 1,
+        "motion_tempo_dna": 4,
+        "weathering_story": 5,
+        "structural_subassembly_budget": 1,
+        "dimensional_driver": 3,
+        "cross_domain_accent": 1
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 75.7,
+          "material_grounding": 88.2,
+          "atmosphere_motion_grounding": 84.5,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#3d3935",
+        "#5f5850",
+        "#877d6e",
+        "#9e9f91",
+        "#c8bca9"
+      ],
+      "synthesized_contour_32": [
+        0.7112,
+        0.5118,
+        0.4236,
+        0.5784,
+        0.6408,
+        0.5368,
+        0.3388,
+        0.2493,
+        0.3821,
+        0.5803,
+        0.6278,
+        0.4456,
+        0.3143,
+        0.4418,
+        0.6771,
+        0.8443,
+        0.7077,
+        0.4616,
+        0.394,
+        0.4891,
+        0.5784,
+        0.4946,
+        0.2771,
+        0.181,
+        0.3176,
+        0.5144,
+        0.5392,
+        0.3962,
+        0.3265,
+        0.4841,
+        0.7838,
+        0.8957
+      ],
+      "pass_escalation": {
+        "pass_tier": 2,
+        "triangles": 145000,
+        "sub_assemblies": 54,
+        "instanced_fasteners": 4200,
+        "pbr_channels": 9,
+        "micro_detail_tiling": "12x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 2.0,
+        "camera_focal_mm": 50
+      },
+      "ar_optics": {
+        "preset_id": "golden_mie_haze_ar",
+        "preset_label": "Golden Mie Haze AR (F90<=0.84)",
+        "f90_max": 0.84,
+        "spec_aa_variance": 0.4,
+        "feather_edge": 0.3,
+        "highlight_knee": 0.8,
+        "highlight_ceiling": 0.92,
+        "fog_density": 0.022,
+        "mie_anisotropy_g": 0.75,
+        "oklab_chroma_p90": 0.0295,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 88.81,
+        "uniqueness_score": 69.7,
+        "mean_archive_diversity": 0.91,
+        "dpp_marginal_logdet": -0.2643,
+        "nearest_neighbor_id": "QD-15",
+        "nearest_neighbor_cosine": 0.2782,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Golden Mie Patinated Bronze Turbine Nacelle (2.0m Human-Scale Kinetic Instrument); Axial Core + Helical Exhaust Louvers; Rain Runoff Mineral Efflorescence Streaks; Counterweight Stainless Tension Cables; 50mm Technical Elevation Profile (FOV 31 deg); Golden Mie Haze AR (F90<=0.84); Pass 2 (145,000 tris, 54 sub-assemblies, 4,200 fasteners, 10-ch LEADR PBR); OmniGraph driver D28 Studio Ship Velocity."
+    },
+    {
+      "id": "QD-03",
+      "genome_hash": "18dc790930ea",
+      "title": "Clerestory Rays Carbon-Kevlar Hydrofoil Hull",
+      "map_cell": {
+        "row": 0,
+        "col": 4,
+        "cell_key": "R0C4",
+        "row_label": "S0: Swept Aero & Foil",
+        "col_label": "A4: Clerestory Shafts"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "hydrofoil_catamaran_hull",
+          "label": "Twin-Strut Hydrofoil Catamaran Hull",
+          "short": "Hydrofoil Hull"
+        },
+        "symmetry_and_break": {
+          "id": "axial_helical_offset_vents",
+          "label": "Axial Core + Helical Exhaust Louvers",
+          "short": "Axial Core + Helical E"
+        },
+        "material_patina_family": {
+          "id": "matte_carbon_kevlar_weave",
+          "label": "Matte 2x2 Twill Carbon-Kevlar Composite",
+          "short": "Carbon-Kevlar"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "cathedral_clerestory_godrays",
+          "label": "Cathedral Clerestory Volumetric Shafts",
+          "short": "Clerestory Rays"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cathedral_velvet_feather_ar",
+          "label": "Cathedral Grazing Feather AR (F90<=0.82)",
+          "short": "Feather AR"
+        },
+        "camera_lens_grammar": {
+          "id": "35mm_anamorphic_hero_three_quarter",
+          "label": "35mm Anamorphic Hero 3/4 (FOV 38 deg)",
+          "short": "35mm Anamorphic Hero 3"
+        },
+        "scale_class": {
+          "id": "vehicle_aerospace_hero_18m",
+          "label": "18m Aerospace / Vehicle Hero",
+          "short": "18m Aerospace / Vehicl"
+        },
+        "motion_tempo_dna": {
+          "id": "articulated_gallop_impulse_cycle",
+          "label": "Articulated Bio-Mechanical Gallop Impulse",
+          "short": "Articulated Bio-Mechan"
+        },
+        "weathering_story": {
+          "id": "hydraulic_weep_rivet_streaks",
+          "label": "Hydraulic Fluid Weep & Rivet Slipstream Streaks",
+          "short": "Hydraulic Fluid Weep &"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass4_hero_cutaway_480k_108sub",
+          "label": "Pass 4 Hero Cutaway (480K tris / 108 sub / 15K rivets)",
+          "short": "P4 480K"
+        },
+        "dimensional_driver": {
+          "id": "d35_analog_optical_cinema",
+          "label": "D35 Analog Optical Cinema",
+          "short": "D35 Optical"
+        },
+        "cross_domain_accent": {
+          "id": "ceramic_honeycomb_intake_shrouds",
+          "label": "Ceramic Honeycomb Intake Acoustic Shrouds",
+          "short": "Ceramic Honeycomb Inta"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 9,
+        "atmosphere_lighting_regime": 5,
+        "symmetry_and_break": 4,
+        "material_patina_family": 6,
+        "ar_edge_optics_preset": 4,
+        "camera_lens_grammar": 0,
+        "scale_class": 2,
+        "motion_tempo_dna": 2,
+        "weathering_story": 3,
+        "structural_subassembly_budget": 3,
+        "dimensional_driver": 10,
+        "cross_domain_accent": 7
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 81.2,
+          "material_grounding": 86.1,
+          "atmosphere_motion_grounding": 83.3,
+          "omnigraph_dim_alignment": 95.5,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#343638",
+        "#4e5256",
+        "#737677",
+        "#96938c",
+        "#beb9ae"
+      ],
+      "synthesized_contour_32": [
+        0.8653,
+        0.8664,
+        0.7083,
+        0.5555,
+        0.3726,
+        0.3269,
+        0.4058,
+        0.5023,
+        0.5483,
+        0.5374,
+        0.4875,
+        0.3869,
+        0.3599,
+        0.4652,
+        0.6224,
+        0.852,
+        0.95,
+        0.9147,
+        0.7723,
+        0.5501,
+        0.3827,
+        0.3471,
+        0.3989,
+        0.4839,
+        0.5291,
+        0.5098,
+        0.4254,
+        0.3463,
+        0.358,
+        0.4678,
+        0.6651,
+        0.8197
+      ],
+      "pass_escalation": {
+        "pass_tier": 4,
+        "triangles": 480000,
+        "sub_assemblies": 108,
+        "instanced_fasteners": 15200,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "20x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 18.0,
+        "camera_focal_mm": 35
+      },
+      "ar_optics": {
+        "preset_id": "cathedral_velvet_feather_ar",
+        "preset_label": "Cathedral Grazing Feather AR (F90<=0.82)",
+        "f90_max": 0.82,
+        "spec_aa_variance": 0.42,
+        "feather_edge": 0.36,
+        "highlight_knee": 0.78,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.028,
+        "mie_anisotropy_g": 0.76,
+        "oklab_chroma_p90": 0.0163,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 88.56,
+        "uniqueness_score": 71.9,
+        "mean_archive_diversity": 0.9121,
+        "dpp_marginal_logdet": -0.2714,
+        "nearest_neighbor_id": "QD-12",
+        "nearest_neighbor_cosine": 0.2391,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Clerestory Rays Carbon-Kevlar Hydrofoil Hull (18m Aerospace / Vehicle Hero); Axial Core + Helical Exhaust Louvers; Hydraulic Fluid Weep & Rivet Slipstream Streaks; Ceramic Honeycomb Intake Acoustic Shrouds; 35mm Anamorphic Hero 3/4 (FOV 38 deg); Cathedral Grazing Feather AR (F90<=0.82); Pass 4 (480,000 tris, 108 sub-assemblies, 15,200 fasteners, 10-ch LEADR PBR); OmniGraph driver D35 Analog Optical Cinema."
+    },
+    {
+      "id": "QD-04",
+      "genome_hash": "8c5e138cbe17",
+      "title": "Marine Overcast Oxidized Corten Stepped Ziggurat",
+      "map_cell": {
+        "row": 7,
+        "col": 1,
+        "cell_key": "R7C1",
+        "row_label": "S7: Terraced Ziggurat",
+        "col_label": "A1: Marine Overcast"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "stepped_terraced_ziggurat",
+          "label": "Stepped Terraced Stone Ziggurat",
+          "short": "Stepped Ziggurat"
+        },
+        "symmetry_and_break": {
+          "id": "axial_helical_offset_vents",
+          "label": "Axial Core + Helical Exhaust Louvers",
+          "short": "Axial Core + Helical E"
+        },
+        "material_patina_family": {
+          "id": "oxidized_corten_riveted_hull",
+          "label": "Oxidized Corten Steel Riveted Hull Plates",
+          "short": "Oxidized Corten"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "coastal_marine_layer_overcast",
+          "label": "Coastal Marine Layer Softbox Overcast",
+          "short": "Marine Overcast"
+        },
+        "ar_edge_optics_preset": {
+          "id": "stratospheric_matte_ar",
+          "label": "Stratospheric Matte AR (F90<=0.78)",
+          "short": "Strato AR"
+        },
+        "camera_lens_grammar": {
+          "id": "40mm_low_angle_monumental_dutch",
+          "label": "40mm Low-Angle Monumental Presence (FOV 35 deg)",
+          "short": "40mm Low-Angle Monumen"
+        },
+        "scale_class": {
+          "id": "architectural_pavilion_45m",
+          "label": "45m Architectural Pavilion / Bridge",
+          "short": "45m Architectural Pavi"
+        },
+        "motion_tempo_dna": {
+          "id": "static_monolithic_atmospheric_drift",
+          "label": "Monolithic Stillness + Atmospheric Fog Drift",
+          "short": "Monolithic Stillness +"
+        },
+        "weathering_story": {
+          "id": "thermal_reentry_leading_edge_scorch",
+          "label": "Mach-3 Leading-Edge Thermal Scorch & Bluing",
+          "short": "Mach-3 Leading-Edge Th"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass3_micro_rib_280k_76sub",
+          "label": "Pass 3 Micro-Rib & Canopy (280K tris / 76 sub / 8.5K rivets)",
+          "short": "P3 280K"
+        },
+        "dimensional_driver": {
+          "id": "d25_siggraph_demo_wow",
+          "label": "D25 SIGGRAPH Demo Wow",
+          "short": "D25 SIGGRAPH"
+        },
+        "cross_domain_accent": {
+          "id": "fresnel_prismatic_aperture_louvers",
+          "label": "Fresnel Prismatic Glass Aperture Louvers",
+          "short": "Fresnel Prismatic Glas"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 8,
+        "atmosphere_lighting_regime": 2,
+        "symmetry_and_break": 4,
+        "material_patina_family": 5,
+        "ar_edge_optics_preset": 3,
+        "camera_lens_grammar": 3,
+        "scale_class": 3,
+        "motion_tempo_dna": 0,
+        "weathering_story": 0,
+        "structural_subassembly_budget": 2,
+        "dimensional_driver": 0,
+        "cross_domain_accent": 2
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 76.0,
+          "material_grounding": 85.9,
+          "atmosphere_motion_grounding": 83.8,
+          "omnigraph_dim_alignment": 96.4,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#3a383b",
+        "#5f5553",
+        "#8b756c",
+        "#a78e80",
+        "#c6b5a7"
+      ],
+      "synthesized_contour_32": [
+        0.6505,
+        0.7109,
+        0.6743,
+        0.6421,
+        0.5228,
+        0.4662,
+        0.3679,
+        0.4157,
+        0.4652,
+        0.4943,
+        0.5088,
+        0.4521,
+        0.4037,
+        0.5347,
+        0.5619,
+        0.688,
+        0.7688,
+        0.7934,
+        0.7758,
+        0.7948,
+        0.6919,
+        0.6486,
+        0.6499,
+        0.6948,
+        0.7519,
+        0.7778,
+        0.757,
+        0.7136,
+        0.6886,
+        0.6844,
+        0.7307,
+        0.7632
+      ],
+      "pass_escalation": {
+        "pass_tier": 3,
+        "triangles": 280000,
+        "sub_assemblies": 76,
+        "instanced_fasteners": 8500,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "16x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 45.0,
+        "camera_focal_mm": 40
+      },
+      "ar_optics": {
+        "preset_id": "stratospheric_matte_ar",
+        "preset_label": "Stratospheric Matte AR (F90<=0.78)",
+        "f90_max": 0.78,
+        "spec_aa_variance": 0.46,
+        "feather_edge": 0.34,
+        "highlight_knee": 0.79,
+        "highlight_ceiling": 0.9,
+        "fog_density": 0.026,
+        "mie_anisotropy_g": 0.58,
+        "oklab_chroma_p90": 0.0365,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 89.12,
+        "uniqueness_score": 75.9,
+        "mean_archive_diversity": 0.9157,
+        "dpp_marginal_logdet": -0.2593,
+        "nearest_neighbor_id": "QD-15",
+        "nearest_neighbor_cosine": 0.2329,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Marine Overcast Oxidized Corten Stepped Ziggurat (45m Architectural Pavilion / Bridge); Axial Core + Helical Exhaust Louvers; Mach-3 Leading-Edge Thermal Scorch & Bluing; Fresnel Prismatic Glass Aperture Louvers; 40mm Low-Angle Monumental Presence (FOV 35 deg); Stratospheric Matte AR (F90<=0.78); Pass 3 (280,000 tris, 76 sub-assemblies, 8,500 fasteners, 10-ch LEADR PBR); OmniGraph driver D25 SIGGRAPH Demo Wow."
+    },
+    {
+      "id": "QD-05",
+      "genome_hash": "39e14595fe53",
+      "title": "Alpine Mist Anodized Gunmetal Dihedral Prism",
+      "map_cell": {
+        "row": 3,
+        "col": 6,
+        "cell_key": "R3C6",
+        "row_label": "S3: Dihedral Facet Prism",
+        "col_label": "A6: Alpine Mist"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "dihedral_prism_citadel",
+          "label": "Faceted Dihedral Prism Citadel",
+          "short": "Dihedral Prism"
+        },
+        "symmetry_and_break": {
+          "id": "axial_helical_offset_vents",
+          "label": "Axial Core + Helical Exhaust Louvers",
+          "short": "Axial Core + Helical E"
+        },
+        "material_patina_family": {
+          "id": "anodized_gunmetal_oil_sheen",
+          "label": "Anodized Gunmetal + Hydraulic Oil Sheen",
+          "short": "Anodized Gunmetal"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "misty_pine_valley_morning",
+          "label": "Misty Pine Valley Dew Morning",
+          "short": "Alpine Mist"
+        },
+        "ar_edge_optics_preset": {
+          "id": "stratospheric_matte_ar",
+          "label": "Stratospheric Matte AR (F90<=0.78)",
+          "short": "Strato AR"
+        },
+        "camera_lens_grammar": {
+          "id": "65mm_tracking_pan_motion_arc",
+          "label": "65mm Tracking Pan Motion Arc (FOV 29 deg)",
+          "short": "65mm Tracking Pan Moti"
+        },
+        "scale_class": {
+          "id": "orbital_megastructure_600m",
+          "label": "600m Megastructure / Drydock Span",
+          "short": "600m Megastructure / D"
+        },
+        "motion_tempo_dna": {
+          "id": "pendulum_harmonic_phase_wave",
+          "label": "15-Pendulum Harmonic Phase Resonance",
+          "short": "15-Pendulum Harmonic P"
+        },
+        "weathering_story": {
+          "id": "salt_spray_waterline_meniscus",
+          "label": "Coastal Salt-Spray Waterline Meniscus & Crust",
+          "short": "Coastal Salt-Spray Wat"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d28_monetization_velocity",
+          "label": "D28 Studio Ship Velocity",
+          "short": "D28 ShipVel"
+        },
+        "cross_domain_accent": {
+          "id": "carved_acoustic_baffle_fluting",
+          "label": "Carved Architectural Acoustic Baffle Fluting",
+          "short": "Carved Architectural A"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 3,
+        "atmosphere_lighting_regime": 7,
+        "symmetry_and_break": 4,
+        "material_patina_family": 2,
+        "ar_edge_optics_preset": 3,
+        "camera_lens_grammar": 4,
+        "scale_class": 5,
+        "motion_tempo_dna": 3,
+        "weathering_story": 1,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 3,
+        "cross_domain_accent": 4
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 69.2,
+          "material_grounding": 85.2,
+          "atmosphere_motion_grounding": 84.3,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#30393f",
+        "#49565f",
+        "#6e7a83",
+        "#8e99a0",
+        "#b7bec0"
+      ],
+      "synthesized_contour_32": [
+        0.7878,
+        0.8523,
+        0.7713,
+        0.6516,
+        0.4129,
+        0.3563,
+        0.395,
+        0.4625,
+        0.5436,
+        0.6171,
+        0.6757,
+        0.6388,
+        0.5606,
+        0.6135,
+        0.6374,
+        0.7074,
+        0.714,
+        0.6822,
+        0.6469,
+        0.563,
+        0.4876,
+        0.5838,
+        0.6863,
+        0.7513,
+        0.7559,
+        0.6853,
+        0.5582,
+        0.4247,
+        0.3376,
+        0.431,
+        0.5987,
+        0.7271
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 600.0,
+        "camera_focal_mm": 65
+      },
+      "ar_optics": {
+        "preset_id": "stratospheric_matte_ar",
+        "preset_label": "Stratospheric Matte AR (F90<=0.78)",
+        "f90_max": 0.78,
+        "spec_aa_variance": 0.46,
+        "feather_edge": 0.34,
+        "highlight_knee": 0.79,
+        "highlight_ceiling": 0.9,
+        "fog_density": 0.025,
+        "mie_anisotropy_g": 0.66,
+        "oklab_chroma_p90": 0.022,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 88.41,
+        "uniqueness_score": 66.8,
+        "mean_archive_diversity": 0.8619,
+        "dpp_marginal_logdet": -0.279,
+        "nearest_neighbor_id": "QD-24",
+        "nearest_neighbor_cosine": 0.3305,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Alpine Mist Anodized Gunmetal Dihedral Prism (600m Megastructure / Drydock Span); Axial Core + Helical Exhaust Louvers; Coastal Salt-Spray Waterline Meniscus & Crust; Carved Architectural Acoustic Baffle Fluting; 65mm Tracking Pan Motion Arc (FOV 29 deg); Stratospheric Matte AR (F90<=0.78); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D28 Studio Ship Velocity."
+    },
+    {
+      "id": "QD-06",
+      "genome_hash": "01df4973efce",
+      "title": "Blue-Hour Wet Oxidized Corten Quadruped Rig",
+      "map_cell": {
+        "row": 2,
+        "col": 2,
+        "cell_key": "R2C2",
+        "row_label": "S2: Articulated Bio-Rig",
+        "col_label": "A2: Blue-Hour Noir"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "articulated_quadruped_chassis",
+          "label": "Articulated Quadruped Bio-Chassis",
+          "short": "Quadruped Rig"
+        },
+        "symmetry_and_break": {
+          "id": "dynamic_s_curve_gait_twist",
+          "label": "Dynamic S-Curve Anatomical Gait Twist",
+          "short": "Dynamic S-Curve Anatom"
+        },
+        "material_patina_family": {
+          "id": "oxidized_corten_riveted_hull",
+          "label": "Oxidized Corten Steel Riveted Hull Plates",
+          "short": "Oxidized Corten"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "wet_twilight_blue_hour_bounce",
+          "label": "Wet Asphalt Twilight Blue-Hour Bounce",
+          "short": "Blue-Hour Wet"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cathedral_velvet_feather_ar",
+          "label": "Cathedral Grazing Feather AR (F90<=0.82)",
+          "short": "Feather AR"
+        },
+        "camera_lens_grammar": {
+          "id": "85mm_telephoto_macro_joint_dof",
+          "label": "85mm Telephoto Macro Joint DOF (FOV 26 deg)",
+          "short": "85mm Telephoto Macro J"
+        },
+        "scale_class": {
+          "id": "handheld_horology_macro_0p2m",
+          "label": "0.2m Precision Horology Macro",
+          "short": "0.2m Precision Horolog"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "industrial_soot_exhaust_plume",
+          "label": "Exhaust Plume Carbon Soot & Nozzle Patina",
+          "short": "Exhaust Plume Carbon S"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass1_blockout_78k_38sub",
+          "label": "Pass 1 Baseline (78K tris / 38 sub / 1.8K rivets)",
+          "short": "P1 78K"
+        },
+        "dimensional_driver": {
+          "id": "latent_02_siggraph_3d_vfx_intensity",
+          "label": "Latent-02 SIGGRAPH 3D/VFX Axis",
+          "short": "L02 VFX"
+        },
+        "cross_domain_accent": {
+          "id": "fresnel_prismatic_aperture_louvers",
+          "label": "Fresnel Prismatic Glass Aperture Louvers",
+          "short": "Fresnel Prismatic Glas"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 2,
+        "atmosphere_lighting_regime": 3,
+        "symmetry_and_break": 7,
+        "material_patina_family": 5,
+        "ar_edge_optics_preset": 4,
+        "camera_lens_grammar": 2,
+        "scale_class": 0,
+        "motion_tempo_dna": 5,
+        "weathering_story": 6,
+        "structural_subassembly_budget": 0,
+        "dimensional_driver": 13,
+        "cross_domain_accent": 2
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 84.4,
+          "material_grounding": 85.9,
+          "atmosphere_motion_grounding": 81.6,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#35343a",
+        "#5a5153",
+        "#86726c",
+        "#a28a7f",
+        "#c1b1a7"
+      ],
+      "synthesized_contour_32": [
+        0.8063,
+        0.8117,
+        0.8202,
+        0.8368,
+        0.7023,
+        0.5485,
+        0.4016,
+        0.3176,
+        0.3289,
+        0.3421,
+        0.3696,
+        0.3507,
+        0.365,
+        0.5518,
+        0.6866,
+        0.8316,
+        0.8556,
+        0.7822,
+        0.7767,
+        0.7049,
+        0.5817,
+        0.4485,
+        0.2972,
+        0.2305,
+        0.2694,
+        0.2955,
+        0.2979,
+        0.2955,
+        0.3354,
+        0.5257,
+        0.7134,
+        0.8088
+      ],
+      "pass_escalation": {
+        "pass_tier": 1,
+        "triangles": 78000,
+        "sub_assemblies": 38,
+        "instanced_fasteners": 1850,
+        "pbr_channels": 8,
+        "micro_detail_tiling": "10x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 0.2,
+        "camera_focal_mm": 85
+      },
+      "ar_optics": {
+        "preset_id": "cathedral_velvet_feather_ar",
+        "preset_label": "Cathedral Grazing Feather AR (F90<=0.82)",
+        "f90_max": 0.82,
+        "spec_aa_variance": 0.42,
+        "feather_edge": 0.36,
+        "highlight_knee": 0.78,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.02,
+        "mie_anisotropy_g": 0.64,
+        "oklab_chroma_p90": 0.0334,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 86.98,
+        "uniqueness_score": 67.7,
+        "mean_archive_diversity": 0.9067,
+        "dpp_marginal_logdet": -0.3129,
+        "nearest_neighbor_id": "QD-18",
+        "nearest_neighbor_cosine": 0.3143,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Blue-Hour Wet Oxidized Corten Quadruped Rig (0.2m Precision Horology Macro); Dynamic S-Curve Anatomical Gait Twist; Exhaust Plume Carbon Soot & Nozzle Patina; Fresnel Prismatic Glass Aperture Louvers; 85mm Telephoto Macro Joint DOF (FOV 26 deg); Cathedral Grazing Feather AR (F90<=0.82); Pass 1 (78,000 tris, 38 sub-assemblies, 1,850 fasteners, 10-ch LEADR PBR); OmniGraph driver Latent-02 SIGGRAPH 3D/VFX Axis."
+    },
+    {
+      "id": "QD-07",
+      "genome_hash": "3f13ae574a37",
+      "title": "Hangar Practical Cedar & Iron Cathedral Vault",
+      "map_cell": {
+        "row": 1,
+        "col": 7,
+        "cell_key": "R1C7",
+        "row_label": "S1: Vaulted Cathedral",
+        "col_label": "A7: Hangar & Storm"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "cathedral_vault_monolith",
+          "label": "Ribbed Cathedral Vault Monolith",
+          "short": "Cathedral Vault"
+        },
+        "symmetry_and_break": {
+          "id": "radial_6fold_broken_fin",
+          "label": "6-Fold Radial + Weathered Fin Break",
+          "short": "6-Fold Radial + Weathe"
+        },
+        "material_patina_family": {
+          "id": "aged_heartwood_cedar_iron_bands",
+          "label": "Aged Heartwood Cedar + Wrought Iron Straps",
+          "short": "Cedar & Iron"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "hangar_sodium_tungsten_practicable",
+          "label": "Industrial Hangar Tungsten Practicals",
+          "short": "Hangar Practical"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cathedral_velvet_feather_ar",
+          "label": "Cathedral Grazing Feather AR (F90<=0.82)",
+          "short": "Feather AR"
+        },
+        "camera_lens_grammar": {
+          "id": "65mm_tracking_pan_motion_arc",
+          "label": "65mm Tracking Pan Motion Arc (FOV 29 deg)",
+          "short": "65mm Tracking Pan Moti"
+        },
+        "scale_class": {
+          "id": "architectural_pavilion_45m",
+          "label": "45m Architectural Pavilion / Bridge",
+          "short": "45m Architectural Pavi"
+        },
+        "motion_tempo_dna": {
+          "id": "pendulum_harmonic_phase_wave",
+          "label": "15-Pendulum Harmonic Phase Resonance",
+          "short": "15-Pendulum Harmonic P"
+        },
+        "weathering_story": {
+          "id": "thermal_reentry_leading_edge_scorch",
+          "label": "Mach-3 Leading-Edge Thermal Scorch & Bluing",
+          "short": "Mach-3 Leading-Edge Th"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass4_hero_cutaway_480k_108sub",
+          "label": "Pass 4 Hero Cutaway (480K tris / 108 sub / 15K rivets)",
+          "short": "P4 480K"
+        },
+        "dimensional_driver": {
+          "id": "d31_cross_language_polyglot",
+          "label": "D31 Polyglot Engine Parity",
+          "short": "D31 Polyglot"
+        },
+        "cross_domain_accent": {
+          "id": "braided_hydraulic_manifold_routing",
+          "label": "Braided Steel Hydraulic Manifold Routing",
+          "short": "Braided Steel Hydrauli"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 1,
+        "atmosphere_lighting_regime": 8,
+        "symmetry_and_break": 1,
+        "material_patina_family": 9,
+        "ar_edge_optics_preset": 4,
+        "camera_lens_grammar": 4,
+        "scale_class": 3,
+        "motion_tempo_dna": 3,
+        "weathering_story": 0,
+        "structural_subassembly_budget": 3,
+        "dimensional_driver": 6,
+        "cross_domain_accent": 5
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 70.9,
+          "material_grounding": 74.0,
+          "atmosphere_motion_grounding": 89.7,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#3c3835",
+        "#5f5650",
+        "#88796c",
+        "#a79581",
+        "#cabba9"
+      ],
+      "synthesized_contour_32": [
+        0.6865,
+        0.676,
+        0.5684,
+        0.5027,
+        0.3994,
+        0.3881,
+        0.445,
+        0.4823,
+        0.4848,
+        0.4755,
+        0.4554,
+        0.4017,
+        0.4025,
+        0.4874,
+        0.5738,
+        0.7104,
+        0.7404,
+        0.6763,
+        0.5978,
+        0.5062,
+        0.4892,
+        0.5733,
+        0.6846,
+        0.7696,
+        0.7864,
+        0.7257,
+        0.6026,
+        0.4936,
+        0.4668,
+        0.514,
+        0.6268,
+        0.6978
+      ],
+      "pass_escalation": {
+        "pass_tier": 4,
+        "triangles": 480000,
+        "sub_assemblies": 108,
+        "instanced_fasteners": 15200,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "20x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 45.0,
+        "camera_focal_mm": 65
+      },
+      "ar_optics": {
+        "preset_id": "cathedral_velvet_feather_ar",
+        "preset_label": "Cathedral Grazing Feather AR (F90<=0.82)",
+        "f90_max": 0.82,
+        "spec_aa_variance": 0.42,
+        "feather_edge": 0.36,
+        "highlight_knee": 0.78,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.015,
+        "mie_anisotropy_g": 0.6,
+        "oklab_chroma_p90": 0.0357,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 84.22,
+        "uniqueness_score": 73.3,
+        "mean_archive_diversity": 0.8868,
+        "dpp_marginal_logdet": -0.3884,
+        "nearest_neighbor_id": "QD-18",
+        "nearest_neighbor_cosine": 0.281,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Hangar Practical Cedar & Iron Cathedral Vault (45m Architectural Pavilion / Bridge); 6-Fold Radial + Weathered Fin Break; Mach-3 Leading-Edge Thermal Scorch & Bluing; Braided Steel Hydraulic Manifold Routing; 65mm Tracking Pan Motion Arc (FOV 29 deg); Cathedral Grazing Feather AR (F90<=0.82); Pass 4 (480,000 tris, 108 sub-assemblies, 15,200 fasteners, 10-ch LEADR PBR); OmniGraph driver D31 Polyglot Engine Parity."
+    },
+    {
+      "id": "QD-08",
+      "genome_hash": "25b5539245bd",
+      "title": "Stratosphere Board Concrete Cantilever Obs",
+      "map_cell": {
+        "row": 4,
+        "col": 0,
+        "cell_key": "R4C0",
+        "row_label": "S4: Brutalist Cantilever",
+        "col_label": "A0: Stratosphere Ti"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "cantilever_brutalist_observatory",
+          "label": "Cantilever Brutalist Observatory",
+          "short": "Cantilever Obs"
+        },
+        "symmetry_and_break": {
+          "id": "golden_asymmetry_cantilever",
+          "label": "Golden-Ratio 1.618 Cantilever Offset",
+          "short": "Golden-Ratio 1.618 Can"
+        },
+        "material_patina_family": {
+          "id": "raw_boardformed_concrete_rainstreak",
+          "label": "Board-Formed Architectural Concrete & Rainstreaks",
+          "short": "Board Concrete"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "high_altitude_stratospheric_rayleigh",
+          "label": "High-Altitude Stratospheric Rayleigh (72,000ft)",
+          "short": "Stratosphere"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cinema_velvet_ar",
+          "label": "Cinema Velvet AR (F90<=0.88)",
+          "short": "Velvet AR"
+        },
+        "camera_lens_grammar": {
+          "id": "50mm_orthographic_blueprint_elevation",
+          "label": "50mm Technical Elevation Profile (FOV 31 deg)",
+          "short": "50mm Technical Elevati"
+        },
+        "scale_class": {
+          "id": "monumental_cathedral_140m",
+          "label": "140m Monumental Citadel / Vault",
+          "short": "140m Monumental Citade"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "windblown_silt_cavity_accumulation",
+          "label": "Windblown Desert Silt Cavity Occlusion",
+          "short": "Windblown Desert Silt "
+        },
+        "structural_subassembly_budget": {
+          "id": "pass1_blockout_78k_38sub",
+          "label": "Pass 1 Baseline (78K tris / 38 sub / 1.8K rivets)",
+          "short": "P1 78K"
+        },
+        "dimensional_driver": {
+          "id": "d34_zero_bloat_efficiency",
+          "label": "D34 Zero-Bloat Efficiency",
+          "short": "D34 ZeroBloat"
+        },
+        "cross_domain_accent": {
+          "id": "knurled_titanium_inspection_hatches",
+          "label": "Knurled Titanium Flush Inspection Hatches",
+          "short": "Knurled Titanium Flush"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 4,
+        "atmosphere_lighting_regime": 0,
+        "symmetry_and_break": 3,
+        "material_patina_family": 4,
+        "ar_edge_optics_preset": 0,
+        "camera_lens_grammar": 1,
+        "scale_class": 4,
+        "motion_tempo_dna": 4,
+        "weathering_story": 4,
+        "structural_subassembly_budget": 0,
+        "dimensional_driver": 9,
+        "cross_domain_accent": 3
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 79.0,
+          "material_grounding": 67.6,
+          "atmosphere_motion_grounding": 87.7,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#394048",
+        "#5b626b",
+        "#848b8f",
+        "#a3a7a6",
+        "#c4c6c3"
+      ],
+      "synthesized_contour_32": [
+        0.7997,
+        0.8003,
+        0.7012,
+        0.6168,
+        0.4579,
+        0.3723,
+        0.3775,
+        0.4281,
+        0.4921,
+        0.55,
+        0.6043,
+        0.5802,
+        0.5323,
+        0.4944,
+        0.426,
+        0.4368,
+        0.4243,
+        0.4135,
+        0.4244,
+        0.4011,
+        0.3882,
+        0.4046,
+        0.4072,
+        0.3973,
+        0.3899,
+        0.3834,
+        0.3877,
+        0.4284,
+        0.523,
+        0.6358,
+        0.762,
+        0.8195
+      ],
+      "pass_escalation": {
+        "pass_tier": 1,
+        "triangles": 78000,
+        "sub_assemblies": 38,
+        "instanced_fasteners": 1850,
+        "pbr_channels": 8,
+        "micro_detail_tiling": "10x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 140.0,
+        "camera_focal_mm": 50
+      },
+      "ar_optics": {
+        "preset_id": "cinema_velvet_ar",
+        "preset_label": "Cinema Velvet AR (F90<=0.88)",
+        "f90_max": 0.88,
+        "spec_aa_variance": 0.36,
+        "feather_edge": 0.28,
+        "highlight_knee": 0.82,
+        "highlight_ceiling": 0.93,
+        "fog_density": 0.009,
+        "mie_anisotropy_g": 0.62,
+        "oklab_chroma_p90": 0.0168,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 80.91,
+        "uniqueness_score": 74.9,
+        "mean_archive_diversity": 0.9266,
+        "dpp_marginal_logdet": -0.4749,
+        "nearest_neighbor_id": "QD-16",
+        "nearest_neighbor_cosine": 0.2517,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Stratosphere Board Concrete Cantilever Obs (140m Monumental Citadel / Vault); Golden-Ratio 1.618 Cantilever Offset; Windblown Desert Silt Cavity Occlusion; Knurled Titanium Flush Inspection Hatches; 50mm Technical Elevation Profile (FOV 31 deg); Cinema Velvet AR (F90<=0.88); Pass 1 (78,000 tris, 38 sub-assemblies, 1,850 fasteners, 10-ch LEADR PBR); OmniGraph driver D34 Zero-Bloat Efficiency."
+    },
+    {
+      "id": "QD-09",
+      "genome_hash": "409bf646fa0f",
+      "title": "Alpine Mist Mach-3 Titanium Biomorphic Shell",
+      "map_cell": {
+        "row": 5,
+        "col": 6,
+        "cell_key": "R5C6",
+        "row_label": "S5: Biomorphic Shell",
+        "col_label": "A6: Alpine Mist"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "biomorphic_shell_vessel",
+          "label": "Biomorphic Ribbed Shell Vessel",
+          "short": "Biomorphic Shell"
+        },
+        "symmetry_and_break": {
+          "id": "golden_asymmetry_cantilever",
+          "label": "Golden-Ratio 1.618 Cantilever Offset",
+          "short": "Golden-Ratio 1.618 Can"
+        },
+        "material_patina_family": {
+          "id": "mach3_titanium_heat_tint",
+          "label": "Mach-3 Corrugated Titanium Heat-Tint",
+          "short": "Mach-3 Titanium"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "misty_pine_valley_morning",
+          "label": "Misty Pine Valley Dew Morning",
+          "short": "Alpine Mist"
+        },
+        "ar_edge_optics_preset": {
+          "id": "noir_stealth_ar",
+          "label": "Noir Stealth AR (F90<=0.80)",
+          "short": "Noir AR"
+        },
+        "camera_lens_grammar": {
+          "id": "40mm_low_angle_monumental_dutch",
+          "label": "40mm Low-Angle Monumental Presence (FOV 35 deg)",
+          "short": "40mm Low-Angle Monumen"
+        },
+        "scale_class": {
+          "id": "handheld_horology_macro_0p2m",
+          "label": "0.2m Precision Horology Macro",
+          "short": "0.2m Precision Horolog"
+        },
+        "motion_tempo_dna": {
+          "id": "pendulum_harmonic_phase_wave",
+          "label": "15-Pendulum Harmonic Phase Resonance",
+          "short": "15-Pendulum Harmonic P"
+        },
+        "weathering_story": {
+          "id": "windblown_silt_cavity_accumulation",
+          "label": "Windblown Desert Silt Cavity Occlusion",
+          "short": "Windblown Desert Silt "
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d34_zero_bloat_efficiency",
+          "label": "D34 Zero-Bloat Efficiency",
+          "short": "D34 ZeroBloat"
+        },
+        "cross_domain_accent": {
+          "id": "exposed_copper_busbar_instrumentation",
+          "label": "Exposed Copper Busbar & Analog Gauges",
+          "short": "Exposed Copper Busbar "
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 5,
+        "atmosphere_lighting_regime": 7,
+        "symmetry_and_break": 3,
+        "material_patina_family": 0,
+        "ar_edge_optics_preset": 2,
+        "camera_lens_grammar": 3,
+        "scale_class": 0,
+        "motion_tempo_dna": 3,
+        "weathering_story": 4,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 9,
+        "cross_domain_accent": 0
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 90.4,
+          "material_grounding": 80.7,
+          "atmosphere_motion_grounding": 84.3,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#333c44",
+        "#4f5d68",
+        "#79858d",
+        "#9ba1a3",
+        "#bdbdb6"
+      ],
+      "synthesized_contour_32": [
+        0.7071,
+        0.8304,
+        0.8473,
+        0.8423,
+        0.704,
+        0.5722,
+        0.4747,
+        0.394,
+        0.3516,
+        0.362,
+        0.4392,
+        0.5005,
+        0.5739,
+        0.6572,
+        0.6749,
+        0.712,
+        0.6585,
+        0.5516,
+        0.4437,
+        0.3067,
+        0.2083,
+        0.181,
+        0.1841,
+        0.2092,
+        0.2365,
+        0.2458,
+        0.2412,
+        0.2517,
+        0.3083,
+        0.3949,
+        0.526,
+        0.6328
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 0.2,
+        "camera_focal_mm": 40
+      },
+      "ar_optics": {
+        "preset_id": "noir_stealth_ar",
+        "preset_label": "Noir Stealth AR (F90<=0.80)",
+        "f90_max": 0.8,
+        "spec_aa_variance": 0.44,
+        "feather_edge": 0.32,
+        "highlight_knee": 0.81,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.025,
+        "mie_anisotropy_g": 0.66,
+        "oklab_chroma_p90": 0.0249,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 89.33,
+        "uniqueness_score": 75.5,
+        "mean_archive_diversity": 0.9069,
+        "dpp_marginal_logdet": -0.2586,
+        "nearest_neighbor_id": "QD-19",
+        "nearest_neighbor_cosine": 0.2402,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Alpine Mist Mach-3 Titanium Biomorphic Shell (0.2m Precision Horology Macro); Golden-Ratio 1.618 Cantilever Offset; Windblown Desert Silt Cavity Occlusion; Exposed Copper Busbar & Analog Gauges; 40mm Low-Angle Monumental Presence (FOV 35 deg); Noir Stealth AR (F90<=0.80); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D34 Zero-Bloat Efficiency."
+    },
+    {
+      "id": "QD-10",
+      "genome_hash": "198736ae5cdd",
+      "title": "Hangar Practical Terracotta Lime Hydrofoil Hull",
+      "map_cell": {
+        "row": 0,
+        "col": 7,
+        "cell_key": "R0C7",
+        "row_label": "S0: Swept Aero & Foil",
+        "col_label": "A7: Hangar & Storm"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "hydrofoil_catamaran_hull",
+          "label": "Twin-Strut Hydrofoil Catamaran Hull",
+          "short": "Hydrofoil Hull"
+        },
+        "symmetry_and_break": {
+          "id": "monolithic_stepped_buttress_shift",
+          "label": "Stepped Buttress Lateral Shift",
+          "short": "Stepped Buttress Later"
+        },
+        "material_patina_family": {
+          "id": "kiln_fired_terracotta_lime_wash",
+          "label": "Kiln-Fired Terracotta & Aged Lime Wash",
+          "short": "Terracotta Lime"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "hangar_sodium_tungsten_practicable",
+          "label": "Industrial Hangar Tungsten Practicals",
+          "short": "Hangar Practical"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cinema_velvet_ar",
+          "label": "Cinema Velvet AR (F90<=0.88)",
+          "short": "Velvet AR"
+        },
+        "camera_lens_grammar": {
+          "id": "40mm_low_angle_monumental_dutch",
+          "label": "40mm Low-Angle Monumental Presence (FOV 35 deg)",
+          "short": "40mm Low-Angle Monumen"
+        },
+        "scale_class": {
+          "id": "vehicle_aerospace_hero_18m",
+          "label": "18m Aerospace / Vehicle Hero",
+          "short": "18m Aerospace / Vehicl"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "museum_micro_polish_edge_burnish",
+          "label": "Curated Edge Burnish & Finger-Oil Micro-Wear",
+          "short": "Curated Edge Burnish &"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass2_bevel_145k_54sub",
+          "label": "Pass 2 Bevel & Seam (145K tris / 54 sub / 4.2K rivets)",
+          "short": "P2 145K"
+        },
+        "dimensional_driver": {
+          "id": "latent_02_siggraph_3d_vfx_intensity",
+          "label": "Latent-02 SIGGRAPH 3D/VFX Axis",
+          "short": "L02 VFX"
+        },
+        "cross_domain_accent": {
+          "id": "fresnel_prismatic_aperture_louvers",
+          "label": "Fresnel Prismatic Glass Aperture Louvers",
+          "short": "Fresnel Prismatic Glas"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 9,
+        "atmosphere_lighting_regime": 8,
+        "symmetry_and_break": 6,
+        "material_patina_family": 7,
+        "ar_edge_optics_preset": 0,
+        "camera_lens_grammar": 3,
+        "scale_class": 2,
+        "motion_tempo_dna": 5,
+        "weathering_story": 7,
+        "structural_subassembly_budget": 1,
+        "dimensional_driver": 13,
+        "cross_domain_accent": 2
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 86.8,
+          "material_grounding": 63.0,
+          "atmosphere_motion_grounding": 86.9,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#413b37",
+        "#695b55",
+        "#967f73",
+        "#b49d8d",
+        "#d1c5b6"
+      ],
+      "synthesized_contour_32": [
+        0.8497,
+        0.7439,
+        0.5614,
+        0.4752,
+        0.4059,
+        0.4516,
+        0.5467,
+        0.5817,
+        0.5552,
+        0.4729,
+        0.4162,
+        0.3871,
+        0.4652,
+        0.6401,
+        0.78,
+        0.9024,
+        0.8602,
+        0.7032,
+        0.5354,
+        0.3827,
+        0.3335,
+        0.3934,
+        0.4642,
+        0.4899,
+        0.4659,
+        0.3824,
+        0.304,
+        0.3154,
+        0.4562,
+        0.6623,
+        0.8678,
+        0.9369
+      ],
+      "pass_escalation": {
+        "pass_tier": 2,
+        "triangles": 145000,
+        "sub_assemblies": 54,
+        "instanced_fasteners": 4200,
+        "pbr_channels": 9,
+        "micro_detail_tiling": "12x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 18.0,
+        "camera_focal_mm": 40
+      },
+      "ar_optics": {
+        "preset_id": "cinema_velvet_ar",
+        "preset_label": "Cinema Velvet AR (F90<=0.88)",
+        "f90_max": 0.88,
+        "spec_aa_variance": 0.36,
+        "feather_edge": 0.28,
+        "highlight_knee": 0.82,
+        "highlight_ceiling": 0.93,
+        "fog_density": 0.015,
+        "mie_anisotropy_g": 0.6,
+        "oklab_chroma_p90": 0.0355,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 85.88,
+        "uniqueness_score": 76.2,
+        "mean_archive_diversity": 0.928,
+        "dpp_marginal_logdet": -0.3476,
+        "nearest_neighbor_id": "QD-03",
+        "nearest_neighbor_cosine": 0.2288,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Hangar Practical Terracotta Lime Hydrofoil Hull (18m Aerospace / Vehicle Hero); Stepped Buttress Lateral Shift; Curated Edge Burnish & Finger-Oil Micro-Wear; Fresnel Prismatic Glass Aperture Louvers; 40mm Low-Angle Monumental Presence (FOV 35 deg); Cinema Velvet AR (F90<=0.88); Pass 2 (145,000 tris, 54 sub-assemblies, 4,200 fasteners, 10-ch LEADR PBR); OmniGraph driver Latent-02 SIGGRAPH 3D/VFX Axis."
+    },
+    {
+      "id": "QD-11",
+      "genome_hash": "7357ed1cb896",
+      "title": "Volcanic Graze Anodized Gunmetal Kinetic Pendulum",
+      "map_cell": {
+        "row": 6,
+        "col": 5,
+        "cell_key": "R6C5",
+        "row_label": "S6: Turbine & Kinetic",
+        "col_label": "A5: Volcanic Graze"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "suspended_kinetic_pendulum",
+          "label": "Torque-Balanced Kinetic Pendulum Array",
+          "short": "Kinetic Pendulum"
+        },
+        "symmetry_and_break": {
+          "id": "monolithic_stepped_buttress_shift",
+          "label": "Stepped Buttress Lateral Shift",
+          "short": "Stepped Buttress Later"
+        },
+        "material_patina_family": {
+          "id": "anodized_gunmetal_oil_sheen",
+          "label": "Anodized Gunmetal + Hydraulic Oil Sheen",
+          "short": "Anodized Gunmetal"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "volcanic_ash_low_sun_graze",
+          "label": "Volcanic Basalt Ash Grazing Sun",
+          "short": "Volcanic Graze"
+        },
+        "ar_edge_optics_preset": {
+          "id": "golden_mie_haze_ar",
+          "label": "Golden Mie Haze AR (F90<=0.84)",
+          "short": "Golden AR"
+        },
+        "camera_lens_grammar": {
+          "id": "35mm_anamorphic_hero_three_quarter",
+          "label": "35mm Anamorphic Hero 3/4 (FOV 38 deg)",
+          "short": "35mm Anamorphic Hero 3"
+        },
+        "scale_class": {
+          "id": "human_kinetic_prop_2m",
+          "label": "2.0m Human-Scale Kinetic Instrument",
+          "short": "2.0m Human-Scale Kinet"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "hydraulic_weep_rivet_streaks",
+          "label": "Hydraulic Fluid Weep & Rivet Slipstream Streaks",
+          "short": "Hydraulic Fluid Weep &"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass3_micro_rib_280k_76sub",
+          "label": "Pass 3 Micro-Rib & Canopy (280K tris / 76 sub / 8.5K rivets)",
+          "short": "P3 280K"
+        },
+        "dimensional_driver": {
+          "id": "d27_grant_open_infra_fit",
+          "label": "D27 Open-Infra Grant Fit",
+          "short": "D27 OpenInfra"
+        },
+        "cross_domain_accent": {
+          "id": "knurled_titanium_inspection_hatches",
+          "label": "Knurled Titanium Flush Inspection Hatches",
+          "short": "Knurled Titanium Flush"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 7,
+        "atmosphere_lighting_regime": 6,
+        "symmetry_and_break": 6,
+        "material_patina_family": 2,
+        "ar_edge_optics_preset": 1,
+        "camera_lens_grammar": 0,
+        "scale_class": 1,
+        "motion_tempo_dna": 5,
+        "weathering_story": 3,
+        "structural_subassembly_budget": 2,
+        "dimensional_driver": 2,
+        "cross_domain_accent": 3
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 74.2,
+          "material_grounding": 85.2,
+          "atmosphere_motion_grounding": 87.7,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#333539",
+        "#4c525a",
+        "#71767d",
+        "#91959b",
+        "#bababb"
+      ],
+      "synthesized_contour_32": [
+        0.5982,
+        0.541,
+        0.4529,
+        0.4428,
+        0.3875,
+        0.4223,
+        0.5297,
+        0.6276,
+        0.702,
+        0.7107,
+        0.6823,
+        0.5841,
+        0.5074,
+        0.4993,
+        0.496,
+        0.5876,
+        0.6674,
+        0.7356,
+        0.7879,
+        0.7442,
+        0.6457,
+        0.5343,
+        0.408,
+        0.3104,
+        0.282,
+        0.2765,
+        0.3139,
+        0.4139,
+        0.5616,
+        0.6848,
+        0.7605,
+        0.7204
+      ],
+      "pass_escalation": {
+        "pass_tier": 3,
+        "triangles": 280000,
+        "sub_assemblies": 76,
+        "instanced_fasteners": 8500,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "16x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 2.0,
+        "camera_focal_mm": 35
+      },
+      "ar_optics": {
+        "preset_id": "golden_mie_haze_ar",
+        "preset_label": "Golden Mie Haze AR (F90<=0.84)",
+        "f90_max": 0.84,
+        "spec_aa_variance": 0.4,
+        "feather_edge": 0.3,
+        "highlight_knee": 0.8,
+        "highlight_ceiling": 0.92,
+        "fog_density": 0.03,
+        "mie_anisotropy_g": 0.72,
+        "oklab_chroma_p90": 0.0153,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 83.7,
+        "uniqueness_score": 71.3,
+        "mean_archive_diversity": 0.9192,
+        "dpp_marginal_logdet": -0.4046,
+        "nearest_neighbor_id": "QD-21",
+        "nearest_neighbor_cosine": 0.2491,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Volcanic Graze Anodized Gunmetal Kinetic Pendulum (2.0m Human-Scale Kinetic Instrument); Stepped Buttress Lateral Shift; Hydraulic Fluid Weep & Rivet Slipstream Streaks; Knurled Titanium Flush Inspection Hatches; 35mm Anamorphic Hero 3/4 (FOV 38 deg); Golden Mie Haze AR (F90<=0.84); Pass 3 (280,000 tris, 76 sub-assemblies, 8,500 fasteners, 10-ch LEADR PBR); OmniGraph driver D27 Open-Infra Grant Fit."
+    },
+    {
+      "id": "QD-12",
+      "genome_hash": "bffd8ce1283b",
+      "title": "Clerestory Rays Basalt & Moss Quadruped Rig",
+      "map_cell": {
+        "row": 2,
+        "col": 4,
+        "cell_key": "R2C4",
+        "row_label": "S2: Articulated Bio-Rig",
+        "col_label": "A4: Clerestory Shafts"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "articulated_quadruped_chassis",
+          "label": "Articulated Quadruped Bio-Chassis",
+          "short": "Quadruped Rig"
+        },
+        "symmetry_and_break": {
+          "id": "bilateral_92_sensor_pod_offset",
+          "label": "92% Bilateral + Offset Sensor Pod",
+          "short": "92% Bilateral + Offset"
+        },
+        "material_patina_family": {
+          "id": "weathered_basalt_moss_crevice",
+          "label": "Weathered Columnar Basalt & Moss Crevices",
+          "short": "Basalt & Moss"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "cathedral_clerestory_godrays",
+          "label": "Cathedral Clerestory Volumetric Shafts",
+          "short": "Clerestory Rays"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cinema_velvet_ar",
+          "label": "Cinema Velvet AR (F90<=0.88)",
+          "short": "Velvet AR"
+        },
+        "camera_lens_grammar": {
+          "id": "75mm_grazing_raking_surface_study",
+          "label": "75mm Grazing Raking Micro-Relief (FOV 27 deg)",
+          "short": "75mm Grazing Raking Mi"
+        },
+        "scale_class": {
+          "id": "monumental_cathedral_140m",
+          "label": "140m Monumental Citadel / Vault",
+          "short": "140m Monumental Citade"
+        },
+        "motion_tempo_dna": {
+          "id": "articulated_gallop_impulse_cycle",
+          "label": "Articulated Bio-Mechanical Gallop Impulse",
+          "short": "Articulated Bio-Mechan"
+        },
+        "weathering_story": {
+          "id": "hydraulic_weep_rivet_streaks",
+          "label": "Hydraulic Fluid Weep & Rivet Slipstream Streaks",
+          "short": "Hydraulic Fluid Weep &"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "latent_02_siggraph_3d_vfx_intensity",
+          "label": "Latent-02 SIGGRAPH 3D/VFX Axis",
+          "short": "L02 VFX"
+        },
+        "cross_domain_accent": {
+          "id": "exposed_copper_busbar_instrumentation",
+          "label": "Exposed Copper Busbar & Analog Gauges",
+          "short": "Exposed Copper Busbar "
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 2,
+        "atmosphere_lighting_regime": 5,
+        "symmetry_and_break": 0,
+        "material_patina_family": 1,
+        "ar_edge_optics_preset": 0,
+        "camera_lens_grammar": 5,
+        "scale_class": 4,
+        "motion_tempo_dna": 2,
+        "weathering_story": 3,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 13,
+        "cross_domain_accent": 0
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 70.3,
+          "material_grounding": 69.5,
+          "atmosphere_motion_grounding": 83.3,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#373a3a",
+        "#515858",
+        "#767d76",
+        "#93978c",
+        "#bab7ab"
+      ],
+      "synthesized_contour_32": [
+        0.8451,
+        0.9003,
+        0.8807,
+        0.8252,
+        0.6262,
+        0.4298,
+        0.325,
+        0.3279,
+        0.3284,
+        0.3246,
+        0.3397,
+        0.3219,
+        0.4678,
+        0.621,
+        0.6947,
+        0.7666,
+        0.7251,
+        0.7141,
+        0.7059,
+        0.596,
+        0.445,
+        0.3033,
+        0.2215,
+        0.2608,
+        0.3007,
+        0.3172,
+        0.3137,
+        0.325,
+        0.5286,
+        0.718,
+        0.8718,
+        0.9106
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 140.0,
+        "camera_focal_mm": 75
+      },
+      "ar_optics": {
+        "preset_id": "cinema_velvet_ar",
+        "preset_label": "Cinema Velvet AR (F90<=0.88)",
+        "f90_max": 0.88,
+        "spec_aa_variance": 0.36,
+        "feather_edge": 0.28,
+        "highlight_knee": 0.82,
+        "highlight_ceiling": 0.93,
+        "fog_density": 0.028,
+        "mie_anisotropy_g": 0.76,
+        "oklab_chroma_p90": 0.017,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 84.48,
+        "uniqueness_score": 65.6,
+        "mean_archive_diversity": 0.8708,
+        "dpp_marginal_logdet": -0.3866,
+        "nearest_neighbor_id": "QD-22",
+        "nearest_neighbor_cosine": 0.3522,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Clerestory Rays Basalt & Moss Quadruped Rig (140m Monumental Citadel / Vault); 92% Bilateral + Offset Sensor Pod; Hydraulic Fluid Weep & Rivet Slipstream Streaks; Exposed Copper Busbar & Analog Gauges; 75mm Grazing Raking Micro-Relief (FOV 27 deg); Cinema Velvet AR (F90<=0.88); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver Latent-02 SIGGRAPH 3D/VFX Axis."
+    },
+    {
+      "id": "QD-13",
+      "genome_hash": "890e5ab1de47",
+      "title": "Marine Overcast Cedar & Iron Cantilever Obs",
+      "map_cell": {
+        "row": 4,
+        "col": 1,
+        "cell_key": "R4C1",
+        "row_label": "S4: Brutalist Cantilever",
+        "col_label": "A1: Marine Overcast"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "cantilever_brutalist_observatory",
+          "label": "Cantilever Brutalist Observatory",
+          "short": "Cantilever Obs"
+        },
+        "symmetry_and_break": {
+          "id": "dynamic_s_curve_gait_twist",
+          "label": "Dynamic S-Curve Anatomical Gait Twist",
+          "short": "Dynamic S-Curve Anatom"
+        },
+        "material_patina_family": {
+          "id": "aged_heartwood_cedar_iron_bands",
+          "label": "Aged Heartwood Cedar + Wrought Iron Straps",
+          "short": "Cedar & Iron"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "coastal_marine_layer_overcast",
+          "label": "Coastal Marine Layer Softbox Overcast",
+          "short": "Marine Overcast"
+        },
+        "ar_edge_optics_preset": {
+          "id": "golden_mie_haze_ar",
+          "label": "Golden Mie Haze AR (F90<=0.84)",
+          "short": "Golden AR"
+        },
+        "camera_lens_grammar": {
+          "id": "85mm_telephoto_macro_joint_dof",
+          "label": "85mm Telephoto Macro Joint DOF (FOV 26 deg)",
+          "short": "85mm Telephoto Macro J"
+        },
+        "scale_class": {
+          "id": "human_kinetic_prop_2m",
+          "label": "2.0m Human-Scale Kinetic Instrument",
+          "short": "2.0m Human-Scale Kinet"
+        },
+        "motion_tempo_dna": {
+          "id": "articulated_gallop_impulse_cycle",
+          "label": "Articulated Bio-Mechanical Gallop Impulse",
+          "short": "Articulated Bio-Mechan"
+        },
+        "weathering_story": {
+          "id": "salt_spray_waterline_meniscus",
+          "label": "Coastal Salt-Spray Waterline Meniscus & Crust",
+          "short": "Coastal Salt-Spray Wat"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d28_monetization_velocity",
+          "label": "D28 Studio Ship Velocity",
+          "short": "D28 ShipVel"
+        },
+        "cross_domain_accent": {
+          "id": "knurled_titanium_inspection_hatches",
+          "label": "Knurled Titanium Flush Inspection Hatches",
+          "short": "Knurled Titanium Flush"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 4,
+        "atmosphere_lighting_regime": 2,
+        "symmetry_and_break": 7,
+        "material_patina_family": 9,
+        "ar_edge_optics_preset": 1,
+        "camera_lens_grammar": 2,
+        "scale_class": 1,
+        "motion_tempo_dna": 2,
+        "weathering_story": 1,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 3,
+        "cross_domain_accent": 3
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 77.6,
+          "material_grounding": 74.0,
+          "atmosphere_motion_grounding": 74.1,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#37393b",
+        "#5b5756",
+        "#847a71",
+        "#a39587",
+        "#c5bcaf"
+      ],
+      "synthesized_contour_32": [
+        0.794,
+        0.7951,
+        0.6967,
+        0.6132,
+        0.4553,
+        0.3708,
+        0.3771,
+        0.429,
+        0.494,
+        0.5531,
+        0.6083,
+        0.585,
+        0.5378,
+        0.5002,
+        0.4321,
+        0.4428,
+        0.43,
+        0.4187,
+        0.4289,
+        0.4048,
+        0.3908,
+        0.4061,
+        0.4076,
+        0.3965,
+        0.3879,
+        0.3803,
+        0.3837,
+        0.4236,
+        0.5175,
+        0.6299,
+        0.7559,
+        0.8135
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 2.0,
+        "camera_focal_mm": 85
+      },
+      "ar_optics": {
+        "preset_id": "golden_mie_haze_ar",
+        "preset_label": "Golden Mie Haze AR (F90<=0.84)",
+        "f90_max": 0.84,
+        "spec_aa_variance": 0.4,
+        "feather_edge": 0.3,
+        "highlight_knee": 0.8,
+        "highlight_ceiling": 0.92,
+        "fog_density": 0.026,
+        "mie_anisotropy_g": 0.58,
+        "oklab_chroma_p90": 0.0261,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 86.16,
+        "uniqueness_score": 66.8,
+        "mean_archive_diversity": 0.8641,
+        "dpp_marginal_logdet": -0.3445,
+        "nearest_neighbor_id": "QD-24",
+        "nearest_neighbor_cosine": 0.33,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Marine Overcast Cedar & Iron Cantilever Obs (2.0m Human-Scale Kinetic Instrument); Dynamic S-Curve Anatomical Gait Twist; Coastal Salt-Spray Waterline Meniscus & Crust; Knurled Titanium Flush Inspection Hatches; 85mm Telephoto Macro Joint DOF (FOV 26 deg); Golden Mie Haze AR (F90<=0.84); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D28 Studio Ship Velocity."
+    },
+    {
+      "id": "QD-14",
+      "genome_hash": "f67c2dc187d6",
+      "title": "Blue-Hour Wet Ceramic Thermal Stepped Ziggurat",
+      "map_cell": {
+        "row": 7,
+        "col": 2,
+        "cell_key": "R7C2",
+        "row_label": "S7: Terraced Ziggurat",
+        "col_label": "A2: Blue-Hour Noir"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "stepped_terraced_ziggurat",
+          "label": "Stepped Terraced Stone Ziggurat",
+          "short": "Stepped Ziggurat"
+        },
+        "symmetry_and_break": {
+          "id": "monolithic_stepped_buttress_shift",
+          "label": "Stepped Buttress Lateral Shift",
+          "short": "Stepped Buttress Later"
+        },
+        "material_patina_family": {
+          "id": "brushed_ceramic_thermal_tile",
+          "label": "Brushed Silica-Ceramic Thermal Shield Tiles",
+          "short": "Ceramic Thermal"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "wet_twilight_blue_hour_bounce",
+          "label": "Wet Asphalt Twilight Blue-Hour Bounce",
+          "short": "Blue-Hour Wet"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cinema_velvet_ar",
+          "label": "Cinema Velvet AR (F90<=0.88)",
+          "short": "Velvet AR"
+        },
+        "camera_lens_grammar": {
+          "id": "85mm_telephoto_macro_joint_dof",
+          "label": "85mm Telephoto Macro Joint DOF (FOV 26 deg)",
+          "short": "85mm Telephoto Macro J"
+        },
+        "scale_class": {
+          "id": "architectural_pavilion_45m",
+          "label": "45m Architectural Pavilion / Bridge",
+          "short": "45m Architectural Pavi"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "salt_spray_waterline_meniscus",
+          "label": "Coastal Salt-Spray Waterline Meniscus & Crust",
+          "short": "Coastal Salt-Spray Wat"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass2_bevel_145k_54sub",
+          "label": "Pass 2 Bevel & Seam (145K tris / 54 sub / 4.2K rivets)",
+          "short": "P2 145K"
+        },
+        "dimensional_driver": {
+          "id": "d31_cross_language_polyglot",
+          "label": "D31 Polyglot Engine Parity",
+          "short": "D31 Polyglot"
+        },
+        "cross_domain_accent": {
+          "id": "ceramic_honeycomb_intake_shrouds",
+          "label": "Ceramic Honeycomb Intake Acoustic Shrouds",
+          "short": "Ceramic Honeycomb Inta"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 8,
+        "atmosphere_lighting_regime": 3,
+        "symmetry_and_break": 6,
+        "material_patina_family": 8,
+        "ar_edge_optics_preset": 0,
+        "camera_lens_grammar": 2,
+        "scale_class": 3,
+        "motion_tempo_dna": 4,
+        "weathering_story": 1,
+        "structural_subassembly_budget": 1,
+        "dimensional_driver": 6,
+        "cross_domain_accent": 7
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 81.6,
+          "material_grounding": 82.6,
+          "atmosphere_motion_grounding": 88.6,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#2f3842",
+        "#4f5966",
+        "#7a828d",
+        "#9ca2a9",
+        "#c2c5c6"
+      ],
+      "synthesized_contour_32": [
+        0.706,
+        0.7103,
+        0.6418,
+        0.6245,
+        0.4406,
+        0.4489,
+        0.5078,
+        0.5438,
+        0.54,
+        0.5054,
+        0.4819,
+        0.4321,
+        0.5464,
+        0.6038,
+        0.6453,
+        0.7358,
+        0.743,
+        0.8113,
+        0.7535,
+        0.6678,
+        0.6244,
+        0.6485,
+        0.6848,
+        0.7113,
+        0.7067,
+        0.6641,
+        0.6092,
+        0.589,
+        0.6363,
+        0.7179,
+        0.7021,
+        0.74
+      ],
+      "pass_escalation": {
+        "pass_tier": 2,
+        "triangles": 145000,
+        "sub_assemblies": 54,
+        "instanced_fasteners": 4200,
+        "pbr_channels": 9,
+        "micro_detail_tiling": "12x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 45.0,
+        "camera_focal_mm": 85
+      },
+      "ar_optics": {
+        "preset_id": "cinema_velvet_ar",
+        "preset_label": "Cinema Velvet AR (F90<=0.88)",
+        "f90_max": 0.88,
+        "spec_aa_variance": 0.36,
+        "feather_edge": 0.28,
+        "highlight_knee": 0.82,
+        "highlight_ceiling": 0.93,
+        "fog_density": 0.02,
+        "mie_anisotropy_g": 0.64,
+        "oklab_chroma_p90": 0.0247,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 85.37,
+        "uniqueness_score": 72.3,
+        "mean_archive_diversity": 0.8982,
+        "dpp_marginal_logdet": -0.3647,
+        "nearest_neighbor_id": "QD-22",
+        "nearest_neighbor_cosine": 0.2996,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Blue-Hour Wet Ceramic Thermal Stepped Ziggurat (45m Architectural Pavilion / Bridge); Stepped Buttress Lateral Shift; Coastal Salt-Spray Waterline Meniscus & Crust; Ceramic Honeycomb Intake Acoustic Shrouds; 85mm Telephoto Macro Joint DOF (FOV 26 deg); Cinema Velvet AR (F90<=0.88); Pass 2 (145,000 tris, 54 sub-assemblies, 4,200 fasteners, 10-ch LEADR PBR); OmniGraph driver D31 Polyglot Engine Parity."
+    },
+    {
+      "id": "QD-15",
+      "genome_hash": "6b4fe26ba90c",
+      "title": "Golden Mie Patinated Bronze Cathedral Vault",
+      "map_cell": {
+        "row": 1,
+        "col": 3,
+        "cell_key": "R1C3",
+        "row_label": "S1: Vaulted Cathedral",
+        "col_label": "A3: Golden Mie Dust"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "cathedral_vault_monolith",
+          "label": "Ribbed Cathedral Vault Monolith",
+          "short": "Cathedral Vault"
+        },
+        "symmetry_and_break": {
+          "id": "radial_6fold_broken_fin",
+          "label": "6-Fold Radial + Weathered Fin Break",
+          "short": "6-Fold Radial + Weathe"
+        },
+        "material_patina_family": {
+          "id": "hand_forged_patinated_bronze",
+          "label": "Hand-Forged Patinated Verdigris Bronze",
+          "short": "Patinated Bronze"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "golden_hour_dry_dust_scatter",
+          "label": "Golden Hour Dry Dust Forward Mie Scatter",
+          "short": "Golden Mie"
+        },
+        "ar_edge_optics_preset": {
+          "id": "stratospheric_matte_ar",
+          "label": "Stratospheric Matte AR (F90<=0.78)",
+          "short": "Strato AR"
+        },
+        "camera_lens_grammar": {
+          "id": "65mm_tracking_pan_motion_arc",
+          "label": "65mm Tracking Pan Motion Arc (FOV 29 deg)",
+          "short": "65mm Tracking Pan Moti"
+        },
+        "scale_class": {
+          "id": "vehicle_aerospace_hero_18m",
+          "label": "18m Aerospace / Vehicle Hero",
+          "short": "18m Aerospace / Vehicl"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "windblown_silt_cavity_accumulation",
+          "label": "Windblown Desert Silt Cavity Occlusion",
+          "short": "Windblown Desert Silt "
+        },
+        "structural_subassembly_budget": {
+          "id": "pass3_micro_rib_280k_76sub",
+          "label": "Pass 3 Micro-Rib & Canopy (280K tris / 76 sub / 8.5K rivets)",
+          "short": "P3 280K"
+        },
+        "dimensional_driver": {
+          "id": "d25_siggraph_demo_wow",
+          "label": "D25 SIGGRAPH Demo Wow",
+          "short": "D25 SIGGRAPH"
+        },
+        "cross_domain_accent": {
+          "id": "etched_vernier_calibration_scales",
+          "label": "Acid-Etched Vernier Calibration Scales",
+          "short": "Acid-Etched Vernier Ca"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 1,
+        "atmosphere_lighting_regime": 4,
+        "symmetry_and_break": 1,
+        "material_patina_family": 3,
+        "ar_edge_optics_preset": 3,
+        "camera_lens_grammar": 4,
+        "scale_class": 2,
+        "motion_tempo_dna": 4,
+        "weathering_story": 4,
+        "structural_subassembly_budget": 2,
+        "dimensional_driver": 0,
+        "cross_domain_accent": 6
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 70.9,
+          "material_grounding": 88.2,
+          "atmosphere_motion_grounding": 84.5,
+          "omnigraph_dim_alignment": 96.4,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#3d3935",
+        "#5f5850",
+        "#877d6e",
+        "#9e9f91",
+        "#c8bca9"
+      ],
+      "synthesized_contour_32": [
+        0.6781,
+        0.6896,
+        0.5906,
+        0.517,
+        0.3948,
+        0.3658,
+        0.4176,
+        0.4662,
+        0.4717,
+        0.4793,
+        0.4678,
+        0.4068,
+        0.3906,
+        0.4609,
+        0.5461,
+        0.6983,
+        0.7588,
+        0.7147,
+        0.6359,
+        0.5242,
+        0.4775,
+        0.5387,
+        0.6473,
+        0.753,
+        0.7955,
+        0.7656,
+        0.6569,
+        0.5378,
+        0.4828,
+        0.4987,
+        0.5927,
+        0.6655
+      ],
+      "pass_escalation": {
+        "pass_tier": 3,
+        "triangles": 280000,
+        "sub_assemblies": 76,
+        "instanced_fasteners": 8500,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "16x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 18.0,
+        "camera_focal_mm": 65
+      },
+      "ar_optics": {
+        "preset_id": "stratospheric_matte_ar",
+        "preset_label": "Stratospheric Matte AR (F90<=0.78)",
+        "f90_max": 0.78,
+        "spec_aa_variance": 0.46,
+        "feather_edge": 0.34,
+        "highlight_knee": 0.79,
+        "highlight_ceiling": 0.9,
+        "fog_density": 0.022,
+        "mie_anisotropy_g": 0.75,
+        "oklab_chroma_p90": 0.0295,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 85.73,
+        "uniqueness_score": 63.9,
+        "mean_archive_diversity": 0.9066,
+        "dpp_marginal_logdet": -0.3574,
+        "nearest_neighbor_id": "QD-23",
+        "nearest_neighbor_cosine": 0.315,
+        "min_hamming_distance": 0.5833
+      },
+      "spec_prompt": "Golden Mie Patinated Bronze Cathedral Vault (18m Aerospace / Vehicle Hero); 6-Fold Radial + Weathered Fin Break; Windblown Desert Silt Cavity Occlusion; Acid-Etched Vernier Calibration Scales; 65mm Tracking Pan Motion Arc (FOV 29 deg); Stratospheric Matte AR (F90<=0.78); Pass 3 (280,000 tris, 76 sub-assemblies, 8,500 fasteners, 10-ch LEADR PBR); OmniGraph driver D25 SIGGRAPH Demo Wow."
+    },
+    {
+      "id": "QD-16",
+      "genome_hash": "1d9e84fa4ae7",
+      "title": "Stratosphere Carbon-Kevlar Dihedral Prism",
+      "map_cell": {
+        "row": 3,
+        "col": 0,
+        "cell_key": "R3C0",
+        "row_label": "S3: Dihedral Facet Prism",
+        "col_label": "A0: Stratosphere Ti"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "dihedral_prism_citadel",
+          "label": "Faceted Dihedral Prism Citadel",
+          "short": "Dihedral Prism"
+        },
+        "symmetry_and_break": {
+          "id": "axial_helical_offset_vents",
+          "label": "Axial Core + Helical Exhaust Louvers",
+          "short": "Axial Core + Helical E"
+        },
+        "material_patina_family": {
+          "id": "matte_carbon_kevlar_weave",
+          "label": "Matte 2x2 Twill Carbon-Kevlar Composite",
+          "short": "Carbon-Kevlar"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "high_altitude_stratospheric_rayleigh",
+          "label": "High-Altitude Stratospheric Rayleigh (72,000ft)",
+          "short": "Stratosphere"
+        },
+        "ar_edge_optics_preset": {
+          "id": "golden_mie_haze_ar",
+          "label": "Golden Mie Haze AR (F90<=0.84)",
+          "short": "Golden AR"
+        },
+        "camera_lens_grammar": {
+          "id": "50mm_orthographic_blueprint_elevation",
+          "label": "50mm Technical Elevation Profile (FOV 31 deg)",
+          "short": "50mm Technical Elevati"
+        },
+        "scale_class": {
+          "id": "orbital_megastructure_600m",
+          "label": "600m Megastructure / Drydock Span",
+          "short": "600m Megastructure / D"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "industrial_soot_exhaust_plume",
+          "label": "Exhaust Plume Carbon Soot & Nozzle Patina",
+          "short": "Exhaust Plume Carbon S"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass3_micro_rib_280k_76sub",
+          "label": "Pass 3 Micro-Rib & Canopy (280K tris / 76 sub / 8.5K rivets)",
+          "short": "P3 280K"
+        },
+        "dimensional_driver": {
+          "id": "latent_01_open_infra_vs_shortform",
+          "label": "Latent-01 Open-Infra vs Shortform",
+          "short": "L01 Infra"
+        },
+        "cross_domain_accent": {
+          "id": "ceramic_honeycomb_intake_shrouds",
+          "label": "Ceramic Honeycomb Intake Acoustic Shrouds",
+          "short": "Ceramic Honeycomb Inta"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 3,
+        "atmosphere_lighting_regime": 0,
+        "symmetry_and_break": 4,
+        "material_patina_family": 6,
+        "ar_edge_optics_preset": 1,
+        "camera_lens_grammar": 1,
+        "scale_class": 5,
+        "motion_tempo_dna": 5,
+        "weathering_story": 6,
+        "structural_subassembly_budget": 2,
+        "dimensional_driver": 12,
+        "cross_domain_accent": 7
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 69.2,
+          "material_grounding": 86.1,
+          "atmosphere_motion_grounding": 80.7,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#313840",
+        "#4b535e",
+        "#70777f",
+        "#929594",
+        "#babbb6"
+      ],
+      "synthesized_contour_32": [
+        0.8269,
+        0.8313,
+        0.696,
+        0.5468,
+        0.4048,
+        0.3952,
+        0.4602,
+        0.5431,
+        0.6197,
+        0.668,
+        0.6878,
+        0.6099,
+        0.5919,
+        0.6403,
+        0.6392,
+        0.6889,
+        0.681,
+        0.6419,
+        0.6061,
+        0.5266,
+        0.5482,
+        0.6557,
+        0.7232,
+        0.7366,
+        0.6859,
+        0.573,
+        0.4301,
+        0.3123,
+        0.3587,
+        0.5149,
+        0.699,
+        0.8114
+      ],
+      "pass_escalation": {
+        "pass_tier": 3,
+        "triangles": 280000,
+        "sub_assemblies": 76,
+        "instanced_fasteners": 8500,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "16x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 600.0,
+        "camera_focal_mm": 50
+      },
+      "ar_optics": {
+        "preset_id": "golden_mie_haze_ar",
+        "preset_label": "Golden Mie Haze AR (F90<=0.84)",
+        "f90_max": 0.84,
+        "spec_aa_variance": 0.4,
+        "feather_edge": 0.3,
+        "highlight_knee": 0.8,
+        "highlight_ceiling": 0.92,
+        "fog_density": 0.009,
+        "mie_anisotropy_g": 0.62,
+        "oklab_chroma_p90": 0.0208,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 84.77,
+        "uniqueness_score": 74.6,
+        "mean_archive_diversity": 0.9034,
+        "dpp_marginal_logdet": -0.3816,
+        "nearest_neighbor_id": "QD-05",
+        "nearest_neighbor_cosine": 0.2568,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Stratosphere Carbon-Kevlar Dihedral Prism (600m Megastructure / Drydock Span); Axial Core + Helical Exhaust Louvers; Exhaust Plume Carbon Soot & Nozzle Patina; Ceramic Honeycomb Intake Acoustic Shrouds; 50mm Technical Elevation Profile (FOV 31 deg); Golden Mie Haze AR (F90<=0.84); Pass 3 (280,000 tris, 76 sub-assemblies, 8,500 fasteners, 10-ch LEADR PBR); OmniGraph driver Latent-01 Open-Infra vs Shortform."
+    },
+    {
+      "id": "QD-17",
+      "genome_hash": "783e700f718b",
+      "title": "Volcanic Graze Mach-3 Titanium Swept Delta",
+      "map_cell": {
+        "row": 0,
+        "col": 5,
+        "cell_key": "R0C5",
+        "row_label": "S0: Swept Aero & Foil",
+        "col_label": "A5: Volcanic Graze"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "swept_delta_aerospace",
+          "label": "Swept Delta Aerospace Fuselage",
+          "short": "Swept Delta"
+        },
+        "symmetry_and_break": {
+          "id": "bilateral_92_sensor_pod_offset",
+          "label": "92% Bilateral + Offset Sensor Pod",
+          "short": "92% Bilateral + Offset"
+        },
+        "material_patina_family": {
+          "id": "mach3_titanium_heat_tint",
+          "label": "Mach-3 Corrugated Titanium Heat-Tint",
+          "short": "Mach-3 Titanium"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "volcanic_ash_low_sun_graze",
+          "label": "Volcanic Basalt Ash Grazing Sun",
+          "short": "Volcanic Graze"
+        },
+        "ar_edge_optics_preset": {
+          "id": "golden_mie_haze_ar",
+          "label": "Golden Mie Haze AR (F90<=0.84)",
+          "short": "Golden AR"
+        },
+        "camera_lens_grammar": {
+          "id": "40mm_low_angle_monumental_dutch",
+          "label": "40mm Low-Angle Monumental Presence (FOV 35 deg)",
+          "short": "40mm Low-Angle Monumen"
+        },
+        "scale_class": {
+          "id": "monumental_cathedral_140m",
+          "label": "140m Monumental Citadel / Vault",
+          "short": "140m Monumental Citade"
+        },
+        "motion_tempo_dna": {
+          "id": "static_monolithic_atmospheric_drift",
+          "label": "Monolithic Stillness + Atmospheric Fog Drift",
+          "short": "Monolithic Stillness +"
+        },
+        "weathering_story": {
+          "id": "museum_micro_polish_edge_burnish",
+          "label": "Curated Edge Burnish & Finger-Oil Micro-Wear",
+          "short": "Curated Edge Burnish &"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass4_hero_cutaway_480k_108sub",
+          "label": "Pass 4 Hero Cutaway (480K tris / 108 sub / 15K rivets)",
+          "short": "P4 480K"
+        },
+        "dimensional_driver": {
+          "id": "d31_cross_language_polyglot",
+          "label": "D31 Polyglot Engine Parity",
+          "short": "D31 Polyglot"
+        },
+        "cross_domain_accent": {
+          "id": "etched_vernier_calibration_scales",
+          "label": "Acid-Etched Vernier Calibration Scales",
+          "short": "Acid-Etched Vernier Ca"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 0,
+        "atmosphere_lighting_regime": 6,
+        "symmetry_and_break": 0,
+        "material_patina_family": 0,
+        "ar_edge_optics_preset": 1,
+        "camera_lens_grammar": 3,
+        "scale_class": 4,
+        "motion_tempo_dna": 0,
+        "weathering_story": 7,
+        "structural_subassembly_budget": 3,
+        "dimensional_driver": 6,
+        "cross_domain_accent": 6
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 69.2,
+          "material_grounding": 80.7,
+          "atmosphere_motion_grounding": 92.5,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#36383e",
+        "#525962",
+        "#7c8187",
+        "#9e9d9e",
+        "#c0bab0"
+      ],
+      "synthesized_contour_32": [
+        0.8481,
+        0.8436,
+        0.749,
+        0.6762,
+        0.5259,
+        0.4316,
+        0.3996,
+        0.3858,
+        0.4021,
+        0.426,
+        0.4668,
+        0.4613,
+        0.4638,
+        0.4954,
+        0.4959,
+        0.5564,
+        0.5871,
+        0.5935,
+        0.5889,
+        0.5254,
+        0.4601,
+        0.4254,
+        0.3903,
+        0.3626,
+        0.3642,
+        0.3929,
+        0.4425,
+        0.526,
+        0.6481,
+        0.7648,
+        0.8702,
+        0.8917
+      ],
+      "pass_escalation": {
+        "pass_tier": 4,
+        "triangles": 480000,
+        "sub_assemblies": 108,
+        "instanced_fasteners": 15200,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "20x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 140.0,
+        "camera_focal_mm": 40
+      },
+      "ar_optics": {
+        "preset_id": "golden_mie_haze_ar",
+        "preset_label": "Golden Mie Haze AR (F90<=0.84)",
+        "f90_max": 0.84,
+        "spec_aa_variance": 0.4,
+        "feather_edge": 0.3,
+        "highlight_knee": 0.8,
+        "highlight_ceiling": 0.92,
+        "fog_density": 0.03,
+        "mie_anisotropy_g": 0.72,
+        "oklab_chroma_p90": 0.0171,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 85.08,
+        "uniqueness_score": 75.8,
+        "mean_archive_diversity": 0.9056,
+        "dpp_marginal_logdet": -0.3745,
+        "nearest_neighbor_id": "QD-01",
+        "nearest_neighbor_cosine": 0.2353,
+        "min_hamming_distance": 0.75
+      },
+      "spec_prompt": "Volcanic Graze Mach-3 Titanium Swept Delta (140m Monumental Citadel / Vault); 92% Bilateral + Offset Sensor Pod; Curated Edge Burnish & Finger-Oil Micro-Wear; Acid-Etched Vernier Calibration Scales; 40mm Low-Angle Monumental Presence (FOV 35 deg); Golden Mie Haze AR (F90<=0.84); Pass 4 (480,000 tris, 108 sub-assemblies, 15,200 fasteners, 10-ch LEADR PBR); OmniGraph driver D31 Polyglot Engine Parity."
+    },
+    {
+      "id": "QD-18",
+      "genome_hash": "1ec39ea90739",
+      "title": "Hangar Practical Basalt & Moss Turbine Nacelle",
+      "map_cell": {
+        "row": 6,
+        "col": 7,
+        "cell_key": "R6C7",
+        "row_label": "S6: Turbine & Kinetic",
+        "col_label": "A7: Hangar & Storm"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "turbine_nacelle_gantry",
+          "label": "Multi-Petal Turbine Nacelle Gantry",
+          "short": "Turbine Nacelle"
+        },
+        "symmetry_and_break": {
+          "id": "dynamic_s_curve_gait_twist",
+          "label": "Dynamic S-Curve Anatomical Gait Twist",
+          "short": "Dynamic S-Curve Anatom"
+        },
+        "material_patina_family": {
+          "id": "weathered_basalt_moss_crevice",
+          "label": "Weathered Columnar Basalt & Moss Crevices",
+          "short": "Basalt & Moss"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "hangar_sodium_tungsten_practicable",
+          "label": "Industrial Hangar Tungsten Practicals",
+          "short": "Hangar Practical"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cathedral_velvet_feather_ar",
+          "label": "Cathedral Grazing Feather AR (F90<=0.82)",
+          "short": "Feather AR"
+        },
+        "camera_lens_grammar": {
+          "id": "75mm_grazing_raking_surface_study",
+          "label": "75mm Grazing Raking Micro-Relief (FOV 27 deg)",
+          "short": "75mm Grazing Raking Mi"
+        },
+        "scale_class": {
+          "id": "human_kinetic_prop_2m",
+          "label": "2.0m Human-Scale Kinetic Instrument",
+          "short": "2.0m Human-Scale Kinet"
+        },
+        "motion_tempo_dna": {
+          "id": "pendulum_harmonic_phase_wave",
+          "label": "15-Pendulum Harmonic Phase Resonance",
+          "short": "15-Pendulum Harmonic P"
+        },
+        "weathering_story": {
+          "id": "industrial_soot_exhaust_plume",
+          "label": "Exhaust Plume Carbon Soot & Nozzle Patina",
+          "short": "Exhaust Plume Carbon S"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass3_micro_rib_280k_76sub",
+          "label": "Pass 3 Micro-Rib & Canopy (280K tris / 76 sub / 8.5K rivets)",
+          "short": "P3 280K"
+        },
+        "dimensional_driver": {
+          "id": "d35_analog_optical_cinema",
+          "label": "D35 Analog Optical Cinema",
+          "short": "D35 Optical"
+        },
+        "cross_domain_accent": {
+          "id": "fresnel_prismatic_aperture_louvers",
+          "label": "Fresnel Prismatic Glass Aperture Louvers",
+          "short": "Fresnel Prismatic Glas"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 6,
+        "atmosphere_lighting_regime": 8,
+        "symmetry_and_break": 7,
+        "material_patina_family": 1,
+        "ar_edge_optics_preset": 4,
+        "camera_lens_grammar": 5,
+        "scale_class": 1,
+        "motion_tempo_dna": 3,
+        "weathering_story": 6,
+        "structural_subassembly_budget": 2,
+        "dimensional_driver": 10,
+        "cross_domain_accent": 2
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 81.4,
+          "material_grounding": 69.5,
+          "atmosphere_motion_grounding": 89.7,
+          "omnigraph_dim_alignment": 95.5,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#373a39",
+        "#525857",
+        "#767c75",
+        "#93978b",
+        "#bab6ab"
+      ],
+      "synthesized_contour_32": [
+        0.7811,
+        0.5955,
+        0.4066,
+        0.4822,
+        0.5912,
+        0.605,
+        0.4532,
+        0.2851,
+        0.317,
+        0.5214,
+        0.6766,
+        0.5696,
+        0.3853,
+        0.3955,
+        0.5964,
+        0.8618,
+        0.8441,
+        0.5982,
+        0.4133,
+        0.4115,
+        0.5303,
+        0.5492,
+        0.3652,
+        0.1803,
+        0.2073,
+        0.4022,
+        0.5269,
+        0.4515,
+        0.3223,
+        0.3584,
+        0.6233,
+        0.8375
+      ],
+      "pass_escalation": {
+        "pass_tier": 3,
+        "triangles": 280000,
+        "sub_assemblies": 76,
+        "instanced_fasteners": 8500,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "16x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 2.0,
+        "camera_focal_mm": 75
+      },
+      "ar_optics": {
+        "preset_id": "cathedral_velvet_feather_ar",
+        "preset_label": "Cathedral Grazing Feather AR (F90<=0.82)",
+        "f90_max": 0.82,
+        "spec_aa_variance": 0.42,
+        "feather_edge": 0.36,
+        "highlight_knee": 0.78,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.015,
+        "mie_anisotropy_g": 0.6,
+        "oklab_chroma_p90": 0.0179,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 86.44,
+        "uniqueness_score": 67.7,
+        "mean_archive_diversity": 0.8918,
+        "dpp_marginal_logdet": -0.3421,
+        "nearest_neighbor_id": "QD-06",
+        "nearest_neighbor_cosine": 0.3143,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Hangar Practical Basalt & Moss Turbine Nacelle (2.0m Human-Scale Kinetic Instrument); Dynamic S-Curve Anatomical Gait Twist; Exhaust Plume Carbon Soot & Nozzle Patina; Fresnel Prismatic Glass Aperture Louvers; 75mm Grazing Raking Micro-Relief (FOV 27 deg); Cathedral Grazing Feather AR (F90<=0.82); Pass 3 (280,000 tris, 76 sub-assemblies, 8,500 fasteners, 10-ch LEADR PBR); OmniGraph driver D35 Analog Optical Cinema."
+    },
+    {
+      "id": "QD-19",
+      "genome_hash": "4b99ea9f3c67",
+      "title": "Stratosphere Patinated Bronze Biomorphic Shell",
+      "map_cell": {
+        "row": 5,
+        "col": 0,
+        "cell_key": "R5C0",
+        "row_label": "S5: Biomorphic Shell",
+        "col_label": "A0: Stratosphere Ti"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "biomorphic_shell_vessel",
+          "label": "Biomorphic Ribbed Shell Vessel",
+          "short": "Biomorphic Shell"
+        },
+        "symmetry_and_break": {
+          "id": "tri_radial_damaged_vane",
+          "label": "Tri-Radial + Asymmetric Intake Vane",
+          "short": "Tri-Radial + Asymmetri"
+        },
+        "material_patina_family": {
+          "id": "hand_forged_patinated_bronze",
+          "label": "Hand-Forged Patinated Verdigris Bronze",
+          "short": "Patinated Bronze"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "high_altitude_stratospheric_rayleigh",
+          "label": "High-Altitude Stratospheric Rayleigh (72,000ft)",
+          "short": "Stratosphere"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cathedral_velvet_feather_ar",
+          "label": "Cathedral Grazing Feather AR (F90<=0.82)",
+          "short": "Feather AR"
+        },
+        "camera_lens_grammar": {
+          "id": "75mm_grazing_raking_surface_study",
+          "label": "75mm Grazing Raking Micro-Relief (FOV 27 deg)",
+          "short": "75mm Grazing Raking Mi"
+        },
+        "scale_class": {
+          "id": "architectural_pavilion_45m",
+          "label": "45m Architectural Pavilion / Bridge",
+          "short": "45m Architectural Pavi"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "rain_runoff_efflorescence_drips",
+          "label": "Rain Runoff Mineral Efflorescence Streaks",
+          "short": "Rain Runoff Mineral Ef"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d34_zero_bloat_efficiency",
+          "label": "D34 Zero-Bloat Efficiency",
+          "short": "D34 ZeroBloat"
+        },
+        "cross_domain_accent": {
+          "id": "fresnel_prismatic_aperture_louvers",
+          "label": "Fresnel Prismatic Glass Aperture Louvers",
+          "short": "Fresnel Prismatic Glas"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 5,
+        "atmosphere_lighting_regime": 0,
+        "symmetry_and_break": 5,
+        "material_patina_family": 3,
+        "ar_edge_optics_preset": 4,
+        "camera_lens_grammar": 5,
+        "scale_class": 3,
+        "motion_tempo_dna": 5,
+        "weathering_story": 5,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 9,
+        "cross_domain_accent": 2
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 86.1,
+          "material_grounding": 88.2,
+          "atmosphere_motion_grounding": 80.7,
+          "omnigraph_dim_alignment": 81.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#373a3f",
+        "#59595a",
+        "#817e78",
+        "#98a19b",
+        "#c3bdb3"
+      ],
+      "synthesized_contour_32": [
+        0.8198,
+        0.906,
+        0.8752,
+        0.8244,
+        0.6533,
+        0.5091,
+        0.4206,
+        0.3658,
+        0.3574,
+        0.3987,
+        0.494,
+        0.5534,
+        0.6037,
+        0.6471,
+        0.6177,
+        0.6128,
+        0.5338,
+        0.4241,
+        0.3357,
+        0.2331,
+        0.1722,
+        0.1745,
+        0.1925,
+        0.2179,
+        0.2381,
+        0.243,
+        0.2458,
+        0.279,
+        0.3698,
+        0.4925,
+        0.6497,
+        0.7628
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 45.0,
+        "camera_focal_mm": 75
+      },
+      "ar_optics": {
+        "preset_id": "cathedral_velvet_feather_ar",
+        "preset_label": "Cathedral Grazing Feather AR (F90<=0.82)",
+        "f90_max": 0.82,
+        "spec_aa_variance": 0.42,
+        "feather_edge": 0.36,
+        "highlight_knee": 0.78,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.009,
+        "mie_anisotropy_g": 0.62,
+        "oklab_chroma_p90": 0.0154,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 89.05,
+        "uniqueness_score": 66.8,
+        "mean_archive_diversity": 0.8736,
+        "dpp_marginal_logdet": -0.2755,
+        "nearest_neighbor_id": "QD-22",
+        "nearest_neighbor_cosine": 0.3314,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Stratosphere Patinated Bronze Biomorphic Shell (45m Architectural Pavilion / Bridge); Tri-Radial + Asymmetric Intake Vane; Rain Runoff Mineral Efflorescence Streaks; Fresnel Prismatic Glass Aperture Louvers; 75mm Grazing Raking Micro-Relief (FOV 27 deg); Cathedral Grazing Feather AR (F90<=0.82); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D34 Zero-Bloat Efficiency."
+    },
+    {
+      "id": "QD-20",
+      "genome_hash": "c62f01edd7e2",
+      "title": "Alpine Mist Ceramic Thermal Cantilever Obs",
+      "map_cell": {
+        "row": 4,
+        "col": 6,
+        "cell_key": "R4C6",
+        "row_label": "S4: Brutalist Cantilever",
+        "col_label": "A6: Alpine Mist"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "cantilever_brutalist_observatory",
+          "label": "Cantilever Brutalist Observatory",
+          "short": "Cantilever Obs"
+        },
+        "symmetry_and_break": {
+          "id": "tri_radial_damaged_vane",
+          "label": "Tri-Radial + Asymmetric Intake Vane",
+          "short": "Tri-Radial + Asymmetri"
+        },
+        "material_patina_family": {
+          "id": "brushed_ceramic_thermal_tile",
+          "label": "Brushed Silica-Ceramic Thermal Shield Tiles",
+          "short": "Ceramic Thermal"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "misty_pine_valley_morning",
+          "label": "Misty Pine Valley Dew Morning",
+          "short": "Alpine Mist"
+        },
+        "ar_edge_optics_preset": {
+          "id": "stratospheric_matte_ar",
+          "label": "Stratospheric Matte AR (F90<=0.78)",
+          "short": "Strato AR"
+        },
+        "camera_lens_grammar": {
+          "id": "65mm_tracking_pan_motion_arc",
+          "label": "65mm Tracking Pan Motion Arc (FOV 29 deg)",
+          "short": "65mm Tracking Pan Moti"
+        },
+        "scale_class": {
+          "id": "human_kinetic_prop_2m",
+          "label": "2.0m Human-Scale Kinetic Instrument",
+          "short": "2.0m Human-Scale Kinet"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "thermal_reentry_leading_edge_scorch",
+          "label": "Mach-3 Leading-Edge Thermal Scorch & Bluing",
+          "short": "Mach-3 Leading-Edge Th"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass4_hero_cutaway_480k_108sub",
+          "label": "Pass 4 Hero Cutaway (480K tris / 108 sub / 15K rivets)",
+          "short": "P4 480K"
+        },
+        "dimensional_driver": {
+          "id": "latent_02_siggraph_3d_vfx_intensity",
+          "label": "Latent-02 SIGGRAPH 3D/VFX Axis",
+          "short": "L02 VFX"
+        },
+        "cross_domain_accent": {
+          "id": "ceramic_honeycomb_intake_shrouds",
+          "label": "Ceramic Honeycomb Intake Acoustic Shrouds",
+          "short": "Ceramic Honeycomb Inta"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 4,
+        "atmosphere_lighting_regime": 7,
+        "symmetry_and_break": 5,
+        "material_patina_family": 8,
+        "ar_edge_optics_preset": 3,
+        "camera_lens_grammar": 4,
+        "scale_class": 1,
+        "motion_tempo_dna": 4,
+        "weathering_story": 0,
+        "structural_subassembly_budget": 3,
+        "dimensional_driver": 13,
+        "cross_domain_accent": 7
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 74.7,
+          "material_grounding": 82.6,
+          "atmosphere_motion_grounding": 88.5,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#343c40",
+        "#545e64",
+        "#7f878b",
+        "#a2a7a8",
+        "#c7c9c4"
+      ],
+      "synthesized_contour_32": [
+        0.8172,
+        0.7961,
+        0.6829,
+        0.5965,
+        0.4486,
+        0.3831,
+        0.4104,
+        0.4698,
+        0.5277,
+        0.5704,
+        0.6037,
+        0.5578,
+        0.4919,
+        0.4428,
+        0.3717,
+        0.3878,
+        0.387,
+        0.3867,
+        0.408,
+        0.3934,
+        0.3845,
+        0.3984,
+        0.3928,
+        0.3804,
+        0.3774,
+        0.3802,
+        0.4001,
+        0.4603,
+        0.5732,
+        0.6966,
+        0.8206,
+        0.8623
+      ],
+      "pass_escalation": {
+        "pass_tier": 4,
+        "triangles": 480000,
+        "sub_assemblies": 108,
+        "instanced_fasteners": 15200,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "20x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 2.0,
+        "camera_focal_mm": 65
+      },
+      "ar_optics": {
+        "preset_id": "stratospheric_matte_ar",
+        "preset_label": "Stratospheric Matte AR (F90<=0.78)",
+        "f90_max": 0.78,
+        "spec_aa_variance": 0.46,
+        "feather_edge": 0.34,
+        "highlight_knee": 0.79,
+        "highlight_ceiling": 0.9,
+        "fog_density": 0.025,
+        "mie_anisotropy_g": 0.66,
+        "oklab_chroma_p90": 0.0158,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 88.77,
+        "uniqueness_score": 68.5,
+        "mean_archive_diversity": 0.867,
+        "dpp_marginal_logdet": -0.284,
+        "nearest_neighbor_id": "QD-22",
+        "nearest_neighbor_cosine": 0.2999,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Alpine Mist Ceramic Thermal Cantilever Obs (2.0m Human-Scale Kinetic Instrument); Tri-Radial + Asymmetric Intake Vane; Mach-3 Leading-Edge Thermal Scorch & Bluing; Ceramic Honeycomb Intake Acoustic Shrouds; 65mm Tracking Pan Motion Arc (FOV 29 deg); Stratospheric Matte AR (F90<=0.78); Pass 4 (480,000 tris, 108 sub-assemblies, 15,200 fasteners, 10-ch LEADR PBR); OmniGraph driver Latent-02 SIGGRAPH 3D/VFX Axis."
+    },
+    {
+      "id": "QD-21",
+      "genome_hash": "650edeb27758",
+      "title": "Blue-Hour Wet Anodized Gunmetal Swept Delta",
+      "map_cell": {
+        "row": 0,
+        "col": 2,
+        "cell_key": "R0C2",
+        "row_label": "S0: Swept Aero & Foil",
+        "col_label": "A2: Blue-Hour Noir"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "swept_delta_aerospace",
+          "label": "Swept Delta Aerospace Fuselage",
+          "short": "Swept Delta"
+        },
+        "symmetry_and_break": {
+          "id": "radial_6fold_broken_fin",
+          "label": "6-Fold Radial + Weathered Fin Break",
+          "short": "6-Fold Radial + Weathe"
+        },
+        "material_patina_family": {
+          "id": "anodized_gunmetal_oil_sheen",
+          "label": "Anodized Gunmetal + Hydraulic Oil Sheen",
+          "short": "Anodized Gunmetal"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "wet_twilight_blue_hour_bounce",
+          "label": "Wet Asphalt Twilight Blue-Hour Bounce",
+          "short": "Blue-Hour Wet"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cinema_velvet_ar",
+          "label": "Cinema Velvet AR (F90<=0.88)",
+          "short": "Velvet AR"
+        },
+        "camera_lens_grammar": {
+          "id": "65mm_tracking_pan_motion_arc",
+          "label": "65mm Tracking Pan Motion Arc (FOV 29 deg)",
+          "short": "65mm Tracking Pan Moti"
+        },
+        "scale_class": {
+          "id": "handheld_horology_macro_0p2m",
+          "label": "0.2m Precision Horology Macro",
+          "short": "0.2m Precision Horolog"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "hydraulic_weep_rivet_streaks",
+          "label": "Hydraulic Fluid Weep & Rivet Slipstream Streaks",
+          "short": "Hydraulic Fluid Weep &"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass4_hero_cutaway_480k_108sub",
+          "label": "Pass 4 Hero Cutaway (480K tris / 108 sub / 15K rivets)",
+          "short": "P4 480K"
+        },
+        "dimensional_driver": {
+          "id": "d28_monetization_velocity",
+          "label": "D28 Studio Ship Velocity",
+          "short": "D28 ShipVel"
+        },
+        "cross_domain_accent": {
+          "id": "knurled_titanium_inspection_hatches",
+          "label": "Knurled Titanium Flush Inspection Hatches",
+          "short": "Knurled Titanium Flush"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 0,
+        "atmosphere_lighting_regime": 3,
+        "symmetry_and_break": 1,
+        "material_patina_family": 2,
+        "ar_edge_optics_preset": 0,
+        "camera_lens_grammar": 4,
+        "scale_class": 0,
+        "motion_tempo_dna": 5,
+        "weathering_story": 3,
+        "structural_subassembly_budget": 3,
+        "dimensional_driver": 3,
+        "cross_domain_accent": 3
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 74.1,
+          "material_grounding": 85.2,
+          "atmosphere_motion_grounding": 81.6,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#2b3440",
+        "#445261",
+        "#697684",
+        "#8995a2",
+        "#b2bac2"
+      ],
+      "synthesized_contour_32": [
+        0.7979,
+        0.8463,
+        0.8094,
+        0.7723,
+        0.6277,
+        0.5143,
+        0.4498,
+        0.4,
+        0.3697,
+        0.3641,
+        0.4155,
+        0.4215,
+        0.4341,
+        0.4799,
+        0.5035,
+        0.5939,
+        0.6286,
+        0.6239,
+        0.6378,
+        0.5897,
+        0.5284,
+        0.4915,
+        0.4554,
+        0.4311,
+        0.4142,
+        0.3903,
+        0.3932,
+        0.4309,
+        0.514,
+        0.6109,
+        0.7265,
+        0.7897
+      ],
+      "pass_escalation": {
+        "pass_tier": 4,
+        "triangles": 480000,
+        "sub_assemblies": 108,
+        "instanced_fasteners": 15200,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "20x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 0.2,
+        "camera_focal_mm": 65
+      },
+      "ar_optics": {
+        "preset_id": "cinema_velvet_ar",
+        "preset_label": "Cinema Velvet AR (F90<=0.88)",
+        "f90_max": 0.88,
+        "spec_aa_variance": 0.36,
+        "feather_edge": 0.28,
+        "highlight_knee": 0.82,
+        "highlight_ceiling": 0.93,
+        "fog_density": 0.02,
+        "mie_anisotropy_g": 0.64,
+        "oklab_chroma_p90": 0.0306,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 88.05,
+        "uniqueness_score": 69.8,
+        "mean_archive_diversity": 0.886,
+        "dpp_marginal_logdet": -0.3031,
+        "nearest_neighbor_id": "QD-06",
+        "nearest_neighbor_cosine": 0.2763,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Blue-Hour Wet Anodized Gunmetal Swept Delta (0.2m Precision Horology Macro); 6-Fold Radial + Weathered Fin Break; Hydraulic Fluid Weep & Rivet Slipstream Streaks; Knurled Titanium Flush Inspection Hatches; 65mm Tracking Pan Motion Arc (FOV 29 deg); Cinema Velvet AR (F90<=0.88); Pass 4 (480,000 tris, 108 sub-assemblies, 15,200 fasteners, 10-ch LEADR PBR); OmniGraph driver D28 Studio Ship Velocity."
+    },
+    {
+      "id": "QD-22",
+      "genome_hash": "439cc11ef765",
+      "title": "Clerestory Rays Carbon-Kevlar Stepped Ziggurat",
+      "map_cell": {
+        "row": 7,
+        "col": 4,
+        "cell_key": "R7C4",
+        "row_label": "S7: Terraced Ziggurat",
+        "col_label": "A4: Clerestory Shafts"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "stepped_terraced_ziggurat",
+          "label": "Stepped Terraced Stone Ziggurat",
+          "short": "Stepped Ziggurat"
+        },
+        "symmetry_and_break": {
+          "id": "tri_radial_damaged_vane",
+          "label": "Tri-Radial + Asymmetric Intake Vane",
+          "short": "Tri-Radial + Asymmetri"
+        },
+        "material_patina_family": {
+          "id": "matte_carbon_kevlar_weave",
+          "label": "Matte 2x2 Twill Carbon-Kevlar Composite",
+          "short": "Carbon-Kevlar"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "cathedral_clerestory_godrays",
+          "label": "Cathedral Clerestory Volumetric Shafts",
+          "short": "Clerestory Rays"
+        },
+        "ar_edge_optics_preset": {
+          "id": "cathedral_velvet_feather_ar",
+          "label": "Cathedral Grazing Feather AR (F90<=0.82)",
+          "short": "Feather AR"
+        },
+        "camera_lens_grammar": {
+          "id": "75mm_grazing_raking_surface_study",
+          "label": "75mm Grazing Raking Micro-Relief (FOV 27 deg)",
+          "short": "75mm Grazing Raking Mi"
+        },
+        "scale_class": {
+          "id": "monumental_cathedral_140m",
+          "label": "140m Monumental Citadel / Vault",
+          "short": "140m Monumental Citade"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "thermal_reentry_leading_edge_scorch",
+          "label": "Mach-3 Leading-Edge Thermal Scorch & Bluing",
+          "short": "Mach-3 Leading-Edge Th"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d28_monetization_velocity",
+          "label": "D28 Studio Ship Velocity",
+          "short": "D28 ShipVel"
+        },
+        "cross_domain_accent": {
+          "id": "ceramic_honeycomb_intake_shrouds",
+          "label": "Ceramic Honeycomb Intake Acoustic Shrouds",
+          "short": "Ceramic Honeycomb Inta"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 8,
+        "atmosphere_lighting_regime": 5,
+        "symmetry_and_break": 5,
+        "material_patina_family": 6,
+        "ar_edge_optics_preset": 4,
+        "camera_lens_grammar": 5,
+        "scale_class": 4,
+        "motion_tempo_dna": 4,
+        "weathering_story": 0,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 3,
+        "cross_domain_accent": 7
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 78.8,
+          "material_grounding": 86.1,
+          "atmosphere_motion_grounding": 95.2,
+          "omnigraph_dim_alignment": 100.0,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#343638",
+        "#4e5256",
+        "#737677",
+        "#96938c",
+        "#beb9ae"
+      ],
+      "synthesized_contour_32": [
+        0.7007,
+        0.7127,
+        0.6439,
+        0.618,
+        0.4221,
+        0.4218,
+        0.4808,
+        0.5258,
+        0.5346,
+        0.5095,
+        0.4876,
+        0.4317,
+        0.5372,
+        0.5902,
+        0.6362,
+        0.7392,
+        0.7614,
+        0.7196,
+        0.7818,
+        0.6865,
+        0.6298,
+        0.6448,
+        0.6814,
+        0.7171,
+        0.7253,
+        0.6907,
+        0.6339,
+        0.6017,
+        0.6323,
+        0.7007,
+        0.8009,
+        0.7244
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 140.0,
+        "camera_focal_mm": 75
+      },
+      "ar_optics": {
+        "preset_id": "cathedral_velvet_feather_ar",
+        "preset_label": "Cathedral Grazing Feather AR (F90<=0.82)",
+        "f90_max": 0.82,
+        "spec_aa_variance": 0.42,
+        "feather_edge": 0.36,
+        "highlight_knee": 0.78,
+        "highlight_ceiling": 0.91,
+        "fog_density": 0.028,
+        "mie_anisotropy_g": 0.76,
+        "oklab_chroma_p90": 0.0163,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 90.74,
+        "uniqueness_score": 65.6,
+        "mean_archive_diversity": 0.8437,
+        "dpp_marginal_logdet": -0.2489,
+        "nearest_neighbor_id": "QD-12",
+        "nearest_neighbor_cosine": 0.3522,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Clerestory Rays Carbon-Kevlar Stepped Ziggurat (140m Monumental Citadel / Vault); Tri-Radial + Asymmetric Intake Vane; Mach-3 Leading-Edge Thermal Scorch & Bluing; Ceramic Honeycomb Intake Acoustic Shrouds; 75mm Grazing Raking Micro-Relief (FOV 27 deg); Cathedral Grazing Feather AR (F90<=0.82); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D28 Studio Ship Velocity."
+    },
+    {
+      "id": "QD-23",
+      "genome_hash": "fac2b8af701d",
+      "title": "Golden Mie Board Concrete Dihedral Prism",
+      "map_cell": {
+        "row": 3,
+        "col": 3,
+        "cell_key": "R3C3",
+        "row_label": "S3: Dihedral Facet Prism",
+        "col_label": "A3: Golden Mie Dust"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "dihedral_prism_citadel",
+          "label": "Faceted Dihedral Prism Citadel",
+          "short": "Dihedral Prism"
+        },
+        "symmetry_and_break": {
+          "id": "radial_6fold_broken_fin",
+          "label": "6-Fold Radial + Weathered Fin Break",
+          "short": "6-Fold Radial + Weathe"
+        },
+        "material_patina_family": {
+          "id": "raw_boardformed_concrete_rainstreak",
+          "label": "Board-Formed Architectural Concrete & Rainstreaks",
+          "short": "Board Concrete"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "golden_hour_dry_dust_scatter",
+          "label": "Golden Hour Dry Dust Forward Mie Scatter",
+          "short": "Golden Mie"
+        },
+        "ar_edge_optics_preset": {
+          "id": "golden_mie_haze_ar",
+          "label": "Golden Mie Haze AR (F90<=0.84)",
+          "short": "Golden AR"
+        },
+        "camera_lens_grammar": {
+          "id": "65mm_tracking_pan_motion_arc",
+          "label": "65mm Tracking Pan Motion Arc (FOV 29 deg)",
+          "short": "65mm Tracking Pan Moti"
+        },
+        "scale_class": {
+          "id": "human_kinetic_prop_2m",
+          "label": "2.0m Human-Scale Kinetic Instrument",
+          "short": "2.0m Human-Scale Kinet"
+        },
+        "motion_tempo_dna": {
+          "id": "turbulent_marine_swell_heave",
+          "label": "Gerstner Marine Swell Pitch & Heave",
+          "short": "Gerstner Marine Swell "
+        },
+        "weathering_story": {
+          "id": "industrial_soot_exhaust_plume",
+          "label": "Exhaust Plume Carbon Soot & Nozzle Patina",
+          "short": "Exhaust Plume Carbon S"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d35_analog_optical_cinema",
+          "label": "D35 Analog Optical Cinema",
+          "short": "D35 Optical"
+        },
+        "cross_domain_accent": {
+          "id": "etched_vernier_calibration_scales",
+          "label": "Acid-Etched Vernier Calibration Scales",
+          "short": "Acid-Etched Vernier Ca"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 3,
+        "atmosphere_lighting_regime": 4,
+        "symmetry_and_break": 1,
+        "material_patina_family": 4,
+        "ar_edge_optics_preset": 1,
+        "camera_lens_grammar": 4,
+        "scale_class": 1,
+        "motion_tempo_dna": 4,
+        "weathering_story": 6,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 10,
+        "cross_domain_accent": 6
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 65.7,
+          "material_grounding": 67.6,
+          "atmosphere_motion_grounding": 84.5,
+          "omnigraph_dim_alignment": 95.5,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#3f3f3e",
+        "#606161",
+        "#898a85",
+        "#a9a59c",
+        "#cac4ba"
+      ],
+      "synthesized_contour_32": [
+        0.81,
+        0.8549,
+        0.7542,
+        0.6217,
+        0.3964,
+        0.3696,
+        0.4165,
+        0.4895,
+        0.5701,
+        0.6357,
+        0.6812,
+        0.6295,
+        0.5543,
+        0.6206,
+        0.6355,
+        0.6981,
+        0.6992,
+        0.6645,
+        0.6288,
+        0.5466,
+        0.489,
+        0.6072,
+        0.7006,
+        0.7502,
+        0.737,
+        0.6516,
+        0.5175,
+        0.3875,
+        0.3287,
+        0.4604,
+        0.6364,
+        0.7624
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 2.0,
+        "camera_focal_mm": 65
+      },
+      "ar_optics": {
+        "preset_id": "golden_mie_haze_ar",
+        "preset_label": "Golden Mie Haze AR (F90<=0.84)",
+        "f90_max": 0.84,
+        "spec_aa_variance": 0.4,
+        "feather_edge": 0.3,
+        "highlight_knee": 0.8,
+        "highlight_ceiling": 0.92,
+        "fog_density": 0.022,
+        "mie_anisotropy_g": 0.75,
+        "oklab_chroma_p90": 0.0153,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 83.95,
+        "uniqueness_score": 63.9,
+        "mean_archive_diversity": 0.8596,
+        "dpp_marginal_logdet": -0.4169,
+        "nearest_neighbor_id": "QD-15",
+        "nearest_neighbor_cosine": 0.315,
+        "min_hamming_distance": 0.5833
+      },
+      "spec_prompt": "Golden Mie Board Concrete Dihedral Prism (2.0m Human-Scale Kinetic Instrument); 6-Fold Radial + Weathered Fin Break; Exhaust Plume Carbon Soot & Nozzle Patina; Acid-Etched Vernier Calibration Scales; 65mm Tracking Pan Motion Arc (FOV 29 deg); Golden Mie Haze AR (F90<=0.84); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D35 Analog Optical Cinema."
+    },
+    {
+      "id": "QD-24",
+      "genome_hash": "e8e411d612c2",
+      "title": "Marine Overcast Cedar & Iron Quadruped Rig",
+      "map_cell": {
+        "row": 2,
+        "col": 1,
+        "cell_key": "R2C1",
+        "row_label": "S2: Articulated Bio-Rig",
+        "col_label": "A1: Marine Overcast"
+      },
+      "genome": {
+        "silhouette_archetype": {
+          "id": "articulated_quadruped_chassis",
+          "label": "Articulated Quadruped Bio-Chassis",
+          "short": "Quadruped Rig"
+        },
+        "symmetry_and_break": {
+          "id": "golden_asymmetry_cantilever",
+          "label": "Golden-Ratio 1.618 Cantilever Offset",
+          "short": "Golden-Ratio 1.618 Can"
+        },
+        "material_patina_family": {
+          "id": "aged_heartwood_cedar_iron_bands",
+          "label": "Aged Heartwood Cedar + Wrought Iron Straps",
+          "short": "Cedar & Iron"
+        },
+        "atmosphere_lighting_regime": {
+          "id": "coastal_marine_layer_overcast",
+          "label": "Coastal Marine Layer Softbox Overcast",
+          "short": "Marine Overcast"
+        },
+        "ar_edge_optics_preset": {
+          "id": "stratospheric_matte_ar",
+          "label": "Stratospheric Matte AR (F90<=0.78)",
+          "short": "Strato AR"
+        },
+        "camera_lens_grammar": {
+          "id": "50mm_orthographic_blueprint_elevation",
+          "label": "50mm Technical Elevation Profile (FOV 31 deg)",
+          "short": "50mm Technical Elevati"
+        },
+        "scale_class": {
+          "id": "orbital_megastructure_600m",
+          "label": "600m Megastructure / Drydock Span",
+          "short": "600m Megastructure / D"
+        },
+        "motion_tempo_dna": {
+          "id": "precision_gimbal_micro_servos",
+          "label": "Precision Gimbal Micro-Servo Articulation",
+          "short": "Precision Gimbal Micro"
+        },
+        "weathering_story": {
+          "id": "salt_spray_waterline_meniscus",
+          "label": "Coastal Salt-Spray Waterline Meniscus & Crust",
+          "short": "Coastal Salt-Spray Wat"
+        },
+        "structural_subassembly_budget": {
+          "id": "pass5_flagship_cinema_960k_148sub",
+          "label": "Pass 5 Flagship Cinema (960K tris / 148 sub / 24K rivets)",
+          "short": "P5 960K"
+        },
+        "dimensional_driver": {
+          "id": "d36_remix_serendipity_bridge",
+          "label": "D36 Remix Serendipity Bridge",
+          "short": "D36 Remix"
+        },
+        "cross_domain_accent": {
+          "id": "calder_counterweight_tension_cables",
+          "label": "Counterweight Stainless Tension Cables",
+          "short": "Counterweight Stainles"
+        }
+      },
+      "genome_indices": {
+        "silhouette_archetype": 2,
+        "atmosphere_lighting_regime": 2,
+        "symmetry_and_break": 3,
+        "material_patina_family": 9,
+        "ar_edge_optics_preset": 3,
+        "camera_lens_grammar": 1,
+        "scale_class": 5,
+        "motion_tempo_dna": 5,
+        "weathering_story": 1,
+        "structural_subassembly_budget": 4,
+        "dimensional_driver": 11,
+        "cross_domain_accent": 1
+      },
+      "reference_lineage": {
+        "silhouette_ref": {
+          "id": "ref_blueprint_threejs_t3",
+          "label": "Three.js Architectural Blueprint Contour",
+          "modality": "contour_drawing",
+          "source_rel_path": "../multimodal-recreation-foundry-20261230/paradigm_complete_threejs/renders/t3_blueprint.png"
+        },
+        "material_ref": {
+          "id": "ref_sr71_cycles_moe",
+          "label": "SR-71 Blackbird Cycles MoE Plate",
+          "modality": "render",
+          "source_rel_path": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png"
+        },
+        "motion_ref": {
+          "id": "ref_vid_teleion_factory_45s",
+          "label": "Inside Teleion Video Factory (45s 16:9)",
+          "modality": "video",
+          "source_rel_path": "../wave25-drive-factories-broll-music-20261231/voiced_factory_reels_vol3/01_Inside_the_Teleion_Video_Factory_45s_16x9.mp4"
+        },
+        "dimension_ref": {
+          "id": "og_dim_siggraph_cinema",
+          "label": "OmniGraph v2 Anchor: SIGGRAPH Optical Cinema",
+          "modality": "omnigraph_dim",
+          "source_rel_path": "../teleion-omnigraph-harness/data/v2/omnigraph_v2_dims.jsonl"
+        },
+        "grounding_scores": {
+          "silhouette_grounding": 85.8,
+          "material_grounding": 74.0,
+          "atmosphere_motion_grounding": 79.0,
+          "omnigraph_dim_alignment": 69.3,
+          "ap_optics_compliance": 100.0
+        }
+      },
+      "blended_palette_hex": [
+        "#37393b",
+        "#5b5756",
+        "#847a71",
+        "#a39587",
+        "#c5bcaf"
+      ],
+      "synthesized_contour_32": [
+        0.8167,
+        0.8172,
+        0.8444,
+        0.8402,
+        0.6859,
+        0.518,
+        0.3666,
+        0.3327,
+        0.3435,
+        0.3526,
+        0.376,
+        0.3558,
+        0.4164,
+        0.5944,
+        0.7096,
+        0.8286,
+        0.8267,
+        0.7457,
+        0.7602,
+        0.6722,
+        0.5351,
+        0.3939,
+        0.2425,
+        0.2283,
+        0.2673,
+        0.2891,
+        0.2877,
+        0.286,
+        0.3823,
+        0.5768,
+        0.7578,
+        0.8379
+      ],
+      "pass_escalation": {
+        "pass_tier": 5,
+        "triangles": 960000,
+        "sub_assemblies": 148,
+        "instanced_fasteners": 24000,
+        "pbr_channels": 10,
+        "micro_detail_tiling": "24x",
+        "leadr_specular_aa": true,
+        "physical_scale_m": 600.0,
+        "camera_focal_mm": 50
+      },
+      "ar_optics": {
+        "preset_id": "stratospheric_matte_ar",
+        "preset_label": "Stratospheric Matte AR (F90<=0.78)",
+        "f90_max": 0.78,
+        "spec_aa_variance": 0.46,
+        "feather_edge": 0.34,
+        "highlight_knee": 0.79,
+        "highlight_ceiling": 0.9,
+        "fog_density": 0.026,
+        "mie_anisotropy_g": 0.58,
+        "oklab_chroma_p90": 0.0261,
+        "ap_r14_anti_cartoon_pass": true,
+        "ap_r17_edge_glare_safe": true
+      },
+      "scores": {
+        "quality_score": 85.01,
+        "uniqueness_score": 66.8,
+        "mean_archive_diversity": 0.8853,
+        "dpp_marginal_logdet": -0.3868,
+        "nearest_neighbor_id": "QD-05",
+        "nearest_neighbor_cosine": 0.3305,
+        "min_hamming_distance": 0.6667
+      },
+      "spec_prompt": "Marine Overcast Cedar & Iron Quadruped Rig (600m Megastructure / Drydock Span); Golden-Ratio 1.618 Cantilever Offset; Coastal Salt-Spray Waterline Meniscus & Crust; Counterweight Stainless Tension Cables; 50mm Technical Elevation Profile (FOV 31 deg); Stratospheric Matte AR (F90<=0.78); Pass 5 (960,000 tris, 148 sub-assemblies, 24,000 fasteners, 10-ch LEADR PBR); OmniGraph driver D36 Remix Serendipity Bridge."
+    }
+  ]
+}

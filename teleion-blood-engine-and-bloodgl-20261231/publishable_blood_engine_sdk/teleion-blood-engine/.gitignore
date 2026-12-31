@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# Node / Web
+node_modules/
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+.AppleDouble
+*.swp
+*.tmp
+
+# Local Secrets / Temp Render Outputs
+.env
+.env.*
+tmp_renders/
+*.sqlite
+*.sqlite3

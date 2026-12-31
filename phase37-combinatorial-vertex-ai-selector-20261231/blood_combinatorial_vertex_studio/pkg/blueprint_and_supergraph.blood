@@ -1,0 +1,376 @@
+// Wave 37A — Stage 1 Combinatorial Candidate Vertex Super-Graph & Stage 2 2D Parametric Blueprint SDF Encoder
+namespace blood_vertex_ai_selector
+
+/// Configuration passed from Host/JS into the compiled Blood AI Vertex Selector (64 bytes exact).
+@derive(Copy)
+@repr(C)
+pub struct SelectorConfig {
+    blueprint_id: i32 = 0
+    style_grammar: i32 = 0
+    seed: u32 = 42u32
+    cand_count: i32 = 2560
+    anneal_steps: i32 = 360
+    ring_divs: i32 = 28
+    height_divs: i32 = 16
+    pad0: i32 = 0
+    threshold: f64 = 0.52
+    wall_thickness_mm: f64 = 42.0
+    curvature_weight: f64 = 0.35
+    struct_weight: f64 = 0.45
+}
+
+/// Output metrics & manifold audit proof returned from Blood linear memory (80 bytes exact).
+@repr(C)
+pub struct SelectorMetrics {
+    candidates_generated: i32 = 0
+    candidates_selected: i32 = 0
+    out_verts: i32 = 0
+    out_tris: i32 = 0
+    naked_edges: i32 = 0
+    non_manifold_edges: i32 = 0
+    blueprint_sdf_before: f64 = 0.0
+    blueprint_sdf_after: f64 = 0.0
+    struct_score_before: f64 = 0.0
+    struct_score_after: f64 = 0.0
+    volume_cm3: f64 = 0.0
+    min_thickness_mm: f64 = 0.0
+    surface_area_cm2: f64 = 0.0
+}
+
+/// Overflow-safe deterministic 32-bit Wang hash PRNG.
+pub fn bvs_rng_u32(state: u64) -> u64 {
+    let x = (state & 4294967295u64) ^ 61u64 ^ ((state & 4294967295u64) >> 16u64)
+    let y = (x * 1597334677u64) & 4294967295u64
+    let z = y ^ (y >> 13u64)
+    let w = (z * 668265261u64) & 4294967295u64
+    (w ^ (w >> 15u64)) & 4294967295u64
+}
+
+pub fn bvs_rng_f64(state: u64) -> f64 {
+    (bvs_rng_u32(state) & 16777215u64).to_f64() / 16777216.0
+}
+
+/// Populates 16 default 2D parametric blueprint profile control points `(r_m, y_m)` (32 f64s)
+/// spanning `y in [0.0, 2.4] m` for 4 distinct architectural/industrial designs:
+///   0: D1 Cantilevered Museum Pavilion (wide stepped base, recessed mid-gallery, bold upper cantilever)
+///   1: D2 Art-Deco Fluted Spire (tiered ziggurat setbacks tapering to sculpted crown)
+///   2: D3 Biomorphic Ceramic Acoustic Shell (swelling ovoid amphora waist with flared acoustic lip)
+///   3: D4 Aerospace Faceted Nacelle (chined aerodynamic intake shroud & tapered exhaust cone)
+pub fn default_blueprint_impl(blueprint_id: i32, mut out_ctrl_pts: [f64]) -> i32 {
+    if out_ctrl_pts.len() < 32u64 { return -1 }
+    let n_pts = 16u64
+    for i in 0u64..n_pts {
+        let t = i.to_f64() / 15.0
+        let y = t * 2.40
+        let r: f64 = 0.72
+        if blueprint_id == 0 {
+            // D1: Cantilevered Museum Pavilion — plinth -> recessed shadow-gap -> sweeping upper overhang
+            if t < 0.14 {
+                r = 0.96 - t * 0.55
+            } else if t < 0.42 {
+                r = 0.66 + 0.08 * std.f64.sin((t - 0.14) * std.f64.PI / 0.28)
+            } else if t < 0.78 {
+                let u = (t - 0.42) / 0.36
+                r = 0.70 + 0.42 * std.f64.smoothstep(0.0, 1.0, u)
+            } else {
+                let u = (t - 0.78) / 0.22
+                r = 1.12 - 0.26 * u * u
+            }
+        } else if blueprint_id == 1 {
+            // D2: Art-Deco Fluted Spire — 3 bold setbacks tapering upward
+            if t < 0.26 {
+                r = 1.02 - 0.08 * (t / 0.26)
+            } else if t < 0.58 {
+                r = 0.80 - 0.10 * ((t - 0.26) / 0.32)
+            } else if t < 0.86 {
+                r = 0.58 - 0.14 * ((t - 0.58) / 0.28)
+            } else {
+                r = 0.40 - 0.14 * ((t - 0.86) / 0.14)
+            }
+        } else if blueprint_id == 2 {
+            // D3: Biomorphic Ceramic Acoustic Shell — organic double-belly amphora
+            let belly = 0.36 * std.f64.sin(t * std.f64.PI * 1.15)
+            let pinch = -0.14 * std.f64.exp(-std.f64.pow((t - 0.74) / 0.14, 2.0))
+            let lip = 0.22 * std.f64.smoothstep(0.78, 1.0, t)
+            r = 0.62 + belly + pinch + lip
+        } else {
+            // D4: Aerospace Faceted Nacelle — flared diffuser base, swept waist, bevelled cowl lip
+            if t < 0.20 {
+                r = 0.88 + 0.14 * (t / 0.20)
+            } else if t < 0.65 {
+                let u = (t - 0.20) / 0.45
+                r = 1.02 - 0.24 * u + 0.06 * std.f64.cos(u * std.f64.TAU)
+            } else {
+                let u = (t - 0.65) / 0.35
+                r = 0.78 - 0.32 * u
+            }
+        }
+        out_ctrl_pts[i * 2u64 + 0u64] = std.f64.clamp(r, 0.22, 1.35)
+        out_ctrl_pts[i * 2u64 + 1u64] = y
+    }
+    0
+}
+
+/// Evaluates the interpolated target radius `r_target(y)` from 16 blueprint control points `(r, y)`.
+pub fn sample_blueprint_radius(ctrl_pts: [f64], y_in: f64) -> f64 {
+    let y_min = ctrl_pts[1u64]
+    let y_max = ctrl_pts[31u64]
+    let y = std.f64.clamp(y_in, y_min, y_max)
+    for i in 0u64..15u64 {
+        let y0 = ctrl_pts[i * 2u64 + 1u64]
+        let y1 = ctrl_pts[(i + 1u64) * 2u64 + 1u64]
+        if y <= y1 || i == 14u64 {
+            let r0 = ctrl_pts[i * 2u64]
+            let r1 = ctrl_pts[(i + 1u64) * 2u64]
+            let span = std.f64.max(y1 - y0, 1.0e-6)
+            let t = std.f64.clamp((y - y0) / span, 0.0, 1.0)
+            // Smooth cubic Hermite-style blend preserving crisp blueprint inflection points
+            let sm = t * t * (3.0 - 2.0 * t)
+            return r0 + (r1 - r0) * (0.65 * t + 0.35 * sm)
+        }
+    }
+    ctrl_pts[0u64]
+}
+
+/// Exact 2D Signed Distance Field from point `(r, y)` to the closed 2D blueprint profile polyline.
+/// Negative inside the solid silhouette, 0 on the blueprint contour, positive outside.
+pub fn blueprint_sdf_2d(ctrl_pts: [f64], r_in: f64, y_in: f64) -> f64 {
+    let r = std.f64.abs(r_in)
+    let min_d2: f64 = 1.0e12
+    for i in 0u64..15u64 {
+        let ax = ctrl_pts[i * 2u64]
+        let ay = ctrl_pts[i * 2u64 + 1u64]
+        let bx = ctrl_pts[(i + 1u64) * 2u64]
+        let by = ctrl_pts[(i + 1u64) * 2u64 + 1u64]
+        let ex = bx - ax
+        let ey = by - ay
+        let wx = r - ax
+        let wy = y_in - ay
+        let e2 = std.f64.max(ex * ex + ey * ey, 1.0e-9)
+        let h = std.f64.clamp((wx * ex + wy * ey) / e2, 0.0, 1.0)
+        let dx = wx - ex * h
+        let dy = wy - ey * h
+        let d2 = dx * dx + dy * dy
+        if d2 < min_d2 { min_d2 = d2 }
+    }
+    // Also distance to bottom cap (0..r0, y0) and top cap (0..r15, y15)
+    let r0 = ctrl_pts[0u64]
+    let y0 = ctrl_pts[1u64]
+    let r15 = ctrl_pts[30u64]
+    let y15 = ctrl_pts[31u64]
+    let db_x = std.f64.max(r - r0, 0.0)
+    let db_y = y_in - y0
+    let db2 = db_x * db_x + db_y * db_y
+    if db2 < min_d2 { min_d2 = db2 }
+    let dt_x = std.f64.max(r - r15, 0.0)
+    let dt_y = y_in - y15
+    let dt2 = dt_x * dt_x + dt_y * dt_y
+    if dt2 < min_d2 { min_d2 = dt2 }
+
+    let dist = std.f64.sqrt(min_d2)
+    let inside_y = y_in >= y0 && y_in <= y15
+    let target_r = sample_blueprint_radius(ctrl_pts, y_in)
+    if inside_y && r <= target_r { -dist } else { dist }
+}
+
+/// Evaluates a 2D SDF contour heatmap over `(r in [-1.5, 1.5], y in [-0.15, 2.65])` for the interactive Blueprint Canvas.
+pub fn eval_blueprint_sdf_grid_impl(ctrl_pts: [f64], grid_w: i32, grid_h: i32, mut out_sdf: [f64]) -> i32 {
+    if ctrl_pts.len() < 32u64 || grid_w < 4 || grid_h < 4 { return -1 }
+    let gw = grid_w.to_u64()
+    let gh = grid_h.to_u64()
+    if out_sdf.len() < gw * gh { return -2 }
+    for py in 0u64..gh {
+        // py=0 is top of canvas (y=2.65), py=gh-1 is bottom (y=-0.15)
+        let vy = 1.0 - (py.to_f64() / (gh - 1u64).to_f64())
+        let y = -0.15 + vy * 2.80
+        for px in 0u64..gw {
+            let ux = px.to_f64() / (gw - 1u64).to_f64()
+            let r = -1.50 + ux * 3.00
+            out_sdf[py * gw + px] = blueprint_sdf_2d(ctrl_pts, r, y)
+        }
+    }
+    0
+}
+
+/// Architectural style-grammar azimuthal modulation (radial ribs, flutes, waves, or faceted stealth chines).
+pub fn grammar_radial_mod(style_grammar: i32, theta: f64, y_norm: f64) -> f64 {
+    if style_grammar == 0 {
+        // 0: Architectural Monolith — 8 crisp vertical structural pilasters + recessed mid reveals
+        let rib = std.f64.cos(theta * 8.0)
+        let sharp = rib * rib * rib
+        let mid_recess = -0.045 * std.f64.exp(-std.f64.pow((y_norm - 0.35) / 0.12, 2.0))
+        return 0.055 * sharp + mid_recess
+    } else if style_grammar == 1 {
+        // 1: Art-Deco Fluted — 16 crisp flutes with gentle helical shoulder accent
+        let flute = std.f64.abs(std.f64.cos(theta * 8.0))
+        return 0.062 * (flute - 0.55) * (0.45 + 0.55 * std.f64.sin(y_norm * std.f64.PI))
+    } else if style_grammar == 2 {
+        // 2: Biomorphic Ceramic — sweeping organic twisted triple-helix undulations
+        let w1 = std.f64.sin(theta * 5.0 + y_norm * 4.2)
+        let w2 = std.f64.cos(theta * 3.0 - y_norm * 2.6)
+        return 0.052 * w1 + 0.028 * w2
+    } else {
+        // 3: Aerospace Faceted — 6 crisp hexagonal stealth chines with angled cant
+        let sec = (theta / (std.f64.TAU / 6.0))
+        let f = sec - std.f64.floor(sec) - 0.5
+        let facet = 1.0 - std.f64.abs(f) * 2.0
+        return 0.068 * (facet - 0.45) * (0.65 + 0.35 * std.f64.cos(y_norm * std.f64.PI))
+    }
+}
+
+/// Stage 1: Over-generates `2,048..4,096` candidate 3D vertices across 4 layered parametric lattices:
+///   Lattice 0 (40%): Harmonic Spline Rings (dense blueprint-aligned hypotheses with radial jitter)
+///   Lattice 1 (20%): Golden-Angle Phyllotaxis Nodes (organic curvature-diverse surface samples)
+///   Lattice 2 (20%): Structural Diagonal Truss Intersections (helical load-path diagrid crossings)
+///   Lattice 3 (20%): Recessed Aperture Datums (AP-R08 / AP-R18 recessed reveal & thickness datums)
+/// Writes `out_cand_xyz` (`N * 3`) and `out_cand_feat` (`N * 8`):
+///   [0: sdf_fit, 1: struct_load, 2: thickness_margin, 3: curvature_div,
+///    4: grammar_fit, 5: y_norm, 6: theta_norm, 7: lattice_id_norm]
+pub fn generate_supergraph_impl(
+    cfg: SelectorConfig,
+    ctrl_pts: [f64],
+    mut out_cand_xyz: [f64],
+    mut out_cand_feat: [f64]
+) -> i32 {
+    if ctrl_pts.len() < 32u64 { return -1 }
+    let n_raw = cfg.cand_count
+    let n_clamped = if n_raw < 2048 { 2048 } else if n_raw > 4096 { 4096 } else { n_raw }
+    let n = n_clamped.to_u64()
+    if out_cand_xyz.len() < n * 3u64 || out_cand_feat.len() < n * 8u64 { return -2 }
+
+    let y_min = ctrl_pts[1u64]
+    let y_max = ctrl_pts[31u64]
+    let y_span = std.f64.max(y_max - y_min, 0.25)
+    let wall_m = std.f64.clamp(cfg.wall_thickness_mm, 25.0, 120.0) / 1000.0
+    let golden_angle = 2.399963229728653
+    let base_seed = (cfg.seed.to_u64() * 2654435761u64 + (cfg.blueprint_id + 7).to_u64() * 97531u64) & 4294967295u64
+
+    let c0_end = (n * 40u64) / 100u64
+    let c1_end = (n * 60u64) / 100u64
+    let c2_end = (n * 80u64) / 100u64
+
+    for i in 0u64..n {
+        let s1 = bvs_rng_u32(base_seed + i * 1664525u64 + 1013904223u64)
+        let s2 = bvs_rng_u32(s1 + 747796405u64)
+        let s3 = bvs_rng_u32(s2 + 2891336453u64)
+        let u1 = (s1 & 16777215u64).to_f64() / 16777216.0
+        let u2 = (s2 & 16777215u64).to_f64() / 16777216.0
+        let u3 = (s3 & 16777215u64).to_f64() / 16777216.0
+
+        let lattice_id: i32 = 0
+        let y_norm: f64 = 0.0
+        let theta: f64 = 0.0
+        let r_offset: f64 = 0.0
+
+        if i < c0_end {
+            // Lattice 0: Harmonic Spline Rings (stratified height x angle + controlled combinatorial spread)
+            lattice_id = 0
+            let h_rings = 32u64
+            let ring_idx = i % h_rings
+            let sec_idx = i / h_rings
+            let secs_per_ring = std.f64.max((c0_end / h_rings).to_f64(), 1.0)
+            y_norm = (ring_idx.to_f64() + (u1 - 0.5) * 0.35) / (h_rings - 1u64).to_f64()
+            y_norm = std.f64.clamp(y_norm, 0.0, 1.0)
+            theta = ((sec_idx.to_f64() + (u2 - 0.5) * 0.35) / secs_per_ring) * std.f64.TAU
+            // Deliberate combinatorial spread around blueprint contour so AI selector truly prunes outliers!
+            r_offset = (u3 - 0.5) * 0.24
+        } else if i < c1_end {
+            // Lattice 1: Golden-Angle Phyllotaxis Nodes
+            lattice_id = 1
+            let k = i - c0_end
+            let m = std.f64.max((c1_end - c0_end).to_f64(), 1.0)
+            y_norm = (k.to_f64() + 0.5) / m
+            theta = k.to_f64() * golden_angle
+            r_offset = (u1 - 0.5) * 0.20
+        } else if i < c2_end {
+            // Lattice 2: Structural Diagonal Truss Intersections (CW + CCW helical load lines)
+            lattice_id = 2
+            let k = i - c1_end
+            let m = std.f64.max((c2_end - c1_end).to_f64(), 1.0)
+            let dir = if (k & 1u64) == 0u64 { 1.0 } else { -1.0 }
+            let strand = (k % 12u64).to_f64()
+            y_norm = (k.to_f64() / m)
+            theta = (strand / 12.0) * std.f64.TAU + dir * y_norm * std.f64.TAU * 0.5
+            r_offset = 0.02 + (u2 - 0.5) * 0.14
+        } else {
+            // Lattice 3: Recessed Aperture Datums (architectural reveal pockets with AP-R18 wall clearance)
+            lattice_id = 3
+            let k = i - c2_end
+            let m = std.f64.max((n - c2_end).to_f64(), 1.0)
+            y_norm = 0.12 + 0.78 * (k.to_f64() / m)
+            let bay = (k % 8u64).to_f64()
+            theta = ((bay + 0.5) / 8.0) * std.f64.TAU + (u1 - 0.5) * 0.18
+            r_offset = -0.055 + (u2 - 0.5) * 0.12
+        }
+
+        // Normalize theta into [0, TAU)
+        let theta_wrap = theta - std.f64.floor(theta / std.f64.TAU) * std.f64.TAU
+        let y = y_min + y_norm * y_span
+        let base_r = sample_blueprint_radius(ctrl_pts, y)
+        let g_mod = grammar_radial_mod(cfg.style_grammar, theta_wrap, y_norm)
+        let r = std.f64.clamp(base_r + g_mod + r_offset, 0.18, 1.55)
+
+        let x = r * std.f64.cos(theta_wrap)
+        let z = r * std.f64.sin(theta_wrap)
+
+        // Compute exact 8-dim feature vector for the Blood 2-layer MLP Selector!
+        let target_contour_r = base_r + g_mod
+        let sdf_err = std.f64.abs(r - target_contour_r)
+        let sdf_fit = std.f64.exp(-sdf_err * 9.5)
+
+        // Structural load continuity: higher near base plinth & along helical truss diagonals
+        let diag_phase = std.f64.abs(std.f64.cos(theta_wrap * 6.0 + y_norm * std.f64.TAU))
+        let base_support = 1.0 - 0.35 * y_norm
+        let truss_bonus = if lattice_id == 2 { 0.18 } else { 0.0 }
+        let struct_load = std.f64.clamp(0.42 * base_support + 0.44 * diag_phase + truss_bonus, 0.0, 1.0)
+
+        // AP-R18 Physical Wall Thickness margin (guarantees inner cavity radius >= 0.08m with wall_m >= 25mm)
+        let inner_clearance = r - wall_m - 0.08
+        let thick_margin = std.f64.clamp(inner_clearance / 0.35, 0.0, 1.0)
+
+        // Silhouette curvature diversity: estimates local profile slope change + azimuthal inflection
+        let r_dn = sample_blueprint_radius(ctrl_pts, y - 0.08)
+        let r_up = sample_blueprint_radius(ctrl_pts, y + 0.08)
+        let prof_curv = std.f64.abs(r_up - 2.0 * base_r + r_dn) * 14.0
+        let az_curv = std.f64.abs(g_mod) * 12.0
+        let curv_div = std.f64.clamp(0.28 + prof_curv + az_curv, 0.0, 1.0)
+
+        // Style grammar affinity: how tightly this candidate reinforces the selected architectural grammar
+        let grammar_fit = std.f64.clamp(1.0 - std.f64.abs(r_offset) * 4.5, 0.0, 1.0)
+
+        out_cand_xyz[i * 3u64 + 0u64] = x
+        out_cand_xyz[i * 3u64 + 1u64] = y
+        out_cand_xyz[i * 3u64 + 2u64] = z
+
+        let fb = i * 8u64
+        out_cand_feat[fb + 0u64] = sdf_fit
+        out_cand_feat[fb + 1u64] = struct_load
+        out_cand_feat[fb + 2u64] = thick_margin
+        out_cand_feat[fb + 3u64] = curv_div
+        out_cand_feat[fb + 4u64] = grammar_fit
+        out_cand_feat[fb + 5u64] = y_norm
+        out_cand_feat[fb + 6u64] = theta_wrap / std.f64.TAU
+        out_cand_feat[fb + 7u64] = lattice_id.to_f64() / 3.0
+    }
+    n_clamped
+}
+
+@export("bvs_default_blueprint")
+pub fn bvs_default_blueprint(blueprint_id: i32, mut out_ctrl_pts: [f64]) -> i32 {
+    default_blueprint_impl(blueprint_id, mut out_ctrl_pts)
+}
+
+@export("bvs_eval_blueprint_sdf_grid")
+pub fn bvs_eval_blueprint_sdf_grid(ctrl_pts: [f64], grid_w: i32, grid_h: i32, mut out_sdf: [f64]) -> i32 {
+    eval_blueprint_sdf_grid_impl(ctrl_pts, grid_w, grid_h, mut out_sdf)
+}
+
+@export("bvs_generate_supergraph")
+pub fn bvs_generate_supergraph(
+    cfg: SelectorConfig,
+    ctrl_pts: [f64],
+    mut out_cand_xyz: [f64],
+    mut out_cand_feat: [f64]
+) -> i32 {
+    generate_supergraph_impl(cfg, ctrl_pts, mut out_cand_xyz, mut out_cand_feat)
+}

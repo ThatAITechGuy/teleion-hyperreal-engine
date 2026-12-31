@@ -1,0 +1,11 @@
+[package]
+name = "teleion-queue"
+version = "0.24.0"
+edition = "2021"
+description = "Zero-dependency Rust Durable SHA-256 WAL Multi-Agent Kanban & Single Heavy-Renderer Baton Queue."
+
+[[bin]]
+name = "teleion-queue-rs"
+path = "src/main.rs"
+
+[dependencies]

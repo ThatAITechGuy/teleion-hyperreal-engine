@@ -1,0 +1,7 @@
+[package]
+name = "teleion-core"
+version = "0.24.0"
+edition = "2021"
+description = "Zero-dependency Rust image I/O, color science (OKLab/AgX/Kodak 2383), guided optics, SDF typography, JSON, and SHA-256."
+
+[dependencies]

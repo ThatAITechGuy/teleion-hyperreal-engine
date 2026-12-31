@@ -1,0 +1,183 @@
+// Wave 26-Prep — Blood-Native Content Factory Timeline Scheduler & Closed-Loop Orchestrator
+namespace teleion_foundry
+
+/// Declarative factory configuration passed from JS/Python/C host into Wasm.
+@repr(C)
+@derive(Copy)
+pub struct FactoryConfig {
+    style_id: i32 = 0
+    fps: i32 = 24
+    width: i32 = 1920
+    height: i32 = 1080
+    duration_s: f64 = 12.0
+    bpm: f64 = 132.0
+    target_lufs: f64 = -16.0
+    max_oklab_c: f64 = 0.140
+}
+
+/// Deterministic per-frame factory evaluation result unifying DSP, 3D World, Stylizer & Captions.
+@repr(C)
+pub struct FactoryFrameState {
+    frame_idx: i32 = 0
+    shot_id: i32 = 0
+    beat_idx: i32 = 0
+    style_mode: i32 = 0
+    caption_active: i32 = 0
+    caption_cue_id: i32 = 0
+    caption_start_ms: i32 = 0
+    caption_end_ms: i32 = 0
+    time_s: f64 = 0.0
+    beat_phase: f64 = 0.0
+    beat_energy: f64 = 0.0
+    cam_x: f64 = 0.0
+    cam_y: f64 = 0.0
+    cam_z: f64 = 0.0
+    cam_yaw: f64 = 0.0
+    guard_target: f64 = 91.0
+}
+
+/// Plan downbeat-quantized shots covering [0..total_frames) with zero gaps and zero overlaps.
+/// Writes 4 i32 values per shot into `shots_out`: [start_frame, end_frame, style_mode, cam_preset].
+/// Returns number of shots planned, or -1 on invalid config/buffer.
+@export("tf_factory_plan_shots")
+pub fn factory_plan_shots(cfg: FactoryConfig, mut shots_out: [i32]) -> i32 {
+    if cfg.fps < 12 || cfg.fps > 120 || !cfg.duration_s.is_finite() || cfg.duration_s <= 0.5 || cfg.duration_s > 600.0 {
+        return -1
+    }
+    if !cfg.bpm.is_finite() || cfg.bpm < 50.0 || cfg.bpm > 220.0 { return -1 }
+
+    let total_frames = std.f64.round(cfg.duration_s * cfg.fps.to_f64()).to_i32()
+    // Quantize shot duration to 2 musical bars (8 beats)
+    let bar2_s = 8.0 * 60.0 / cfg.bpm
+    let frames_per_shot = std.num.max(24, std.f64.round(bar2_s * cfg.fps.to_f64()).to_i32())
+
+    let max_shots = (shots_out.len() / 4u64).to_i32()
+    if max_shots < 1 { return -1 }
+
+    let shot_count = 0
+    let cursor = 0
+    while cursor < total_frames && shot_count < max_shots {
+        let next_end = std.num.min(total_frames, cursor + frames_per_shot)
+        // Absorb short final tail (< 18 frames) into current shot for clean cinema pacing
+        if total_frames - next_end > 0 && total_frames - next_end < 18 {
+            next_end = total_frames
+        }
+        let base = shot_count.to_u64() * 4u64
+        let smode = if cfg.style_id == 2 { 1 } else if cfg.style_id == 4 { 2 } else { 0 }
+        shots_out[base + 0u64] = cursor
+        shots_out[base + 1u64] = next_end
+        shots_out[base + 2u64] = smode
+        shots_out[base + 3u64] = shot_count % 3
+        cursor = next_end
+        shot_count += 1
+    }
+    shot_count
+}
+
+/// Evaluate exact deterministic frame state tying phonk_dsp + phonk_3d_world + captions together.
+pub fn factory_eval_frame_impl(cfg: FactoryConfig, frame_idx: i32, mut out: FactoryFrameState) -> i32 {
+    if cfg.fps < 12 || cfg.fps > 120 || frame_idx < 0 || !cfg.duration_s.is_finite() || !cfg.bpm.is_finite() {
+        return -1
+    }
+    let total_frames = std.f64.round(cfg.duration_s * cfg.fps.to_f64()).to_i32()
+    if frame_idx >= total_frames { return -1 }
+
+    let t = frame_idx.to_f64() / cfg.fps.to_f64()
+    let beat_s = 60.0 / cfg.bpm
+    let beat_f = t / beat_s
+    let beat_idx = std.f64.floor(beat_f).to_i32()
+    let beat_phase = std.f64.fract(beat_f)
+    let beat_energy = beat_energy_impl(t, cfg.bpm)
+
+    let bar2_s = 8.0 * beat_s
+    let shot_id = std.f64.floor(t / bar2_s).to_i32()
+    let smode = if cfg.style_id == 2 { 1 } else if cfg.style_id == 4 { 2 } else { 0 }
+
+    // Camera glides smoothly along Cybertron viaduct road spline
+    let cam_z = -t * 7.5
+    let cam_x = road_x_impl(cam_z) + 1.15 * std.f64.sin(t * 0.65)
+    let cam_y = road_y_impl(cam_z) + 1.85 + 0.14 * beat_energy
+    let cam_yaw = std.f64.atan2(world_road_tangent_x(cam_z), -1.0) * 0.25
+
+    // Non-overlapping 3.0s caption windows starting at 0.30s with 0.25s guard gaps
+    let cue_len_ms = 2750
+    let cue_stride_ms = 3000
+    let now_ms = (frame_idx * 1000 + cfg.fps / 2) / cfg.fps
+    let cue_id = if now_ms >= 300 { (now_ms - 300) / cue_stride_ms } else { -1 }
+    let c_start = if cue_id >= 0 { 300 + cue_id * cue_stride_ms } else { 0 }
+    let c_end = if cue_id >= 0 { c_start + cue_len_ms } else { 0 }
+    let active = if cue_id >= 0 && now_ms >= c_start && now_ms < c_end && c_end <= (cfg.duration_s * 1000.0).to_i32() { 1 } else { 0 }
+
+    out.frame_idx = frame_idx
+    out.shot_id = shot_id
+    out.beat_idx = beat_idx
+    out.style_mode = smode
+    out.caption_active = active
+    out.caption_cue_id = if active == 1 { cue_id } else { -1 }
+    out.caption_start_ms = c_start
+    out.caption_end_ms = c_end
+    out.time_s = t
+    out.beat_phase = beat_phase
+    out.beat_energy = beat_energy
+    out.cam_x = cam_x
+    out.cam_y = cam_y
+    out.cam_z = cam_z
+    out.cam_yaw = cam_yaw
+    out.guard_target = if cfg.style_id == 3 { 92.0 } else { 91.0 }
+    0
+}
+
+@export("tf_factory_eval_frame")
+pub fn factory_eval_frame(cfg: FactoryConfig, frame_idx: i32, mut out: FactoryFrameState) -> i32 {
+    factory_eval_frame_impl(cfg, frame_idx, mut out)
+}
+
+/// Full closed-loop Blood tick: evaluates timeline + DSP beat + 3D wet lighting + OKLab clamp + learner step.
+/// Returns updated learner scalar loss.
+@export("tf_factory_closed_loop_tick")
+pub fn factory_closed_loop_tick(
+    cfg: FactoryConfig,
+    frame_idx: i32,
+    mut frame_out: FactoryFrameState,
+    mut learner: StyleLearner,
+    mut rgb_preview: [f64]
+) -> f64 {
+    if rgb_preview.len() != 3 { return -1.0 }
+    if factory_eval_frame_impl(cfg, frame_idx, mut frame_out) != 0 { return -1.0 }
+
+    let wet_rgb: Vec<f64> = [0.0, 0.0, 0.0]
+    let _ = wet_specular_impl(mut wet_rgb, frame_out.cam_z - 12.0, 0.35, 0.22, frame_out.beat_energy, frame_out.time_s)
+    let _ = clamp_chroma_rgb_impl(wet_rgb[0], wet_rgb[1], wet_rgb[2], cfg.max_oklab_c, mut rgb_preview)
+
+    let target: Vec<f64> = [
+        1.08 + 0.06 * frame_out.beat_energy,
+        1.16,
+        std.f64.clamp(cfg.max_oklab_c, 0.06, 0.145),
+        0.032,
+        0.58,
+        std.f64.clamp((cfg.bpm - 60.0) / 120.0, 0.10, 1.00)
+    ]
+    learner_step_impl(mut learner, target, 0.15)
+}
+
+test "factory plans gapless downbeat shots and runs closed-loop tick" {
+    let cfg = FactoryConfig { style_id: 0, fps: 24, duration_s: 12.0, bpm: 132.0, max_oklab_c: 0.135 }
+    let shots: Vec<i32> = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    let n = factory_plan_shots(cfg, mut shots)
+    assert n >= 3 && n <= 4
+    assert shots[0] == 0
+    assert shots[(n - 1).to_u64() * 4u64 + 1u64] == 288
+    for i in 1..n {
+        let prev_end = shots[(i - 1).to_u64() * 4u64 + 1u64]
+        let cur_start = shots[i.to_u64() * 4u64]
+        assert prev_end == cur_start
+    }
+
+    let st = FactoryFrameState {}
+    let lrn = StyleLearner {}
+    let rgb: Vec<f64> = [0.0, 0.0, 0.0]
+    let loss = factory_closed_loop_tick(cfg, 12, mut st, mut lrn, mut rgb)
+    assert loss >= 0.0 && loss.is_finite()
+    assert st.caption_active == 1 && st.caption_cue_id == 0
+    assert lrn.steps == 1
+}

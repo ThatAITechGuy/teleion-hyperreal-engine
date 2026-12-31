@@ -1,0 +1,18 @@
+{
+  "schema_version": "teleion.blood_optics_v2_build.v1",
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "emit": "cdylib",
+  "opt_level": "2",
+  "modules": [
+    "monolith_atmosphere.blood",
+    "optics_post_ar.blood"
+  ],
+  "wasm_file": "build/blood_optics_v2.wasm",
+  "header_file": "build/blood_optics_v2.h",
+  "wasm_bytes": 40051,
+  "wasm_sha256": "83179dd7e1e9e111378a0e2bbd0eba44212c5926a89dc198a1de4adface64c0a",
+  "check_summary": "ok: check",
+  "test_summary": "ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0",
+  "lint_summary": "ok: 0 lint findings"
+}

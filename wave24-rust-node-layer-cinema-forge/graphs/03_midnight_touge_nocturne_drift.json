@@ -1,0 +1,153 @@
+{
+  "schema": "teleion.rust.nodegraph.v1",
+  "name": "03 · Midnight Touge Nocturne Drift",
+  "description": "35mm nocturnal asphalt and headlight cinema grade: deep slate-cyan shadows, warm halogen highlights, parallel anamorphic streak + halation vs wet-asphalt micro-contrast, restrained film grain, and hard OKLab anti-neon clamp.",
+  "version": "1.0.0",
+  "recommended_aspect": "16:9",
+  "composition": "in_src >> crop >> agx >> kodak_night >> ((anamorphic >> halation // guided_detail >> micro_leadr) | blend_nocturne) >> chroma_edge >> grain >> vignette >> chroma_clamp",
+  "nodes": [
+    {
+      "id": "in_src",
+      "kind": "InputSource",
+      "x": 60,
+      "y": 240,
+      "params": {
+        "exposure_gain": 1.0
+      }
+    },
+    {
+      "id": "crop",
+      "kind": "SmartAspectCrop",
+      "x": 300,
+      "y": 240,
+      "params": {
+        "aspect": "preserve",
+        "cx": 0.5,
+        "cy": 0.52,
+        "zoom_start": 1.0,
+        "zoom_end": 1.09,
+        "pan_x_start": -0.02,
+        "pan_x_end": 0.02,
+        "pan_y_start": 0.0,
+        "pan_y_end": 0.0
+      }
+    },
+    {
+      "id": "agx",
+      "kind": "AgxToneMap",
+      "x": 540,
+      "y": 240,
+      "params": {
+        "exposure_ev": -0.04,
+        "blend": 0.62
+      }
+    },
+    {
+      "id": "kodak_night",
+      "kind": "Kodak2383PrintLut",
+      "x": 780,
+      "y": 240,
+      "params": {
+        "strength": 0.86,
+        "warmth": 0.74,
+        "shadow_cyan": 0.96,
+        "contrast": 1.16
+      }
+    },
+    {
+      "id": "anamorphic",
+      "kind": "AnamorphicStreak",
+      "x": 1060,
+      "y": 140,
+      "params": {
+        "threshold": 0.78,
+        "strength": 0.24,
+        "radius_x": 46
+      }
+    },
+    {
+      "id": "halation",
+      "kind": "FilmHalation",
+      "x": 1320,
+      "y": 140,
+      "params": {
+        "threshold": 0.72,
+        "strength": 0.34,
+        "radius": 12
+      }
+    },
+    {
+      "id": "guided_detail",
+      "kind": "GuidedDetailRestore",
+      "x": 1060,
+      "y": 340,
+      "params": {
+        "radius": 6,
+        "eps": 0.016,
+        "boost": 0.40
+      }
+    },
+    {
+      "id": "micro_leadr",
+      "kind": "MicroContrastLEADR",
+      "x": 1320,
+      "y": 340,
+      "params": {
+        "fine_radius": 2,
+        "coarse_radius": 11,
+        "fine_boost": 0.26,
+        "coarse_boost": 0.16,
+        "shadow_protect": 0.14,
+        "highlight_protect": 0.84
+      }
+    },
+    {
+      "id": "blend_nocturne",
+      "kind": "BlendLayer",
+      "x": 1580,
+      "y": 240,
+      "params": {
+        "mode": "normal",
+        "opacity": 0.42
+      }
+    },
+    {
+      "id": "chroma_edge",
+      "kind": "ChromaticMicroEdge",
+      "x": 1820,
+      "y": 240,
+      "params": {
+        "shift_px": 0.85
+      }
+    },
+    {
+      "id": "grain",
+      "kind": "FilmGrain35mm",
+      "x": 2060,
+      "y": 240,
+      "params": {
+        "amount": 0.025,
+        "seed_offset": 8600
+      }
+    },
+    {
+      "id": "vignette",
+      "kind": "VignetteOptics",
+      "x": 2300,
+      "y": 240,
+      "params": {
+        "strength": 0.20
+      }
+    },
+    {
+      "id": "chroma_clamp",
+      "kind": "OklabChromaClamp",
+      "x": 2540,
+      "y": 240,
+      "params": {
+        "soft_cap": 0.118,
+        "hard_cap": 0.142
+      }
+    }
+  ]
+}

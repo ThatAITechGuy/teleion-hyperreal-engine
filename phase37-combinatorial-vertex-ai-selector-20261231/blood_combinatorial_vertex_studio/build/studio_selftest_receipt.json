@@ -1,0 +1,78 @@
+{
+  "self_test_ok": true,
+  "chrome_launched": false,
+  "html_checks": {
+    "zero_external_cdns": true,
+    "zero_backdrop_filter": true,
+    "zero_home_leaks": true,
+    "uses_cinema_core_v3_optics": true,
+    "uses_blood_vertex_ai_wasm": true,
+    "has_2d_blueprint_canvas": true,
+    "has_all_10_live_controls": true,
+    "exposes_studio_test_api": true
+  },
+  "server_self_test": {
+    "self_test_ok": true,
+    "port": 55132,
+    "request_queue_size": 128,
+    "wasm_mime_and_magic_ok": true,
+    "http_206_verified": 7,
+    "http_206_tested": 7,
+    "mounts_ready": {
+      "/three": true,
+      "/core": true,
+      "/optics": true,
+      "/pbr": true,
+      "/hdr_math": true
+    },
+    "favicon_204": true,
+    "traversal_blocked": true
+  },
+  "wasm_self_test_ok": true,
+  "python_stl_audits": [
+    {
+      "file": "D1_cantilevered_pavilion.stl",
+      "bytes": 89684,
+      "tris": 1792,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "volume_cm3": 85.27,
+      "min_z_mm": 0.0,
+      "watertight_ok": true
+    },
+    {
+      "file": "D2_artdeco_fluted_spire.stl",
+      "bytes": 89684,
+      "tris": 1792,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "volume_cm3": 91.2,
+      "min_z_mm": 0.0,
+      "watertight_ok": true
+    },
+    {
+      "file": "D3_biomorphic_acoustic_shell.stl",
+      "bytes": 89684,
+      "tris": 1792,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "volume_cm3": 60.71,
+      "min_z_mm": 0.0,
+      "watertight_ok": true
+    },
+    {
+      "file": "D4_aerospace_faceted_nacelle.stl",
+      "bytes": 89684,
+      "tris": 1792,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "volume_cm3": 84.56,
+      "min_z_mm": 0.0,
+      "watertight_ok": true
+    }
+  ],
+  "critics_ready": {
+    "guard_v2_ready": true,
+    "guard_v3_ready": true
+  }
+}

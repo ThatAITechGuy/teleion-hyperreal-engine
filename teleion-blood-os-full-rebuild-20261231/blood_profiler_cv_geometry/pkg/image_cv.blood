@@ -1,0 +1,751 @@
+// Wave 34B — Pure-Blood Computer Vision & Image Processing Engine
+// Canny Edge Detector (Gaussian + Sobel + NMS + Hysteresis), Tile-Based CLAHE,
+// 64-bit Perceptual dHash + Hamming, Windowed SSIM & PSNR, Block/LK Optical Flow,
+// and Iterative Cooley-Tukey Radix-2 2D FFT 1/f^beta Radial Spectral Slope Analyzer.
+namespace blood_profiler_cv_geometry
+
+/// Image fidelity metrics (32 bytes <= 64 B -> @derive(Copy)).
+@repr(C)
+@derive(Copy)
+pub struct ImageFidelityMetrics {
+    pub ssim: f64,
+    pub psnr_db: f64,
+    pub mse: f64,
+    pub mae: f64,
+}
+
+/// Radix-2 2D FFT spectral slope metrics (32 bytes <= 64 B -> @derive(Copy)).
+@repr(C)
+@derive(Copy)
+pub struct SpectralSlopeMetrics {
+    pub beta: f64,
+    pub r_squared: f64,
+    pub dc_power: f64,
+    pub high_freq_ratio: f64,
+}
+
+priv fn rgba_lum(rgba: [u8], idx_px: u64) -> f64 {
+    let o = idx_px * 4u64
+    0.2126 * rgba[o + 0u64].to_f64() + 0.7152 * rgba[o + 1u64].to_f64() + 0.0722 * rgba[o + 2u64].to_f64()
+}
+
+// ============================================================================
+// 1. 64-Bit Perceptual dHash + Hamming Distance
+// ============================================================================
+
+pub fn cv_dhash64_impl(rgba: [u8], w: i32, h: i32) -> u64 {
+    if w <= 0 || h <= 0 { return 0u64 }
+    let need = w.to_u64() * h.to_u64() * 4u64
+    if rgba.len() < need { return 0u64 }
+
+    let grid: [f64; 72] = [0.0; 72]
+    for gy in 0i32..8i32 {
+        let y0 = (gy * h) / 8
+        let y1_raw = ((gy + 1) * h) / 8
+        let y1 = if y1_raw > y0 { y1_raw } else { y0 + 1 }
+        for gx in 0i32..9i32 {
+            let x0 = (gx * w) / 9
+            let x1_raw = ((gx + 1) * w) / 9
+            let x1 = if x1_raw > x0 { x1_raw } else { x0 + 1 }
+            let sum: f64 = 0.0
+            let cnt: i32 = 0
+            for y in y0..y1 {
+                let yy = if y >= h { h - 1 } else { y }
+                for x in x0..x1 {
+                    let xx = if x >= w { w - 1 } else { x }
+                    sum += rgba_lum(rgba, yy.to_u64() * w.to_u64() + xx.to_u64())
+                    cnt += 1
+                }
+            }
+            grid[(gy * 9 + gx).to_u64()] = if cnt > 0 { sum / cnt.to_f64() } else { 0.0 }
+        }
+    }
+
+    let hash: u64 = 0u64
+    let bit: u64 = 0u64
+    for gy in 0i32..8i32 {
+        for gx in 0i32..8i32 {
+            let l = grid[(gy * 9 + gx).to_u64()]
+            let r = grid[(gy * 9 + gx + 1).to_u64()]
+            if l > r {
+                hash = hash | (1u64 << bit)
+            }
+            bit += 1u64
+        }
+    }
+    hash
+}
+
+pub fn cv_hamming64_impl(a: u64, b: u64) -> i32 {
+    let x = a ^ b
+    let c: i32 = 0
+    for i in 0u64..64u64 {
+        if ((x >> i) & 1u64) != 0u64 {
+            c += 1
+        }
+    }
+    c
+}
+
+// ============================================================================
+// 2. Exact Windowed 8x8 SSIM & PSNR Fidelity Metrics
+// ============================================================================
+
+pub fn cv_ssim_psnr_impl(rgba_a: [u8], rgba_b: [u8], w: i32, h: i32, mut out_m: ImageFidelityMetrics) -> i32 {
+    out_m.ssim = 0.0
+    out_m.psnr_db = 0.0
+    out_m.mse = 0.0
+    out_m.mae = 0.0
+    if w <= 0 || h <= 0 { return -1 }
+    let n_px = w.to_u64() * h.to_u64()
+    if rgba_a.len() < n_px * 4u64 || rgba_b.len() < n_px * 4u64 { return -2 }
+
+    let se: f64 = 0.0
+    let ae: f64 = 0.0
+    for i in 0u64..n_px {
+        let o = i * 4u64
+        for ch in 0u64..3u64 {
+            let d = rgba_a[o + ch].to_f64() - rgba_b[o + ch].to_f64()
+            se += d * d
+            ae += std.f64.abs(d)
+        }
+    }
+    let denom = (n_px * 3u64).to_f64()
+    let mse = se / denom
+    let mae = ae / denom
+    let psnr = if mse <= 1e-12 { 100.0 } else { 10.0 * std.f64.log10((255.0 * 255.0) / mse) }
+
+    // Windowed 8x8 luminance SSIM (non-overlapping stride 8, fallback full image if < 8)
+    let c1 = (0.01 * 255.0) * (0.01 * 255.0)
+    let c2 = (0.03 * 255.0) * (0.03 * 255.0)
+    let win = if w >= 8 && h >= 8 { 8 } else { if w < h { w } else { h } }
+    let ssim_sum: f64 = 0.0
+    let win_cnt: i32 = 0
+    let wy: i32 = 0
+    while wy + win <= h {
+        let wx: i32 = 0
+        while wx + win <= w {
+            let sa: f64 = 0.0
+            let sb: f64 = 0.0
+            let wn = (win * win).to_f64()
+            for dy in 0i32..win {
+                for dx in 0i32..win {
+                    let idx = (wy + dy).to_u64() * w.to_u64() + (wx + dx).to_u64()
+                    sa += rgba_lum(rgba_a, idx)
+                    sb += rgba_lum(rgba_b, idx)
+                }
+            }
+            let ma = sa / wn
+            let mb = sb / wn
+            let va: f64 = 0.0
+            let vb: f64 = 0.0
+            let cov: f64 = 0.0
+            for dy in 0i32..win {
+                for dx in 0i32..win {
+                    let idx = (wy + dy).to_u64() * w.to_u64() + (wx + dx).to_u64()
+                    let da = rgba_lum(rgba_a, idx) - ma
+                    let db = rgba_lum(rgba_b, idx) - mb
+                    va += da * da
+                    vb += db * db
+                    cov += da * db
+                }
+            }
+            let inv_n = if wn > 1.0 { 1.0 / (wn - 1.0) } else { 1.0 }
+            va *= inv_n
+            vb *= inv_n
+            cov *= inv_n
+            let num = (2.0 * ma * mb + c1) * (2.0 * cov + c2)
+            let den = (ma * ma + mb * mb + c1) * (va + vb + c2)
+            ssim_sum += num / std.f64.max(1e-12, den)
+            win_cnt += 1
+            wx += win
+        }
+        wy += win
+    }
+
+    out_m.ssim = if win_cnt > 0 { ssim_sum / win_cnt.to_f64() } else { 1.0 }
+    out_m.psnr_db = psnr
+    out_m.mse = mse
+    out_m.mae = mae
+    0
+}
+
+// ============================================================================
+// 3. Full 4-Stage Canny Edge Detector (Gaussian + Sobel + NMS + Hysteresis)
+//    scratch needs >= 3 * w * h f64 elements (blur, mag, dir)
+// ============================================================================
+
+pub fn cv_canny_impl(
+    rgba: [u8],
+    w: i32,
+    h: i32,
+    low_t: f64,
+    high_t: f64,
+    mut scratch: [f64],
+    mut out_edges: [u8],
+) -> i32 {
+    if w < 5 || h < 5 { return -1 }
+    let n_px = w.to_u64() * h.to_u64()
+    if rgba.len() < n_px * 4u64 || out_edges.len() < n_px || scratch.len() < n_px * 3u64 { return -2 }
+
+    let off_blur = 0u64
+    let off_mag = n_px
+    let off_dir = n_px * 2u64
+    let wu = w.to_u64()
+
+    // Stage 1a: Horizontal 5-tap Gaussian [1,4,6,4,1]/16 into off_mag temporarily
+    for y in 0i32..h {
+        let row = y.to_u64() * wu
+        for x in 0i32..w {
+            let xm2 = if x >= 2 { x - 2 } else { 0 }
+            let xm1 = if x >= 1 { x - 1 } else { 0 }
+            let xp1 = if x + 1 < w { x + 1 } else { w - 1 }
+            let xp2 = if x + 2 < w { x + 2 } else { w - 1 }
+            let v = (rgba_lum(rgba, row + xm2.to_u64())
+                + 4.0 * rgba_lum(rgba, row + xm1.to_u64())
+                + 6.0 * rgba_lum(rgba, row + x.to_u64())
+                + 4.0 * rgba_lum(rgba, row + xp1.to_u64())
+                + rgba_lum(rgba, row + xp2.to_u64())) / 16.0
+            scratch[off_mag + row + x.to_u64()] = v
+        }
+    }
+    // Stage 1b: Vertical 5-tap Gaussian into off_blur
+    for y in 0i32..h {
+        let ym2 = (if y >= 2 { y - 2 } else { 0 }).to_u64() * wu
+        let ym1 = (if y >= 1 { y - 1 } else { 0 }).to_u64() * wu
+        let y0 = y.to_u64() * wu
+        let yp1 = (if y + 1 < h { y + 1 } else { h - 1 }).to_u64() * wu
+        let yp2 = (if y + 2 < h { y + 2 } else { h - 1 }).to_u64() * wu
+        for x in 0i32..w {
+            let xu = x.to_u64()
+            let v = (scratch[off_mag + ym2 + xu]
+                + 4.0 * scratch[off_mag + ym1 + xu]
+                + 6.0 * scratch[off_mag + y0 + xu]
+                + 4.0 * scratch[off_mag + yp1 + xu]
+                + scratch[off_mag + yp2 + xu]) / 16.0
+            scratch[off_blur + y0 + xu] = v
+        }
+    }
+
+    // Stage 2: Sobel gradients + 4-sector direction quantization
+    for i in 0u64..n_px {
+        scratch[off_mag + i] = 0.0
+        scratch[off_dir + i] = 0.0
+        out_edges[i] = 0u8
+    }
+    for y in 1i32..(h - 1) {
+        let rm1 = (y - 1).to_u64() * wu
+        let r0 = y.to_u64() * wu
+        let rp1 = (y + 1).to_u64() * wu
+        for x in 1i32..(w - 1) {
+            let xu = x.to_u64()
+            let tl = scratch[off_blur + rm1 + xu - 1u64]
+            let tc = scratch[off_blur + rm1 + xu]
+            let tr = scratch[off_blur + rm1 + xu + 1u64]
+            let ml = scratch[off_blur + r0 + xu - 1u64]
+            let mr = scratch[off_blur + r0 + xu + 1u64]
+            let bl = scratch[off_blur + rp1 + xu - 1u64]
+            let bc = scratch[off_blur + rp1 + xu]
+            let br = scratch[off_blur + rp1 + xu + 1u64]
+            let gx = (-tl + tr - 2.0 * ml + 2.0 * mr - bl + br)
+            let gy = (-tl - 2.0 * tc - tr + bl + 2.0 * bc + br)
+            scratch[off_mag + r0 + xu] = std.f64.hypot(gx, gy)
+
+            let ang = std.f64.atan2(gy, gx) * (180.0 / 3.141592653589793)
+            let a = if ang < 0.0 { ang + 180.0 } else { ang }
+            let sec: f64 = if a < 22.5 || a >= 157.5 {
+                0.0
+            } else if a < 67.5 {
+                1.0
+            } else if a < 112.5 {
+                2.0
+            } else {
+                3.0
+            }
+            scratch[off_dir + r0 + xu] = sec
+        }
+    }
+
+    // Stage 3: Non-Maximum Suppression + Dual Threshold
+    for y in 1i32..(h - 1) {
+        let rm1 = (y - 1).to_u64() * wu
+        let r0 = y.to_u64() * wu
+        let rp1 = (y + 1).to_u64() * wu
+        for x in 1i32..(w - 1) {
+            let xu = x.to_u64()
+            let m = scratch[off_mag + r0 + xu]
+            if m < low_t { continue }
+            let sec = scratch[off_dir + r0 + xu].to_i32()
+            let n1: f64 = 0.0
+            let n2: f64 = 0.0
+            if sec == 0 {
+                n1 = scratch[off_mag + r0 + xu - 1u64]
+                n2 = scratch[off_mag + r0 + xu + 1u64]
+            } else if sec == 1 {
+                n1 = scratch[off_mag + rm1 + xu + 1u64]
+                n2 = scratch[off_mag + rp1 + xu - 1u64]
+            } else if sec == 2 {
+                n1 = scratch[off_mag + rm1 + xu]
+                n2 = scratch[off_mag + rp1 + xu]
+            } else {
+                n1 = scratch[off_mag + rm1 + xu - 1u64]
+                n2 = scratch[off_mag + rp1 + xu + 1u64]
+            }
+            if m >= n1 && m >= n2 {
+                out_edges[r0 + xu] = if m >= high_t { 255u8 } else { 128u8 }
+            }
+        }
+    }
+
+    // Stage 4: Iterative Hysteresis Edge Tracking (8-connected promotion of weak -> strong)
+    for _pass in 0i32..6i32 {
+        let changed: i32 = 0
+        for y in 1i32..(h - 1) {
+            let rm1 = (y - 1).to_u64() * wu
+            let r0 = y.to_u64() * wu
+            let rp1 = (y + 1).to_u64() * wu
+            for x in 1i32..(w - 1) {
+                let xu = x.to_u64()
+                if out_edges[r0 + xu] == 128u8 {
+                    let has_s = out_edges[rm1 + xu - 1u64] == 255u8
+                        || out_edges[rm1 + xu] == 255u8
+                        || out_edges[rm1 + xu + 1u64] == 255u8
+                        || out_edges[r0 + xu - 1u64] == 255u8
+                        || out_edges[r0 + xu + 1u64] == 255u8
+                        || out_edges[rp1 + xu - 1u64] == 255u8
+                        || out_edges[rp1 + xu] == 255u8
+                        || out_edges[rp1 + xu + 1u64] == 255u8
+                    if has_s {
+                        out_edges[r0 + xu] = 255u8
+                        changed += 1
+                    }
+                }
+            }
+        }
+        if changed == 0 { break }
+    }
+
+    let strong_cnt: i32 = 0
+    for i in 0u64..n_px {
+        if out_edges[i] == 255u8 {
+            strong_cnt += 1
+        } else {
+            out_edges[i] = 0u8
+        }
+    }
+    strong_cnt
+}
+
+// ============================================================================
+// 4. Tile-Based CLAHE (Contrast-Limited Adaptive Histogram Equalization)
+//    hist_buf needs >= grid_x * grid_y * 256 u32 elements
+// ============================================================================
+
+pub fn cv_clahe_impl(
+    rgba: [u8],
+    w: i32,
+    h: i32,
+    grid_x: i32,
+    grid_y: i32,
+    clip_limit: f64,
+    mut hist_buf: [u32],
+    mut out_rgba: [u8],
+) -> i32 {
+    if w <= 0 || h <= 0 || grid_x <= 0 || grid_y <= 0 { return -1 }
+    let n_px = w.to_u64() * h.to_u64()
+    let n_tiles = grid_x.to_u64() * grid_y.to_u64()
+    if rgba.len() < n_px * 4u64 || out_rgba.len() < n_px * 4u64 || hist_buf.len() < n_tiles * 256u64 { return -2 }
+
+    for i in 0u64..(n_tiles * 256u64) {
+        hist_buf[i] = 0u32
+    }
+    let tile_w = std.f64.max(1.0, w.to_f64() / grid_x.to_f64())
+    let tile_h = std.f64.max(1.0, h.to_f64() / grid_y.to_f64())
+
+    // Build per-tile luminance histograms
+    for ty in 0i32..grid_y {
+        let y0 = (ty * h) / grid_y
+        let y1 = ((ty + 1) * h) / grid_y
+        for tx in 0i32..grid_x {
+            let x0 = (tx * w) / grid_x
+            let x1 = ((tx + 1) * w) / grid_x
+            let t_off = (ty * grid_x + tx).to_u64() * 256u64
+            let t_px: u32 = 0u32
+            for y in y0..y1 {
+                for x in x0..x1 {
+                    let lv = std.f64.clamp(std.f64.round(rgba_lum(rgba, y.to_u64() * w.to_u64() + x.to_u64())), 0.0, 255.0).to_u64()
+                    hist_buf[t_off + lv] = hist_buf[t_off + lv] + 1u32
+                    t_px += 1u32
+                }
+            }
+            if t_px == 0u32 { continue }
+            let avg_bin = std.f64.max(1.0, t_px.to_f64() / 256.0)
+            let max_bin = std.f64.max(1.0, std.f64.round(clip_limit * avg_bin)).to_u32()
+            let excess: u32 = 0u32
+            for b in 0u64..256u64 {
+                if hist_buf[t_off + b] > max_bin {
+                    excess += hist_buf[t_off + b] - max_bin
+                    hist_buf[t_off + b] = max_bin
+                }
+            }
+            let add_each = excess / 256u32
+            let rem = excess % 256u32
+            for b in 0u64..256u64 {
+                hist_buf[t_off + b] = hist_buf[t_off + b] + add_each + (if b < rem.to_u64() { 1u32 } else { 0u32 })
+            }
+            // Convert clipped histogram into [0..255] LUT in-place
+            let cdf: u32 = 0u32
+            for b in 0u64..256u64 {
+                cdf += hist_buf[t_off + b]
+                let mapped = ((cdf.to_u64() * 255u64 + (t_px.to_u64() / 2u64)) / t_px.to_u64())
+                hist_buf[t_off + b] = if mapped > 255u64 { 255u32 } else { mapped.to_u32() }
+            }
+        }
+    }
+
+    // Bilinear tile LUT interpolation preserving RGB chroma ratios
+    for y in 0i32..h {
+        let fy = (y.to_f64() + 0.5) / tile_h - 0.5
+        let ty0 = std.f64.clamp(std.f64.floor(fy), 0.0, (grid_y - 1).to_f64()).to_i32()
+        let ty1 = if ty0 + 1 < grid_y { ty0 + 1 } else { grid_y - 1 }
+        let wy = std.f64.clamp(fy - ty0.to_f64(), 0.0, 1.0)
+        for x in 0i32..w {
+            let fx = (x.to_f64() + 0.5) / tile_w - 0.5
+            let tx0 = std.f64.clamp(std.f64.floor(fx), 0.0, (grid_x - 1).to_f64()).to_i32()
+            let tx1 = if tx0 + 1 < grid_x { tx0 + 1 } else { grid_x - 1 }
+            let wx = std.f64.clamp(fx - tx0.to_f64(), 0.0, 1.0)
+
+            let idx = y.to_u64() * w.to_u64() + x.to_u64()
+            let o = idx * 4u64
+            let lum = rgba_lum(rgba, idx)
+            let lv = std.f64.clamp(std.f64.round(lum), 0.0, 255.0).to_u64()
+
+            let v00 = hist_buf[(ty0 * grid_x + tx0).to_u64() * 256u64 + lv].to_f64()
+            let v10 = hist_buf[(ty0 * grid_x + tx1).to_u64() * 256u64 + lv].to_f64()
+            let v01 = hist_buf[(ty1 * grid_x + tx0).to_u64() * 256u64 + lv].to_f64()
+            let v11 = hist_buf[(ty1 * grid_x + tx1).to_u64() * 256u64 + lv].to_f64()
+            let top = v00 * (1.0 - wx) + v10 * wx
+            let bot = v01 * (1.0 - wx) + v11 * wx
+            let new_lum = top * (1.0 - wy) + bot * wy
+
+            let gain = if lum > 1.0 { std.f64.clamp(new_lum / lum, 0.25, 3.0) } else { 1.0 }
+            out_rgba[o + 0u64] = std.f64.clamp(std.f64.round(rgba[o + 0u64].to_f64() * gain), 0.0, 255.0).to_u8()
+            out_rgba[o + 1u64] = std.f64.clamp(std.f64.round(rgba[o + 1u64].to_f64() * gain), 0.0, 255.0).to_u8()
+            out_rgba[o + 2u64] = std.f64.clamp(std.f64.round(rgba[o + 2u64].to_f64() * gain), 0.0, 255.0).to_u8()
+            out_rgba[o + 3u64] = 255u8
+        }
+    }
+    0
+}
+
+// ============================================================================
+// 5. Block-Matching Dense Optical Flow (returns mean flow magnitude * 1000)
+//    out_flow receives [mean_dx, mean_dy, mean_mag, blocks_counted]
+// ============================================================================
+
+pub fn cv_optical_flow_impl(
+    rgba_a: [u8],
+    rgba_b: [u8],
+    w: i32,
+    h: i32,
+    block_sz: i32,
+    max_disp: i32,
+    mut out_flow: [f64],
+) -> i32 {
+    if w <= 0 || h <= 0 || block_sz < 4 || max_disp < 1 || out_flow.len() < 4u64 { return -1 }
+    let n_px = w.to_u64() * h.to_u64()
+    if rgba_a.len() < n_px * 4u64 || rgba_b.len() < n_px * 4u64 { return -2 }
+
+    let sum_dx: f64 = 0.0
+    let sum_dy: f64 = 0.0
+    let sum_mag: f64 = 0.0
+    let n_blk: i32 = 0
+    let wu = w.to_u64()
+
+    let by = max_disp
+    while by + block_sz + max_disp <= h {
+        let bx = max_disp
+        while bx + block_sz + max_disp <= w {
+            let best_sad: f64 = 1e18
+            let best_dx: i32 = 0
+            let best_dy: i32 = 0
+            let best_r2: i32 = 1000000
+            let stride: i32 = if block_sz > 12 { 2 } else { 1 }
+            for dy in (-max_disp)..(max_disp + 1) {
+                for dx in (-max_disp)..(max_disp + 1) {
+                    let sad: f64 = 0.0
+                    let sy: i32 = 0
+                    while sy < block_sz {
+                        let sx: i32 = 0
+                        while sx < block_sz {
+                            let ia = (by + sy).to_u64() * wu + (bx + sx).to_u64()
+                            let ib = (by + sy + dy).to_u64() * wu + (bx + sx + dx).to_u64()
+                            sad += std.f64.abs(rgba_lum(rgba_a, ia) - rgba_lum(rgba_b, ib))
+                            sx += stride
+                        }
+                        sy += stride
+                    }
+                    let r2 = dx * dx + dy * dy
+                    if sad < best_sad - 1e-9 || (std.f64.abs(sad - best_sad) <= 1e-9 && r2 < best_r2) {
+                        best_sad = sad
+                        best_dx = dx
+                        best_dy = dy
+                        best_r2 = r2
+                    }
+                }
+            }
+            sum_dx += best_dx.to_f64()
+            sum_dy += best_dy.to_f64()
+            sum_mag += std.f64.hypot(best_dx.to_f64(), best_dy.to_f64())
+            n_blk += 1
+            bx += block_sz
+        }
+        by += block_sz
+    }
+
+    let nf = if n_blk > 0 { n_blk.to_f64() } else { 1.0 }
+    out_flow[0u64] = sum_dx / nf
+    out_flow[1u64] = sum_dy / nf
+    out_flow[2u64] = sum_mag / nf
+    out_flow[3u64] = n_blk.to_f64()
+    n_blk
+}
+
+// ============================================================================
+// 6. Iterative Cooley-Tukey Radix-2 2D FFT -> 1/f^beta Radial Spectral Slope
+//    work_re, work_im need >= n_fft * n_fft f64 elements (n_fft power of 2, e.g. 64 or 128)
+// ============================================================================
+
+priv fn fft1d_radix2(mut re: [f64], mut im: [f64], offset: u64, stride: u64, n: u64) {
+    // Bit-reversal permutation
+    let j: u64 = 0u64
+    for i in 1u64..n {
+        let bit = n >> 1u64
+        while (j & bit) != 0u64 {
+            j = j ^ bit
+            bit = bit >> 1u64
+        }
+        j = j ^ bit
+        if i < j {
+            let ia = offset + i * stride
+            let jb = offset + j * stride
+            let tr = re[ia]; re[ia] = re[jb]; re[jb] = tr
+            let ti = im[ia]; im[ia] = im[jb]; im[jb] = ti
+        }
+    }
+    // Iterative butterfly stages
+    let len: u64 = 2u64
+    while len <= n {
+        let half = len >> 1u64
+        let ang_step = -6.283185307179586 / len.to_f64()
+        let i: u64 = 0u64
+        while i < n {
+            for k in 0u64..half {
+                let ang = ang_step * k.to_f64()
+                let wr = std.f64.cos(ang)
+                let wi = std.f64.sin(ang)
+                let idx_u = offset + (i + k) * stride
+                let idx_v = offset + (i + k + half) * stride
+                let ur = re[idx_u]
+                let ui = im[idx_u]
+                let vr = re[idx_v] * wr - im[idx_v] * wi
+                let vi = re[idx_v] * wi + im[idx_v] * wr
+                re[idx_u] = ur + vr
+                im[idx_u] = ui + vi
+                re[idx_v] = ur - vr
+                im[idx_v] = ui - vi
+            }
+            i += len
+        }
+        len = len << 1u64
+    }
+}
+
+pub fn cv_fft_spectral_slope_impl(
+    rgba: [u8],
+    w: i32,
+    h: i32,
+    n_fft: i32,
+    mut work_re: [f64],
+    mut work_im: [f64],
+    mut out_spec: SpectralSlopeMetrics,
+) -> i32 {
+    out_spec.beta = 0.0
+    out_spec.r_squared = 0.0
+    out_spec.dc_power = 0.0
+    out_spec.high_freq_ratio = 0.0
+
+    if w <= 0 || h <= 0 || n_fft < 16 || (n_fft & (n_fft - 1)) != 0 { return -1 }
+    let nu = n_fft.to_u64()
+    if work_re.len() < nu * nu || work_im.len() < nu * nu || rgba.len() < w.to_u64() * h.to_u64() * 4u64 { return -2 }
+
+    // Resample luminance to n_fft x n_fft + zero-mean + 2D Hann window
+    let mean_l: f64 = 0.0
+    for y in 0i32..n_fft {
+        let sy = (y * h) / n_fft
+        for x in 0i32..n_fft {
+            let sx = (x * w) / n_fft
+            let lv = rgba_lum(rgba, sy.to_u64() * w.to_u64() + sx.to_u64()) / 255.0
+            work_re[y.to_u64() * nu + x.to_u64()] = lv
+            work_im[y.to_u64() * nu + x.to_u64()] = 0.0
+            mean_l += lv
+        }
+    }
+    mean_l /= (nu * nu).to_f64()
+
+    let inv_nm1 = 6.283185307179586 / (n_fft - 1).to_f64()
+    for y in 0i32..n_fft {
+        let wy = 0.5 * (1.0 - std.f64.cos(inv_nm1 * y.to_f64()))
+        for x in 0i32..n_fft {
+            let wx = 0.5 * (1.0 - std.f64.cos(inv_nm1 * x.to_f64()))
+            let idx = y.to_u64() * nu + x.to_u64()
+            work_re[idx] = (work_re[idx] - mean_l) * wx * wy
+        }
+    }
+
+    // 2D Radix-2 FFT: rows then columns
+    for y in 0u64..nu {
+        fft1d_radix2(mut work_re, mut work_im, y * nu, 1u64, nu)
+    }
+    for x in 0u64..nu {
+        fft1d_radix2(mut work_re, mut work_im, x, nu, nu)
+    }
+
+    let half = n_fft / 2
+    let rad_sum: [f64; 128] = [0.0; 128]
+    let rad_cnt: [i32; 128] = [0; 128]
+    let dc_p = work_re[0u64] * work_re[0u64] + work_im[0u64] * work_im[0u64]
+    let total_p: f64 = 0.0
+    let high_p: f64 = 0.0
+    let hi_cut = (half / 3).to_f64()
+
+    for y in 0i32..n_fft {
+        let fy = if y <= half { y } else { y - n_fft }
+        for x in 0i32..n_fft {
+            let fx = if x <= half { x } else { x - n_fft }
+            let r = std.f64.hypot(fx.to_f64(), fy.to_f64())
+            let bi = std.f64.round(r).to_i32()
+            let idx = y.to_u64() * nu + x.to_u64()
+            let p = work_re[idx] * work_re[idx] + work_im[idx] * work_im[idx]
+            if bi >= 1 && bi < half && bi < 128 {
+                rad_sum[bi.to_u64()] += p
+                rad_cnt[bi.to_u64()] += 1
+                total_p += p
+                if r >= hi_cut { high_p += p }
+            }
+        }
+    }
+
+    // OLS fit of log(P(f)) = a - beta * log(f) across f in [2 .. half*3/4]
+    let f_hi = (half * 3) / 4
+    let sx: f64 = 0.0
+    let sy: f64 = 0.0
+    let sxx: f64 = 0.0
+    let sxy: f64 = 0.0
+    let syy: f64 = 0.0
+    let n_pts: i32 = 0
+    for f in 2i32..f_hi {
+        if f < 128 && rad_cnt[f.to_u64()] > 0 {
+            let avg_p = rad_sum[f.to_u64()] / rad_cnt[f.to_u64()].to_f64()
+            if avg_p > 1e-18 {
+                let lx = std.f64.ln(f.to_f64())
+                let ly = std.f64.ln(avg_p)
+                sx += lx; sy += ly; sxx += lx * lx; sxy += lx * ly; syy += ly * ly
+                n_pts += 1
+            }
+        }
+    }
+    if n_pts >= 3 {
+        let nf = n_pts.to_f64()
+        let var_x = nf * sxx - sx * sx
+        let var_y = nf * syy - sy * sy
+        let cov_xy = nf * sxy - sx * sy
+        let slope = if std.f64.abs(var_x) > 1e-12 { cov_xy / var_x } else { 0.0 }
+        let r2 = if var_x * var_y > 1e-18 { (cov_xy * cov_xy) / (var_x * var_y) } else { 0.0 }
+        out_spec.beta = -slope
+        out_spec.r_squared = std.f64.clamp(r2, 0.0, 1.0)
+    }
+    out_spec.dc_power = dc_p
+    out_spec.high_freq_ratio = if total_p > 1e-12 { high_p / total_p } else { 0.0 }
+    0
+}
+
+// ============================================================================
+// Thin @export("bpcg_*") Zero-Import WebAssembly ABI Surface (Image CV)
+// ============================================================================
+
+@export("bpcg_cv_dhash64")
+pub fn bpcg_cv_dhash64(rgba: [u8], w: i32, h: i32) -> u64 {
+    cv_dhash64_impl(rgba, w, h)
+}
+
+@export("bpcg_cv_hamming64")
+pub fn bpcg_cv_hamming64(a: u64, b: u64) -> i32 {
+    cv_hamming64_impl(a, b)
+}
+
+@export("bpcg_cv_ssim_psnr")
+pub fn bpcg_cv_ssim_psnr(rgba_a: [u8], rgba_b: [u8], w: i32, h: i32, mut out_m: ImageFidelityMetrics) -> i32 {
+    cv_ssim_psnr_impl(rgba_a, rgba_b, w, h, mut out_m)
+}
+
+@export("bpcg_cv_canny")
+pub fn bpcg_cv_canny(rgba: [u8], w: i32, h: i32, low_t: f64, high_t: f64, mut scratch: [f64], mut out_edges: [u8]) -> i32 {
+    cv_canny_impl(rgba, w, h, low_t, high_t, mut scratch, mut out_edges)
+}
+
+@export("bpcg_cv_clahe")
+pub fn bpcg_cv_clahe(rgba: [u8], w: i32, h: i32, grid_x: i32, grid_y: i32, clip_limit: f64, mut hist_buf: [u32], mut out_rgba: [u8]) -> i32 {
+    cv_clahe_impl(rgba, w, h, grid_x, grid_y, clip_limit, mut hist_buf, mut out_rgba)
+}
+
+@export("bpcg_cv_optical_flow")
+pub fn bpcg_cv_optical_flow(rgba_a: [u8], rgba_b: [u8], w: i32, h: i32, block_sz: i32, max_disp: i32, mut out_flow: [f64]) -> i32 {
+    cv_optical_flow_impl(rgba_a, rgba_b, w, h, block_sz, max_disp, mut out_flow)
+}
+
+@export("bpcg_cv_fft_spectral_slope")
+pub fn bpcg_cv_fft_spectral_slope(rgba: [u8], w: i32, h: i32, n_fft: i32, mut work_re: [f64], mut work_im: [f64], mut out_spec: SpectralSlopeMetrics) -> i32 {
+    cv_fft_spectral_slope_impl(rgba, w, h, n_fft, mut work_re, mut work_im, mut out_spec)
+}
+
+test "cv dhash ssim psnr canny clahe flow and radix2 fft" {
+    // 16x16 synthetic stepped edge + gradient test tile
+    let img_a: [u8; 1024] = [0u8; 1024]
+    let img_b: [u8; 1024] = [0u8; 1024]
+    for y in 0i32..16i32 {
+        for x in 0i32..16i32 {
+            let o = (y * 16 + x).to_u64() * 4u64
+            let va: u8 = if x < 6 { (30 + y * 2).to_u8() } else { (210 + y).to_u8() }
+            let vb: u8 = if x < 8 { (30 + y * 2).to_u8() } else { (210 + y).to_u8() }
+            img_a[o] = va; img_a[o + 1u64] = va; img_a[o + 2u64] = va; img_a[o + 3u64] = 255u8
+            img_b[o] = vb; img_b[o + 1u64] = vb; img_b[o + 2u64] = vb; img_b[o + 3u64] = 255u8
+        }
+    }
+    let h1 = cv_dhash64_impl(img_a, 16, 16)
+    let h2 = cv_dhash64_impl(img_a, 16, 16)
+    assert h1 == h2 && cv_hamming64_impl(h1, h2) == 0
+
+    let fm = ImageFidelityMetrics { ssim: 0.0, psnr_db: 0.0, mse: 0.0, mae: 0.0 }
+    assert cv_ssim_psnr_impl(img_a, img_a, 16, 16, mut fm) == 0
+    assert fm.ssim > 0.9999 && fm.psnr_db >= 99.9
+
+    let scratch: [f64; 768] = [0.0; 768]
+    let edges: [u8; 256] = [0u8; 256]
+    let ec = cv_canny_impl(img_a, 16, 16, 30.0, 90.0, mut scratch, mut edges)
+    assert ec >= 8
+
+    let hist: [u32; 1024] = [0u32; 1024]
+    let clahe_out: [u8; 1024] = [0u8; 1024]
+    assert cv_clahe_impl(img_a, 16, 16, 2, 2, 2.5, mut hist, mut clahe_out) == 0
+
+    let flow: [f64; 4] = [0.0; 4]
+    assert cv_optical_flow_impl(img_a, img_b, 16, 16, 6, 3, mut flow) > 0
+    assert flow[0u64] > 0.5
+
+    let re_w: [f64; 256] = [0.0; 256]
+    let im_w: [f64; 256] = [0.0; 256]
+    let sm = SpectralSlopeMetrics { beta: 0.0, r_squared: 0.0, dc_power: 0.0, high_freq_ratio: 0.0 }
+    assert cv_fft_spectral_slope_impl(img_a, 16, 16, 16, mut re_w, mut im_w, mut sm) == 0
+    assert sm.beta.is_finite()
+}

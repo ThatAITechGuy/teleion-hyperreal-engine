@@ -1,0 +1,3806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TELEION RUST FORGE · Node-Layer Cinema Studio</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>
+  :root {
+    --bg-chassis: #0c0e11;
+    --bg-surface: #12151a;
+    --bg-panel: #171b22;
+    --bg-well: #1e232c;
+    --bg-elevated: #232934;
+    --border-hairline: rgba(236, 232, 222, 0.085);
+    --border-strong: rgba(236, 232, 222, 0.16);
+    --border-brass: rgba(212, 168, 83, 0.45);
+    --ivory: #ece8de;
+    --ivory-dim: #c9c4b8;
+    --pewter: #939da8;
+    --slate: #646e7a;
+    --brass: #d4a853;
+    --brass-soft: rgba(212, 168, 83, 0.14);
+    --brass-glow: rgba(212, 168, 83, 0.32);
+    --jade: #5fb887;
+    --jade-soft: rgba(95, 184, 135, 0.14);
+    --amber: #d99b4e;
+    --amber-soft: rgba(217, 155, 78, 0.14);
+    --vermilion: #d16058;
+    --vermilion-soft: rgba(209, 96, 88, 0.14);
+    --steel: #6d8fb0;
+    --steel-soft: rgba(109, 143, 176, 0.15);
+    --font-sans: "SF Pro Display", "Helvetica Neue", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --transition: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-chassis);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Header Bar */
+  .studio-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(12, 14, 17, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 22px;
+    flex-wrap: wrap;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory);
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--pewter);
+    font-family: var(--font-mono);
+  }
+
+  .status-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    white-space: nowrap;
+  }
+
+  .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--slate);
+    flex-shrink: 0;
+  }
+
+  .pill.ok {
+    border-color: rgba(95, 184, 135, 0.35);
+    background: var(--jade-soft);
+    color: #b9e6cc;
+  }
+  .pill.ok .pill-dot { background: var(--jade); box-shadow: 0 0 6px var(--jade); }
+
+  .pill.brass {
+    border-color: var(--border-brass);
+    background: var(--brass-soft);
+    color: #ebd094;
+  }
+  .pill.brass .pill-dot { background: var(--brass); box-shadow: 0 0 6px var(--brass); }
+
+  .pill.warn {
+    border-color: rgba(217, 155, 78, 0.4);
+    background: var(--amber-soft);
+    color: #f0ca96;
+  }
+  .pill.warn .pill-dot { background: var(--amber); }
+
+  .pill.err {
+    border-color: rgba(209, 96, 88, 0.45);
+    background: var(--vermilion-soft);
+    color: #f0aba6;
+  }
+  .pill.err .pill-dot { background: var(--vermilion); }
+
+  /* Tab Navigation */
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    border-top: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    gap: 12px;
+    overflow-x: auto;
+  }
+
+  .tab-list {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--pewter);
+    padding: 11px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: var(--ivory);
+    background: rgba(236, 232, 222, 0.03);
+  }
+
+  .tab-btn.active {
+    color: var(--brass);
+    border-bottom-color: var(--brass);
+    background: rgba(212, 168, 83, 0.05);
+  }
+
+  .tab-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+  }
+
+  /* Buttons & Inputs */
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-well);
+    color: var(--ivory);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-brass);
+    background: var(--bg-elevated);
+    color: #fff;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-brass {
+    background: var(--brass);
+    border-color: var(--brass);
+    color: #0c0e11;
+    font-weight: 700;
+  }
+
+  .btn-brass:hover:not(:disabled) {
+    background: #e1b864;
+    border-color: #e1b864;
+    color: #0c0e11;
+    box-shadow: 0 0 18px rgba(212, 168, 83, 0.28);
+  }
+
+  .btn-sm {
+    padding: 4px 9px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  select, input[type="text"], input[type="number"] {
+    background: var(--bg-well);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ivory);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+
+  select:focus, input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--brass);
+  }
+
+  /* Main Container */
+  .studio-main {
+    max-width: 1620px;
+    margin: 0 auto;
+    padding: 18px 22px 48px;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  /* Surface Panels */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: rgba(255, 255, 255, 0.015);
+    flex-wrap: wrap;
+  }
+
+  .panel-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--pewter);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-label strong {
+    color: var(--ivory);
+    font-weight: 600;
+  }
+
+  .panel-body {
+    padding: 14px;
+  }
+
+  /* TAB 1: WORKBENCH */
+  .workbench-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pewter);
+  }
+
+  .still-thumbs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .still-thumb {
+    position: relative;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--bg-surface);
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+    transition: border-color var(--transition), transform var(--transition);
+  }
+
+  .still-thumb:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .still-thumb.active {
+    border-color: var(--brass);
+    box-shadow: 0 0 0 1px var(--brass-glow);
+  }
+
+  .still-thumb img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #090b0d;
+  }
+
+  .still-thumb-meta {
+    padding: 5px 7px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ivory-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .still-thumb.active .still-thumb-meta {
+    color: var(--brass);
+  }
+
+  .dsl-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .dsl-tag {
+    color: var(--brass);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid var(--border-brass);
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .dsl-op-seq { color: var(--brass); font-weight: 700; padding: 0 3px; }
+  .dsl-op-par { color: var(--steel); font-weight: 700; padding: 0 3px; }
+  .dsl-op-mix { color: var(--jade); font-weight: 700; padding: 0 3px; }
+
+  .workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .workbench-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  /* Interactive SVG DAG */
+  .dag-stage {
+    position: relative;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(212, 168, 83, 0.04), transparent 68%),
+      var(--bg-chassis);
+    width: 100%;
+    height: 360px;
+    user-select: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .dag-svg {
+    height: 100%;
+    min-width: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  .dag-node {
+    cursor: grab;
+  }
+  .dag-node:active {
+    cursor: grabbing;
+  }
+
+  .dag-edge {
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke-opacity 150ms ease;
+  }
+
+  .dag-edge.seq { stroke: var(--brass); stroke-width: 2.2; stroke-opacity: 0.78; }
+  .dag-edge.parallel { stroke: var(--steel); stroke-width: 2.2; stroke-opacity: 0.85; stroke-dasharray: 6 4; }
+  .dag-edge.merge { stroke: var(--jade); stroke-width: 2.2; stroke-opacity: 0.82; }
+
+  .dag-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--pewter);
+  }
+
+  .legend-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-line {
+    width: 16px;
+    height: 2px;
+    display: inline-block;
+  }
+
+  /* Node Inspector */
+  .inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .kv-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  .kv-k {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 3px;
+  }
+
+  .kv-v {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ivory);
+    word-break: break-word;
+  }
+
+  .params-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .param-chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--bg-well);
+    border: 1px solid var(--border-hairline);
+    color: var(--ivory-dim);
+  }
+
+  .param-chip span {
+    color: var(--brass);
+  }
+
+  /* Tactile Sliders */
+  .sliders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+  }
+
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .slider-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .slider-name {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+
+  .slider-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--brass);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--bg-well);
+    border-radius: 2px;
+    outline: none;
+    border: 1px solid var(--border-hairline);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ivory);
+    border: 2px solid var(--brass);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    transition: transform 120ms ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    background: #fff;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ivory);
+    border: 2px solid var(--brass);
+    cursor: pointer;
+  }
+
+  .headline-row {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .render-actions {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .render-status {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--pewter);
+    flex: 1;
+    min-width: 180px;
+  }
+
+  /* Optical Before/After Wipe Preview */
+  .wipe-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #07090b;
+    overflow: hidden;
+    user-select: none;
+    cursor: ew-resize;
+  }
+
+  .wipe-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    background: #07090b;
+  }
+
+  .wipe-after-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .wipe-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--brass);
+    box-shadow: 0 0 12px rgba(212, 168, 83, 0.75);
+    pointer-events: none;
+    transform: translateX(-1px);
+  }
+
+  .wipe-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(12, 14, 17, 0.92);
+    border: 1.5px solid var(--brass);
+    color: var(--brass);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: -1px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+
+  .wipe-badge {
+    position: absolute;
+    top: 10px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    background: rgba(12, 14, 17, 0.82);
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ivory);
+    pointer-events: none;
+  }
+
+  .wipe-badge.left { left: 10px; }
+  .wipe-badge.right { right: 10px; border-color: var(--border-brass); color: var(--brass); }
+
+  .wipe-overlay-msg {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(12, 14, 17, 0.86);
+    border: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ivory-dim);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Telemetry Strip */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 12px 14px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .metric-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+  }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+
+  .metric-value {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ivory);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-sub {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--pewter);
+  }
+
+  .metric-bar {
+    margin-top: 6px;
+    height: 3px;
+    background: var(--bg-well);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .metric-bar-fill {
+    height: 100%;
+    background: var(--brass);
+    width: 0%;
+    transition: width 280ms ease;
+  }
+
+  .digest-btn {
+    cursor: pointer;
+    transition: border-color var(--transition);
+  }
+  .digest-btn:hover {
+    border-color: var(--border-brass);
+  }
+
+  /* Operator Catalog Drawer */
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .catalog-item {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  .catalog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .cat-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    color: var(--brass);
+  }
+
+  /* TAB 2: SOCIAL CONTENT FACTORY */
+  .section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .reels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px;
+  }
+
+  .reel-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .phone-frame {
+    position: relative;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+    aspect-ratio: 9 / 16;
+    background: #050608;
+    border-radius: 26px;
+    padding: 10px 8px;
+    border: 2px solid #2b313d;
+    box-shadow:
+      inset 0 0 0 1px rgba(236, 232, 222, 0.06),
+      0 14px 32px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-notch {
+    width: 56px;
+    height: 5px;
+    border-radius: 999px;
+    background: #1d222b;
+    margin: 0 auto 7px;
+    flex-shrink: 0;
+  }
+
+  .phone-screen {
+    flex: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+    position: relative;
+  }
+
+  .phone-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .reel-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .masters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 18px;
+  }
+
+  .master-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .master-video-wrap {
+    aspect-ratio: 16 / 9;
+    background: #050608;
+  }
+
+  .master-video-wrap video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+  }
+
+  .master-footer {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .carousel-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .carousel-stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: #07090b;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+
+  .carousel-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    gap: 10px;
+  }
+
+  .carousel-thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .carousel-thumb {
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    padding: 0;
+    background: #080a0d;
+  }
+
+  .carousel-thumb.active {
+    border-color: var(--brass);
+    box-shadow: 0 0 0 1px var(--brass-glow);
+  }
+
+  .carousel-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .copy-deck {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .copy-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .copy-hook {
+    font-weight: 600;
+    color: var(--ivory);
+    font-size: 13px;
+  }
+
+  .copy-body {
+    font-size: 12px;
+    color: var(--pewter);
+    white-space: pre-line;
+    flex: 1;
+  }
+
+  .proofs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .proof-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: border-color var(--transition);
+  }
+
+  .proof-card:hover {
+    border-color: var(--border-brass);
+  }
+
+  .proof-card img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    background: #07090b;
+  }
+
+  .proof-caption {
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ivory-dim);
+  }
+
+  .audio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .audio-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .audio-card audio {
+    width: 100%;
+    height: 36px;
+  }
+
+  /* TAB 3: GUARD BENCHMARK LAB */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 14px;
+  }
+
+  .kpi-card.hero {
+    border-color: var(--border-brass);
+    background: linear-gradient(180deg, rgba(212, 168, 83, 0.08), var(--bg-panel));
+  }
+
+  .kpi-value {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ivory);
+    margin: 5px 0 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-card.hero .kpi-value {
+    color: var(--brass);
+  }
+
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bar-group-title {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ivory-dim);
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr) 90px;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .bar-track {
+    height: 16px;
+    background: var(--bg-well);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .bar-fill {
+    height: 100%;
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bar-fill.rust { background: linear-gradient(90deg, #b98d3c, var(--brass)); }
+  .bar-fill.python { background: linear-gradient(90deg, #4b5563, #7a8696); }
+
+  .guard-nodes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .guard-node-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .data-table-wrap {
+    overflow-x: auto;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.data-table th {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--pewter);
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  table.data-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-hairline);
+    color: var(--ivory-dim);
+    white-space: nowrap;
+  }
+
+  table.data-table tr:hover td {
+    background: rgba(236, 232, 222, 0.025);
+  }
+
+  /* TAB 4: KANBAN */
+  .wal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .kanban-form {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) 150px 140px 88px auto auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .heavy-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--brass);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .kanban-board {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(220px, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    align-items: start;
+  }
+
+  .kanban-col {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kanban-col.baton-col {
+    border-color: var(--border-brass);
+    background: linear-gradient(180deg, rgba(212, 168, 83, 0.05), var(--bg-panel) 110px);
+  }
+
+  .kanban-col-head {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .kanban-col-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ivory);
+    font-weight: 600;
+  }
+
+  .kanban-col.baton-col .kanban-col-title {
+    color: var(--brass);
+  }
+
+  .kanban-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-well);
+    color: var(--pewter);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kanban-cards {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    flex: 1;
+  }
+
+  .task-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color var(--transition);
+  }
+
+  .task-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .task-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--slate);
+  }
+
+  .task-title {
+    font-size: 12.5px;
+    color: var(--ivory);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .task-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--pewter);
+  }
+
+  .task-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .task-actions select {
+    padding: 3px 6px;
+    font-size: 10px;
+    flex: 1;
+  }
+
+  .empty-state {
+    padding: 24px 16px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--slate);
+    border: 1px dashed var(--border-hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  /* Lightbox & Toast */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(6, 7, 9, 0.92);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .lightbox.open {
+    display: flex;
+  }
+
+  .lightbox-inner {
+    max-width: 94vw;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .lightbox-inner img {
+    max-width: 92vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #000;
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ivory-dim);
+  }
+
+  .toast-tray {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-brass);
+    border-radius: var(--radius-sm);
+    padding: 9px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ivory);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    max-width: 380px;
+  }
+
+  .toast.err {
+    border-color: rgba(209, 96, 88, 0.65);
+    color: #f4b7b2;
+  }
+
+  .toast.ok {
+    border-color: rgba(95, 184, 135, 0.55);
+    color: #c5ebd4;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 1180px) {
+    .workbench-grid { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guard-nodes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .carousel-layout { grid-template-columns: 1fr; }
+    .copy-deck { grid-template-columns: 1fr; }
+    .kanban-form { grid-template-columns: 1fr 1fr; }
+    .still-thumbs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 720px) {
+    .workbench-controls { grid-template-columns: 1fr; }
+    .sliders-grid { grid-template-columns: 1fr; }
+    .telemetry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .guard-nodes-grid { grid-template-columns: 1fr; }
+    .masters-grid { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 120px minmax(0, 1fr) 74px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="studio-header">
+  <div class="header-top">
+    <div class="brand-lockup">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="#12151a" stroke="#d4a853" stroke-opacity="0.45" stroke-width="1.5"/>
+        <path d="M15 20 C27 20 30 32 42 32 M15 44 C27 44 30 32 42 32 M42 32 L50 32"
+              fill="none" stroke="#d4a853" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="15" cy="20" r="4.2" fill="#ece8de"/>
+        <circle cx="15" cy="44" r="4.2" fill="#939da8"/>
+        <circle cx="48" cy="32" r="5.2" fill="#d4a853"/>
+      </svg>
+      <div>
+        <h1 class="brand-title">TELEION RUST FORGE &middot; NODE-LAYER CINEMA STUDIO</h1>
+        <div class="brand-sub">WAVE 24 &middot; ZERO-DEPENDENCY RUST OPTICS &middot; AP-R16 GUARD V2 &middot; SHA-256 WAL</div>
+      </div>
+    </div>
+
+    <div class="status-pills">
+      <span class="pill" id="pill-binaries" title="Compiled Rust binaries in target/release">
+        <span class="pill-dot"></span><span id="pill-binaries-text">RUST BINARIES: SCANNING</span>
+      </span>
+      <span class="pill" id="pill-guard" title="Rust vs Python Anti-Cartoon Guard v2 parity">
+        <span class="pill-dot"></span><span id="pill-guard-text">GUARD V2: CHECKING</span>
+      </span>
+      <span class="pill" id="pill-baton" title="1-Baton Render Queue Lock">
+        <span class="pill-dot"></span><span id="pill-baton-text">KANBAN BATON: CHECKING</span>
+      </span>
+      <span class="pill ok" id="pill-offline" title="100% offline self-contained studio, zero external CDNs">
+        <span class="pill-dot"></span><span>OFFLINE &middot; ZERO-CDN</span>
+      </span>
+    </div>
+  </div>
+
+  <nav class="tab-bar" aria-label="Studio Sections">
+    <div class="tab-list" role="tablist">
+      <button class="tab-btn active" role="tab" data-tab="workbench" aria-selected="true">01 &middot; Node-Layer Workbench</button>
+      <button class="tab-btn" role="tab" data-tab="social" aria-selected="false">02 &middot; Social Content Factory</button>
+      <button class="tab-btn" role="tab" data-tab="guard" aria-selected="false">03 &middot; Guard v2 Speed &amp; Parity Lab</button>
+      <button class="tab-btn" role="tab" data-tab="kanban" aria-selected="false">04 &middot; Durable WAL Kanban</button>
+    </div>
+    <div class="tab-actions">
+      <button class="btn btn-sm" id="btn-refresh-all" title="Rescan binaries, graphs, renders, benchmark & Kanban">Refresh Studio</button>
+    </div>
+  </nav>
+</header>
+
+<main class="studio-main">
+
+  <!-- ===================================================================== -->
+  <!-- TAB 1: INTERACTIVE NODE-LAYER GRAPH WORKBENCH                         -->
+  <!-- ===================================================================== -->
+  <section class="tab-panel active" id="tab-workbench" role="tabpanel">
+    <div class="workbench-controls">
+      <div class="field-group">
+        <label class="field-label" for="select-graph">OmniNode Preset Graph (graphs/*.json)</label>
+        <select id="select-graph"></select>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="select-source">Wave 23 Source Optical Plate (/media-wave23)</label>
+        <select id="select-source"></select>
+      </div>
+    </div>
+
+    <div class="still-thumbs" id="still-thumbs" aria-label="Wave 23 Source Stills"></div>
+
+    <div class="dsl-bar" id="dsl-bar">
+      <span class="dsl-tag">OMNINODE &gt;&gt; // |</span>
+      <span id="dsl-expr">Loading topology expression...</span>
+    </div>
+
+    <div class="workbench-grid">
+      <!-- Left Column: SVG DAG + Inspector + Tactile Layer Controls -->
+      <div class="workbench-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-label">
+              <strong>Interactive OmniNode DAG</strong>
+              <span id="dag-graph-badge"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div class="dag-legend">
+                <span class="legend-swatch"><span class="legend-line" style="background:var(--brass);"></span>&gt;&gt; SEQ</span>
+                <span class="legend-swatch"><span class="legend-line" style="border-top:2px dashed var(--steel);background:none;"></span>// PARALLEL</span>
+                <span class="legend-swatch"><span class="legend-line" style="background:var(--jade);"></span>| MERGE</span>
+              </div>
+              <button class="btn btn-sm" id="btn-fit-dag">Fit View</button>
+              <button class="btn btn-sm" id="btn-reset-layout">Reset Layout</button>
+              <button class="btn btn-sm" id="btn-toggle-catalog">Rust Operators (<span id="node-catalog-count">0</span>)</button>
+            </div>
+          </div>
+          <div class="dag-stage" id="dag-stage">
+            <svg class="dag-svg" id="dag-svg" viewBox="0 0 1360 360" preserveAspectRatio="xMinYMid meet">
+              <defs>
+                <pattern id="dag-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="0.9" fill="rgba(236,232,222,0.11)"/>
+                </pattern>
+                <filter id="cable-glow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <rect id="dag-bg-rect" width="1360" height="360" fill="url(#dag-grid)"/>
+              <g id="dag-edges"></g>
+              <g id="dag-nodes"></g>
+            </svg>
+          </div>
+          <div class="panel-body" style="border-top:1px solid var(--border-hairline);">
+            <div class="panel-label" style="margin-bottom:9px;">
+              <strong>Selected Node Inspector</strong>
+              <span id="inspector-node-id" class="mono">Click any node in the graph</span>
+            </div>
+            <div class="inspector-grid" id="inspector-kv"></div>
+            <div class="params-chips" id="inspector-params"></div>
+          </div>
+        </div>
+
+        <div class="panel hidden" id="panel-catalog">
+          <div class="panel-header">
+            <div class="panel-label">
+              <strong>Compiled Rust Node Catalog</strong>
+              <span id="catalog-source-tag" class="mono"></span>
+            </div>
+            <button class="btn btn-sm" id="btn-close-catalog">Close</button>
+          </div>
+          <div class="panel-body">
+            <div class="catalog-grid" id="catalog-grid"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-label">
+              <strong>Optical Layer Parameters</strong>
+              <span class="mono">Live Overrides &rarr; POST /api/render-preview</span>
+            </div>
+            <button class="btn btn-sm" id="btn-reset-params">Reset Defaults</button>
+          </div>
+          <div class="panel-body">
+            <div class="sliders-grid">
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label class="slider-name" for="sl-kodak">Kodak 2383 Strength</label>
+                  <span class="slider-val" id="val-kodak">0.78</span>
+                </div>
+                <input type="range" id="sl-kodak" min="0" max="1" step="0.01" value="0.78">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label class="slider-name" for="sl-guided">Guided Detail Restore</label>
+                  <span class="slider-val" id="val-guided">0.45</span>
+                </div>
+                <input type="range" id="sl-guided" min="0" max="1.5" step="0.01" value="0.45">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label class="slider-name" for="sl-halation">Film Halation</label>
+                  <span class="slider-val" id="val-halation">0.32</span>
+                </div>
+                <input type="range" id="sl-halation" min="0" max="1" step="0.01" value="0.32">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label class="slider-name" for="sl-grain">35mm Film Grain</label>
+                  <span class="slider-val" id="val-grain">0.024</span>
+                </div>
+                <input type="range" id="sl-grain" min="0" max="0.10" step="0.002" value="0.024">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label class="slider-name" for="sl-vignette">Lens Vignette (&le; 0.25)</label>
+                  <span class="slider-val" id="val-vignette">0.16</span>
+                </div>
+                <input type="range" id="sl-vignette" min="0" max="0.25" step="0.01" value="0.16">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head">
+                  <label class="slider-name" for="sl-split">Before / After Wipe Split</label>
+                  <span class="slider-val" id="val-split">50%</span>
+                </div>
+                <input type="range" id="sl-split" min="0" max="100" step="1" value="50">
+              </div>
+            </div>
+
+            <div class="headline-row">
+              <div class="field-group">
+                <label class="field-label" for="inp-headline">Kinetic Hook Headline (SDF Vector Type)</label>
+                <input type="text" id="inp-headline" value="PURE RUST CINEMA OPTICS" maxlength="64" placeholder="Enter headline...">
+              </div>
+              <div class="field-group" style="width:110px;">
+                <label class="field-label" for="inp-time">Time t (s)</label>
+                <input type="number" id="inp-time" min="0" max="30" step="0.25" value="0.00">
+              </div>
+            </div>
+
+            <div class="render-actions">
+              <div class="render-status" id="render-status">Ready &middot; Select source &amp; preset, then run compiled Rust engine.</div>
+              <button class="btn btn-brass" id="btn-run-rust">Run Compiled Rust Engine</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Before/After Wipe Preview + Live Guard v2 Telemetry -->
+      <div class="workbench-col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-label">
+              <strong>Optical Preview Stage</strong>
+              <span class="mono">Drag Blade to Compare Raw vs Rust</span>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm" id="btn-zoom-preview">Inspect Full Frame</button>
+            </div>
+          </div>
+
+          <div class="wipe-stage" id="wipe-stage" aria-label="Before and After Optical Comparison">
+            <img class="wipe-img" id="img-raw" alt="Raw Wave 23 Source Frame">
+            <div class="wipe-after-wrap" id="wipe-after-wrap" style="clip-path: inset(0 0 0 50%);">
+              <img class="wipe-img" id="img-graded" alt="Rust Node-Graph Composite Frame">
+            </div>
+            <div class="wipe-divider" id="wipe-divider" style="left: 50%;">
+              <div class="wipe-handle" aria-hidden="true">&#9666;&#9656;</div>
+            </div>
+            <div class="wipe-badge left">RAW &middot; WAVE 23 SOURCE</div>
+            <div class="wipe-badge right" id="wipe-right-badge">RUST &middot; AWAITING RENDER</div>
+            <div class="wipe-overlay-msg" id="wipe-overlay-msg">Click "Run Compiled Rust Engine" for live Rust composite + Guard v2 audit</div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-card">
+              <div class="metric-label">Guard v2 Score</div>
+              <div class="metric-value" id="m-score">&mdash;</div>
+              <div class="metric-sub" id="m-score-sub">Target &ge; 82.0 / 100</div>
+              <div class="metric-bar"><div class="metric-bar-fill" id="m-score-bar"></div></div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">OKLab P90 Chroma</div>
+              <div class="metric-value" id="m-oklab">&mdash;</div>
+              <div class="metric-sub">AP-R14 Cap &le; 0.150</div>
+              <div class="metric-bar"><div class="metric-bar-fill" id="m-oklab-bar"></div></div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Shannon Entropy</div>
+              <div class="metric-value" id="m-shannon">&mdash;</div>
+              <div class="metric-sub">AP-R09 Floor &ge; 5.80 bits</div>
+              <div class="metric-bar"><div class="metric-bar-fill" id="m-shannon-bar"></div></div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">1/f^&beta; Spectral Slope</div>
+              <div class="metric-value" id="m-beta">&mdash;</div>
+              <div class="metric-sub">Natural Range [1.50, 2.55]</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Rust Render / Guard</div>
+              <div class="metric-value" id="m-latency">&mdash;</div>
+              <div class="metric-sub" id="m-latency-sub">Serialized 1-render lock</div>
+            </div>
+
+            <div class="metric-card digest-btn" id="card-digest" title="Click to copy full SHA-256 digest">
+              <div class="metric-label">SHA-256 Digest</div>
+              <div class="metric-value" id="m-digest" style="font-size:13px;padding-top:3px;">&mdash;</div>
+              <div class="metric-sub" id="m-digest-sub">Click to copy 64-hex hash</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-label">
+              <strong>Compiled Rust Toolchain Footprint</strong>
+              <span class="mono">target/release/</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="data-table-wrap">
+              <table class="data-table" id="binaries-table">
+                <thead>
+                  <tr>
+                    <th>Artifact</th>
+                    <th>Role</th>
+                    <th>Size</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="binaries-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 2: SOCIAL MEDIA CONTENT FACTORY                                   -->
+  <!-- ===================================================================== -->
+  <section class="tab-panel" id="tab-social" role="tabpanel">
+    <div class="section-stack">
+
+      <!-- 9:16 Vertical Reels -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>9:16 Vertical Reels Theater</strong>
+            <span class="mono" id="reels-count-label">Scanning renders/ ...</span>
+          </div>
+          <div class="badge-row">
+            <span class="pill brass"><span class="pill-dot"></span>HTTP 206 ZERO-COPY STREAMING</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="reels-grid" id="reels-grid"></div>
+        </div>
+      </div>
+
+      <!-- 16:9 Master Showcase -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>16:9 Master Cinema Showcase</strong>
+            <span class="mono" id="masters-count-label">Scanning renders/ ...</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="masters-grid" id="masters-grid"></div>
+        </div>
+      </div>
+
+      <!-- 4:5 Editorial Carousel + Platform Copy Deck -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>4:5 Editorial Carousel Viewer &amp; Social Hook Deck</strong>
+            <span class="mono" id="carousel-source-label">5-Slide Aspect 4:5</span>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="mono" id="carousel-counter" style="color:var(--brass);">01 / 05</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="carousel-layout">
+            <div>
+              <div class="carousel-stage" id="carousel-stage" title="Click to inspect full slide">
+                <img id="carousel-img" alt="4:5 Editorial Carousel Slide">
+              </div>
+              <div class="carousel-controls">
+                <button class="btn btn-sm" id="btn-car-prev">&larr; Prev Slide</button>
+                <span class="mono" id="carousel-slide-title" style="font-size:11px;color:var(--ivory-dim);text-align:center;"></span>
+                <button class="btn btn-sm" id="btn-car-next">Next Slide &rarr;</button>
+              </div>
+              <div class="carousel-thumbs" id="carousel-thumbs"></div>
+            </div>
+
+            <div>
+              <div class="panel-label" style="margin-bottom:10px;">
+                <strong>One-Click Platform Hooks &amp; Captions</strong>
+                <span class="mono">YouTube Shorts &middot; Instagram Reels &middot; TikTok &middot; X / LinkedIn</span>
+              </div>
+              <div class="copy-deck" id="social-copy-deck"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Before / After Proof Contact Sheets + Audio Stems -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>Before / After Proof Contact Sheets &amp; Rust Audio Stems</strong>
+            <span class="mono" id="proofs-count-label">Click any proof sheet to zoom</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="proofs-grid" id="proofs-grid"></div>
+          <div id="audio-stems-section" class="hidden" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-hairline);">
+            <div class="panel-label" style="margin-bottom:10px;">
+              <strong>Rust Procedural Audio Masters (48 kHz ITU-R BS.1770-4 WAV)</strong>
+            </div>
+            <div class="audio-grid" id="audio-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 3: RUST VS PYTHON GUARD V2 SPEED & PARITY LAB                     -->
+  <!-- ===================================================================== -->
+  <section class="tab-panel" id="tab-guard" role="tabpanel">
+    <div class="kpi-strip">
+      <div class="kpi-card hero">
+        <div class="metric-label">Exact Speedup Multiplier</div>
+        <div class="kpi-value" id="g-speedup">&mdash;</div>
+        <div class="metric-sub" id="g-speedup-sub">teleion-guard-rs vs Python</div>
+      </div>
+      <div class="kpi-card">
+        <div class="metric-label">Rust Wall-Clock (Mean)</div>
+        <div class="kpi-value" id="g-rust-ms">&mdash;</div>
+        <div class="metric-sub">Native opt-level=3 Rust</div>
+      </div>
+      <div class="kpi-card">
+        <div class="metric-label">Python Wall-Clock (Mean)</div>
+        <div class="kpi-value" id="g-py-ms">&mdash;</div>
+        <div class="metric-sub">anti_cartoon_guard_graph.py</div>
+      </div>
+      <div class="kpi-card">
+        <div class="metric-label">Numerical Parity</div>
+        <div class="kpi-value" id="g-parity">&mdash;</div>
+        <div class="metric-sub" id="g-parity-sub">Max score delta across plates</div>
+      </div>
+      <div class="kpi-card">
+        <div class="metric-label">Audited Plates</div>
+        <div class="kpi-value" id="g-count">&mdash;</div>
+        <div class="metric-sub" id="g-source-sub">reports/rust_vs_python_guard_benchmark.json</div>
+      </div>
+    </div>
+
+    <div class="section-stack">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>Wall-Clock Execution Comparison (Lower is Faster)</strong>
+            <span class="mono" id="g-bench-status">Loading benchmark JSON...</span>
+          </div>
+          <button class="btn btn-sm" id="btn-refresh-bench">Reload Benchmark JSON</button>
+        </div>
+        <div class="panel-body">
+          <div class="bar-chart" id="guard-bar-chart"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>AP-R16 6-Node Directed Anti-Cartoon Guard DAG</strong>
+            <span class="mono">Per-Node Rust vs Python Parity &amp; Rule Thresholds</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="guard-nodes-grid" id="guard-nodes-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-label">
+            <strong>Live Guard v2 Audit Ledger</strong>
+            <span class="mono">Benchmarked Plates + Interactive Workbench Previews</span>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Plate / Image</th>
+                  <th>Rust Score</th>
+                  <th>Py Score</th>
+                  <th>OKLab P90</th>
+                  <th>Shannon Bits</th>
+                  <th>1/f^&beta;</th>
+                  <th>Flat Ratio</th>
+                  <th>Rust ms</th>
+                  <th>Py ms</th>
+                  <th>Speedup</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="guard-audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- TAB 4: DURABLE WAL MULTI-AGENT KANBAN BOARD                           -->
+  <!-- ===================================================================== -->
+  <section class="tab-panel" id="tab-kanban" role="tabpanel">
+    <div class="wal-bar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="pill" id="wal-integrity-pill"><span class="pill-dot"></span><span id="wal-integrity-text">WAL CHAIN: SCANNING</span></span>
+        <span class="pill brass" id="wal-baton-pill"><span class="pill-dot"></span><span id="wal-baton-text">1-BATON LOCK: CHECKING</span></span>
+        <span class="mono" id="wal-head-hash" style="font-size:11px;color:var(--pewter);">HEAD: &mdash;</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="mono" id="wal-source-label" style="font-size:10.5px;color:var(--slate);"></span>
+        <button class="btn btn-sm" id="btn-refresh-kanban">Sync Board</button>
+      </div>
+    </div>
+
+    <form class="kanban-form" id="kanban-add-form">
+      <input type="text" id="kb-title" placeholder="New task title (e.g. Render 9:16 Touge Halation Reel)..." required maxlength="140">
+      <select id="kb-lane" aria-label="Target Lane">
+        <option value="backlog">Backlog</option>
+        <option value="claimed">Claimed</option>
+        <option value="rendering">Rendering [1-Baton]</option>
+        <option value="qa_gate">QA Gate</option>
+        <option value="shipped">Shipped</option>
+      </select>
+      <input type="text" id="kb-owner" placeholder="Agent / Owner" value="rust-forge" maxlength="40">
+      <select id="kb-priority" aria-label="Priority">
+        <option value="P0">P0</option>
+        <option value="P1" selected>P1</option>
+        <option value="P2">P2</option>
+      </select>
+      <label class="heavy-check" title="Enforces 1-Baton exclusive lock in Rendering lane">
+        <input type="checkbox" id="kb-heavy" checked> 1-Baton Heavy
+      </label>
+      <button type="submit" class="btn btn-brass" id="kb-submit-btn">Append Task</button>
+    </form>
+
+    <div class="kanban-board" id="kanban-board"></div>
+  </section>
+
+</main>
+
+<!-- Full-Frame Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image Inspector">
+  <div class="lightbox-inner">
+    <img id="lightbox-img" alt="Full frame inspection">
+    <div class="lightbox-bar">
+      <span id="lightbox-caption"></span>
+      <button class="btn btn-sm" id="lightbox-close">Close (ESC)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-tray" id="toast-tray" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const LANES = [
+    { key: "backlog", title: "Backlog" },
+    { key: "claimed", title: "Claimed" },
+    { key: "rendering", title: "Rendering [1-Baton Lock]", baton: true },
+    { key: "qa_gate", title: "QA Gate" },
+    { key: "shipped", title: "Shipped" }
+  ];
+
+  const DEFAULT_GUARD_NODES = [
+    { id: "N1", scoreKey: "N1_GEOMETRY_SILHOUETTE", name: "Geometry & Silhouette Density", rule: "Sobel Edge >= 0.14 · Orientation Entropy", key: "edge_density" },
+    { id: "N2", scoreKey: "N2_MULTISCALE_TEXTURE_SPEC", name: "Multi-Scale PBR Texture & Spectral", rule: "Shannon >= 5.80 bits · 1/f^b", key: "shannon_bits" },
+    { id: "N3", scoreKey: "N3_BLOCKY_FLAT_DETECTOR", name: "Blocky / Flat-Region Detector", rule: "Flat Ratio <= 18.0% · Zero Plastic", key: "flat_ratio" },
+    { id: "N4", scoreKey: "N4_OKLAB_CHROMA_OPTICS", name: "OKLab Chroma & Optical Specular", rule: "OKLab P90 <= 0.150 · AP-R14 Cap", key: "oklab_p90" },
+    { id: "N5", scoreKey: "N5_CONTACT_OCCLUSION", name: "HDRI / Contact AO & Shadow Contrast", rule: "Contact Grounding & Luma Range", key: "contact_ao" },
+    { id: "N6", scoreKey: "N6_COMPOSITE_CONTRACT", name: "Composite Pass/Reject & HumanLang Gate", rule: "Composite >= 82.0 · 20/20 Rules", key: "composite_score" }
+  ];
+
+  const state = {
+    overview: null,
+    nodesCatalog: [],
+    nodesSource: "fallback_catalog",
+    activeGraphFilename: null,
+    activeGraph: null,
+    graphNodes: [],
+    graphEdges: [],
+    selectedNodeId: null,
+    activeSourceRelpath: "",
+    activeSourceUrl: "",
+    previewUrl: "",
+    hasLivePreview: false,
+    lastDigest: "",
+    wipePct: 50,
+    isRendering: false,
+    liveAudits: [],
+    carouselSlides: [],
+    carouselIdx: 0,
+    dagFitMode: false,
+    dagViewW: 1360,
+    dagViewH: 360
+  };
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function fmtNum(val, digits) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "\u2014";
+    return val.toFixed(digits);
+  }
+
+  function showToast(msg, kind) {
+    const tray = $("toast-tray");
+    if (!tray) return;
+    const el = document.createElement("div");
+    el.className = "toast" + (kind ? " " + kind : "");
+    el.textContent = msg;
+    tray.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = "0";
+      el.style.transition = "opacity 220ms ease";
+      setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 240);
+    }, 3200);
+  }
+
+  function copyToClipboard(text, label) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast("Copied " + label + " to clipboard", "ok");
+      }).catch(function () {
+        fallbackCopy(text, label);
+      });
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast("Copied " + label + " to clipboard", "ok");
+    } catch (_e) {
+      showToast("Clipboard unavailable in this browser context", "err");
+    }
+    document.body.removeChild(ta);
+  }
+
+  async function fetchJson(url, opts) {
+    const resp = await fetch(url, opts || {});
+    let data = null;
+    try {
+      data = await resp.json();
+    } catch (_e) {
+      data = { ok: false, error: "Invalid JSON response (HTTP " + resp.status + ")" };
+    }
+    return { status: resp.status, data: data };
+  }
+
+  /* ===================================================================== */
+  /* TAB SWITCHING & LIGHTBOX                                              */
+  /* ===================================================================== */
+  function setActiveTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      const isMatch = btn.getAttribute("data-tab") === tabName;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-selected", isMatch ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-panel").forEach(function (panel) {
+      panel.classList.toggle("active", panel.id === "tab-" + tabName);
+    });
+  }
+
+  function openLightbox(url, caption) {
+    if (!url) return;
+    $("lightbox-img").src = url;
+    $("lightbox-caption").textContent = caption || url;
+    $("lightbox").classList.add("open");
+  }
+
+  function closeLightbox() {
+    $("lightbox").classList.remove("open");
+  }
+
+  /* ===================================================================== */
+  /* HEADER STATUS PILLS & TOOLCHAIN TABLE                                 */
+  /* ===================================================================== */
+  function updateHeaderAndBinaries(ov) {
+    const bins = Array.isArray(ov.binaries) ? ov.binaries : [];
+    const cliBins = bins.filter(function (b) { return b.name.indexOf("-rs") !== -1; });
+    const builtCli = cliBins.filter(function (b) { return b.exists; }).length;
+    const pillBins = $("pill-binaries");
+    pillBins.className = "pill " + (builtCli === cliBins.length && cliBins.length > 0 ? "ok" : (builtCli > 0 ? "brass" : "warn"));
+    $("pill-binaries-text").textContent = "RUST BINARIES: " + builtCli + "/" + cliBins.length + " READY";
+
+    const tbody = $("binaries-tbody");
+    tbody.innerHTML = bins.map(function (b) {
+      const badge = b.exists
+        ? '<span class="pill ok" style="padding:2px 7px;font-size:9.5px;"><span class="pill-dot"></span>COMPILED</span>'
+        : '<span class="pill warn" style="padding:2px 7px;font-size:9.5px;"><span class="pill-dot"></span>PENDING</span>';
+      return "<tr>" +
+        '<td style="color:var(--ivory);">' + escapeHtml(b.name) + "</td>" +
+        "<td>" + escapeHtml(b.role || "") + "</td>" +
+        "<td>" + escapeHtml(b.size_human || "\u2014") + "</td>" +
+        "<td>" + badge + "</td>" +
+        "</tr>";
+    }).join("");
+
+    // Guard parity pill
+    const bench = extractBenchmarkModel(ov.benchmark);
+    const pillGuard = $("pill-guard");
+    if (bench.isLive) {
+      pillGuard.className = "pill " + (bench.parityOk ? "ok" : "warn");
+      const sp = bench.speedup ? bench.speedup.toFixed(1) + "\u00d7 FASTER" : "LIVE";
+      $("pill-guard-text").textContent = "GUARD V2: " + (bench.parityOk ? "PARITY OK \u00b7 " : "CHECK \u00b7 ") + sp;
+    } else {
+      pillGuard.className = "pill warn";
+      $("pill-guard-text").textContent = "GUARD V2: AWAITING BENCHMARK";
+    }
+
+    // Baton pill
+    const kb = normalizeKanban(ov.kanban);
+    const pillBaton = $("pill-baton");
+    if (kb.batonHolder) {
+      pillBaton.className = "pill brass";
+      $("pill-baton-text").textContent = "BATON LOCKED: " + kb.batonHolder;
+    } else if (kb.status === "pending_queue") {
+      pillBaton.className = "pill warn";
+      $("pill-baton-text").textContent = "BATON: QUEUE PENDING";
+    } else {
+      pillBaton.className = "pill ok";
+      $("pill-baton-text").textContent = "1-BATON LOCK: FREE";
+    }
+  }
+
+  /* ===================================================================== */
+  /* TAB 1: SOURCE STILLS, GRAPH LOADING & INTERACTIVE SVG DAG             */
+  /* ===================================================================== */
+  function renderSourceSelectors(stills) {
+    const sel = $("select-source");
+    const thumbs = $("still-thumbs");
+    const available = stills.filter(function (s) { return s.exists; });
+    const list = available.length > 0 ? available : stills;
+
+    sel.innerHTML = list.map(function (s) {
+      return '<option value="' + escapeHtml(s.relpath) + '">' + escapeHtml(s.label) + (s.exists ? "" : " (missing)") + "</option>";
+    }).join("");
+
+    if (!state.activeSourceRelpath && list.length > 0) {
+      state.activeSourceRelpath = list[0].relpath;
+      state.activeSourceUrl = list[0].url;
+    }
+    sel.value = state.activeSourceRelpath;
+
+    thumbs.innerHTML = list.map(function (s) {
+      const isAct = s.relpath === state.activeSourceRelpath;
+      return '<button type="button" class="still-thumb' + (isAct ? " active" : "") + '" data-relpath="' + escapeHtml(s.relpath) + '" data-url="' + escapeHtml(s.url) + '">' +
+        '<img src="' + escapeHtml(s.url) + '" alt="' + escapeHtml(s.label) + '" loading="lazy">' +
+        '<div class="still-thumb-meta">' + escapeHtml(s.label) + "</div>" +
+        "</button>";
+    }).join("");
+
+    thumbs.querySelectorAll(".still-thumb").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectSourceStill(btn.getAttribute("data-relpath"), btn.getAttribute("data-url"));
+      });
+    });
+
+    updatePreviewImages();
+  }
+
+  function selectSourceStill(relpath, url) {
+    state.activeSourceRelpath = relpath;
+    state.activeSourceUrl = url || ("/media-wave23/" + relpath);
+    $("select-source").value = relpath;
+    document.querySelectorAll(".still-thumb").forEach(function (el) {
+      el.classList.toggle("active", el.getAttribute("data-relpath") === relpath);
+    });
+    state.hasLivePreview = false;
+    state.previewUrl = "";
+    updatePreviewImages();
+  }
+
+  function updatePreviewImages() {
+    const rawImg = $("img-raw");
+    const gradImg = $("img-graded");
+    if (state.activeSourceUrl) {
+      rawImg.src = state.activeSourceUrl;
+      gradImg.src = state.hasLivePreview && state.previewUrl ? state.previewUrl : state.activeSourceUrl;
+    }
+    $("wipe-right-badge").textContent = state.hasLivePreview
+      ? "RUST \u00b7 COMPILED COMPOSITE"
+      : "RUST \u00b7 AWAITING RENDER";
+    $("wipe-overlay-msg").classList.toggle("hidden", state.hasLivePreview);
+  }
+
+  function setWipeSplit(pct) {
+    const clamped = Math.max(0, Math.min(100, Number(pct)));
+    state.wipePct = clamped;
+    $("sl-split").value = String(Math.round(clamped));
+    $("val-split").textContent = Math.round(clamped) + "%";
+    $("wipe-after-wrap").style.clipPath = "inset(0 0 0 " + clamped.toFixed(2) + "%)";
+    $("wipe-divider").style.left = clamped.toFixed(2) + "%";
+  }
+
+  function initWipeInteraction() {
+    const stage = $("wipe-stage");
+    let dragging = false;
+
+    function updateFromClientX(clientX) {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const pct = ((clientX - rect.left) / rect.width) * 100;
+      setWipeSplit(pct);
+    }
+
+    stage.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      stage.setPointerCapture(e.pointerId);
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+    stage.addEventListener("pointerup", function () {
+      dragging = false;
+    });
+    stage.addEventListener("pointercancel", function () {
+      dragging = false;
+    });
+  }
+
+  function parseCompositionEdges(expr, nodeIdSet) {
+    if (!expr || typeof expr !== "string") return [];
+    const tokens = [];
+    let i = 0;
+    while (i < expr.length) {
+      const ch = expr[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (expr.slice(i, i + 2) === ">>") { tokens.push(">>"); i += 2; continue; }
+      if (expr.slice(i, i + 2) === "//") { tokens.push("//"); i += 2; continue; }
+      if (ch === "|" || ch === "(" || ch === ")") { tokens.push(ch); i++; continue; }
+      let j = i;
+      while (j < expr.length && /[A-Za-z0-9_\-.]/.test(expr[j])) j++;
+      if (j > i) {
+        tokens.push(expr.slice(i, j));
+        i = j;
+      } else {
+        i++;
+      }
+    }
+
+    let pos = 0;
+    const edges = [];
+
+    function peek() { return tokens[pos]; }
+    function next() { return tokens[pos++]; }
+
+    function parsePipeExpr() {
+      const parts = [parseSeqExpr()];
+      while (peek() === "|") {
+        next();
+        parts.push(parseSeqExpr());
+      }
+      if (parts.length === 1) return parts[0];
+      return { type: "merge", parts: parts };
+    }
+
+    function parseParallelExpr() {
+      const branches = [parsePipeExpr()];
+      while (peek() === "//") {
+        next();
+        branches.push(parsePipeExpr());
+      }
+      if (branches.length === 1) return branches[0];
+      return { type: "parallel", branches: branches };
+    }
+
+    function parseSeqExpr() {
+      const items = [parsePrimary()];
+      while (peek() === ">>") {
+        next();
+        items.push(parsePrimary());
+      }
+      if (items.length === 1) return items[0];
+      return { type: "seq", items: items };
+    }
+
+    function parsePrimary() {
+      if (peek() === "(") {
+        next();
+        const inner = parseParallelExpr();
+        if (peek() === ")") next();
+        // Handle '(a // b) | merger'
+        if (peek() === "|") {
+          const parts = [inner];
+          while (peek() === "|") {
+            next();
+            parts.push(parsePrimary());
+          }
+          return { type: "merge", parts: parts };
+        }
+        return inner;
+      }
+      const id = next();
+      return { type: "node", id: id || "" };
+    }
+
+    function addEdge(fromId, toId, kind) {
+      if (!fromId || !toId || fromId === toId) return;
+      if (!nodeIdSet[fromId] || !nodeIdSet[toId]) return;
+      const dup = edges.some(function (e) { return e.from === fromId && e.to === toId; });
+      if (!dup) edges.push({ from: fromId, to: toId, kind: kind });
+    }
+
+    function evalAst(ast, incomingIds, edgeKind) {
+      if (!ast) return incomingIds;
+      if (ast.type === "node") {
+        if (ast.id === "original" || !nodeIdSet[ast.id]) {
+          // Passthrough fork referencing upstream frame
+          return incomingIds;
+        }
+        incomingIds.forEach(function (src) { addEdge(src, ast.id, edgeKind); });
+        return [ast.id];
+      }
+      if (ast.type === "seq") {
+        let cur = incomingIds;
+        for (let k = 0; k < ast.items.length; k++) {
+          cur = evalAst(ast.items[k], cur, k === 0 ? edgeKind : "seq");
+        }
+        return cur;
+      }
+      if (ast.type === "parallel") {
+        let outs = [];
+        ast.branches.forEach(function (br) {
+          outs = outs.concat(evalAst(br, incomingIds, "parallel"));
+        });
+        return outs;
+      }
+      if (ast.type === "merge") {
+        let cur = evalAst(ast.parts[0], incomingIds, edgeKind);
+        for (let k = 1; k < ast.parts.length; k++) {
+          cur = evalAst(ast.parts[k], cur, "merge");
+        }
+        return cur;
+      }
+      return incomingIds;
+    }
+
+    try {
+      const root = parseParallelExpr();
+      evalAst(root, [], "seq");
+    } catch (_e) {
+      return [];
+    }
+    return edges;
+  }
+
+  function normalizeGraphPayload(rawGraph) {
+    const rawNodes = rawGraph.nodes || rawGraph.layers || rawGraph.stages || rawGraph.steps || [];
+    const rawEdges = rawGraph.edges || rawGraph.connections || rawGraph.links || [];
+    const catalogByKind = {};
+    state.nodesCatalog.forEach(function (cn) {
+      const k = String(cn.kind || cn.op || "").toLowerCase();
+      if (k) catalogByKind[k] = cn;
+    });
+
+    const nodes = [];
+    const nodeIdSet = {};
+    const count = Array.isArray(rawNodes) ? rawNodes.length : 0;
+    for (let i = 0; i < count; i++) {
+      const n = rawNodes[i] || {};
+      const id = String(n.id || ("n_" + i));
+      const op = String(n.kind || n.op || n.type || n.operator || "node");
+      const catEntry = catalogByKind[op.toLowerCase()] || null;
+      const label = String(n.label || n.name || op.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " "));
+      const category = String(n.category || (catEntry && catEntry.category) || inferCategory(op)).toUpperCase();
+      const rustFn = String(n.rust_fn || n.rust_impl || ("teleion_nodegraph::ops::" + op));
+      const params = (n.params && typeof n.params === "object") ? n.params : {};
+      const hasCoords = typeof n.x === "number" && typeof n.y === "number";
+      const autoX = 48 + i * 220;
+      const autoY = 160 + ((i % 2 === 1 && count > 6) ? -48 : 24);
+      nodeIdSet[id] = true;
+      nodes.push({
+        id: id,
+        op: op,
+        label: label,
+        category: category,
+        rust_fn: rustFn,
+        description: String(n.description || (catEntry && (catEntry.summary || catEntry.description)) || ""),
+        params: params,
+        x: hasCoords ? n.x : Math.round(autoX),
+        y: hasCoords ? n.y : Math.round(autoY),
+        origX: hasCoords ? n.x : Math.round(autoX),
+        origY: hasCoords ? n.y : Math.round(autoY)
+      });
+    }
+
+    const syntax = rawGraph.composition || rawGraph.syntax || rawGraph.pipeline || rawGraph.expr ||
+      nodes.map(function (n) { return n.id; }).join(" >> ");
+
+    let edges = [];
+    if (Array.isArray(rawEdges) && rawEdges.length > 0) {
+      edges = rawEdges.map(function (e) {
+        return {
+          from: String(e.from || e.source || e.src || ""),
+          to: String(e.to || e.target || e.dst || ""),
+          kind: String(e.kind || e.type || "seq").toLowerCase()
+        };
+      }).filter(function (e) { return e.from && e.to; });
+    } else if (rawGraph.composition || rawGraph.syntax) {
+      edges = parseCompositionEdges(syntax, nodeIdSet);
+    }
+    if (edges.length === 0 && nodes.length > 1) {
+      for (let i = 0; i < nodes.length - 1; i++) {
+        edges.push({ from: nodes[i].id, to: nodes[i + 1].id, kind: "seq" });
+      }
+    }
+
+    return {
+      filename: rawGraph.filename || state.activeGraphFilename || "",
+      name: rawGraph.name || rawGraph.title || "Untitled Graph",
+      description: rawGraph.description || "",
+      syntax: syntax,
+      default_source: rawGraph.default_source || "",
+      is_fallback: Boolean(rawGraph.is_fallback),
+      nodes: nodes,
+      edges: edges
+    };
+  }
+
+  function inferCategory(op) {
+    const s = String(op || "").toLowerCase();
+    if (s.indexOf("load") !== -1 || s.indexOf("save") !== -1 || s.indexOf("io") !== -1) return "IO";
+    if (s.indexOf("kodak") !== -1 || s.indexOf("agx") !== -1 || s.indexOf("lut") !== -1 || s.indexOf("grade") !== -1) return "COLOR";
+    if (s.indexOf("guard") !== -1 || s.indexOf("oklab") !== -1 || s.indexOf("chroma") !== -1) return "GUARD";
+    if (s.indexOf("blend") !== -1 || s.indexOf("mix") !== -1 || s.indexOf("merge") !== -1) return "BLEND";
+    if (s.indexOf("headline") !== -1 || s.indexOf("caption") !== -1 || s.indexOf("scrim") !== -1 || s.indexOf("type") !== -1) return "TYPE";
+    if (s.indexOf("split") !== -1 || s.indexOf("wipe") !== -1) return "OUTPUT";
+    return "OPTICS";
+  }
+
+  function categoryStroke(cat) {
+    switch (cat) {
+      case "COLOR": return "#d4a853";
+      case "GUARD": return "#5fb887";
+      case "BLEND": return "#6d8fb0";
+      case "TYPE": return "#d99b4e";
+      case "IO": return "#939da8";
+      case "OUTPUT": return "#ece8de";
+      default: return "#b89b63";
+    }
+  }
+
+  function renderDslExpression(expr) {
+    const safe = escapeHtml(expr || "");
+    const highlighted = safe
+      .replace(/&gt;&gt;/g, '<span class="dsl-op-seq">&gt;&gt;</span>')
+      .replace(/\/\//g, '<span class="dsl-op-par">//</span>')
+      .replace(/\|/g, '<span class="dsl-op-mix">|</span>');
+    $("dsl-expr").innerHTML = highlighted;
+  }
+
+  function syncSlidersFromGraph(graph) {
+    graph.nodes.forEach(function (n) {
+      const op = n.op.toLowerCase();
+      const p = n.params || {};
+      if (op.indexOf("kodak") !== -1 && typeof p.strength === "number") {
+        $("sl-kodak").value = String(p.strength);
+        $("val-kodak").textContent = p.strength.toFixed(2);
+      }
+      if (op.indexOf("guided") !== -1 && typeof p.boost === "number") {
+        $("sl-guided").value = String(p.boost);
+        $("val-guided").textContent = p.boost.toFixed(2);
+      }
+      if (op.indexOf("halation") !== -1 && typeof p.strength === "number") {
+        $("sl-halation").value = String(p.strength);
+        $("val-halation").textContent = p.strength.toFixed(2);
+      }
+      if (op.indexOf("grain") !== -1 && typeof p.amount === "number") {
+        $("sl-grain").value = String(p.amount);
+        $("val-grain").textContent = p.amount.toFixed(3);
+      }
+      if (op.indexOf("vignette") !== -1 && typeof p.strength === "number") {
+        const clamped = Math.min(0.25, Math.max(0, p.strength));
+        $("sl-vignette").value = String(clamped);
+        $("val-vignette").textContent = clamped.toFixed(2);
+      }
+      if ((op.indexOf("headline") !== -1 || op.indexOf("caption") !== -1) && typeof p.headline === "string" && p.headline) {
+        $("inp-headline").value = p.headline;
+      }
+    });
+  }
+
+  const NODE_W = 186;
+  const NODE_H = 62;
+
+  function updateDagViewport() {
+    const svg = $("dag-svg");
+    let maxX = 1280;
+    let maxY = 300;
+    let minY = 60;
+    state.graphNodes.forEach(function (n) {
+      if (n.x + NODE_W + 70 > maxX) maxX = n.x + NODE_W + 70;
+      if (n.y + NODE_H + 70 > maxY) maxY = n.y + NODE_H + 70;
+      if (n.y < minY) minY = n.y;
+    });
+    const viewY = Math.max(0, minY - 60);
+    const viewH = Math.max(360, maxY - viewY);
+    state.dagViewW = maxX;
+    state.dagViewH = viewH;
+    svg.setAttribute("viewBox", "0 " + viewY + " " + maxX + " " + viewH);
+    const bg = $("dag-bg-rect");
+    if (bg) {
+      bg.setAttribute("y", String(viewY));
+      bg.setAttribute("width", String(maxX));
+      bg.setAttribute("height", String(viewH));
+    }
+    if (state.dagFitMode) {
+      svg.style.width = "100%";
+    } else {
+      const scaledPx = Math.round((maxX / viewH) * 360);
+      svg.style.width = Math.max(scaledPx, 960) + "px";
+    }
+  }
+
+  function renderDagSvg() {
+    updateDagViewport();
+    const edgesGroup = $("dag-edges");
+    const nodesGroup = $("dag-nodes");
+    const nodeById = {};
+    state.graphNodes.forEach(function (n) { nodeById[n.id] = n; });
+
+    // Edges with smooth cubic Bezier patch cables
+    let edgesHtml = "";
+    state.graphEdges.forEach(function (e) {
+      const a = nodeById[e.from];
+      const b = nodeById[e.to];
+      if (!a || !b) return;
+      const x1 = a.x + NODE_W;
+      const y1 = a.y + NODE_H / 2;
+      const x2 = b.x;
+      const y2 = b.y + NODE_H / 2;
+      const dx = Math.max(46, Math.abs(x2 - x1) * 0.45);
+      const d = "M " + x1 + " " + y1 + " C " + (x1 + dx) + " " + y1 + ", " + (x2 - dx) + " " + y2 + ", " + x2 + " " + y2;
+      const kindClass = e.kind === "parallel" ? "parallel" : (e.kind === "merge" ? "merge" : "seq");
+      edgesHtml += '<path class="dag-edge ' + kindClass + '" d="' + d + '" filter="url(#cable-glow)"/>';
+    });
+    edgesGroup.innerHTML = edgesHtml;
+
+    // Draggable node cards
+    let nodesHtml = "";
+    state.graphNodes.forEach(function (n) {
+      const isSel = n.id === state.selectedNodeId;
+      const accent = categoryStroke(n.category);
+      const strokeColor = isSel ? "#ece8de" : accent;
+      const strokeW = isSel ? "2.2" : "1.3";
+      const fill = isSel ? "#202632" : "#151921";
+      const shortLabel = n.label.length > 21 ? n.label.slice(0, 20) + "\u2026" : n.label;
+      nodesHtml +=
+        '<g class="dag-node" data-node-id="' + escapeHtml(n.id) + '" transform="translate(' + n.x + "," + n.y + ')">' +
+        '<rect width="' + NODE_W + '" height="' + NODE_H + '" rx="6" fill="' + fill + '" stroke="' + strokeColor + '" stroke-width="' + strokeW + '"/>' +
+        '<rect x="0" y="0" width="4" height="' + NODE_H + '" rx="2" fill="' + accent + '"/>' +
+        '<circle cx="0" cy="' + (NODE_H / 2) + '" r="4.5" fill="#0c0e11" stroke="' + accent + '" stroke-width="1.6"/>' +
+        '<circle cx="' + NODE_W + '" cy="' + (NODE_H / 2) + '" r="4.5" fill="#0c0e11" stroke="' + accent + '" stroke-width="1.6"/>' +
+        '<text x="14" y="21" fill="' + accent + '" font-family="ui-monospace, Menlo, monospace" font-size="9.5" letter-spacing="1.1">' + escapeHtml(n.category) + " &middot; " + escapeHtml(n.id) + "</text>" +
+        '<text x="14" y="44" fill="#ece8de" font-family="-apple-system, Helvetica Neue, sans-serif" font-size="13" font-weight="600">' + escapeHtml(shortLabel) + "</text>" +
+        "</g>";
+    });
+    nodesGroup.innerHTML = nodesHtml;
+  }
+
+  function renderNodeInspector(nodeId) {
+    state.selectedNodeId = nodeId;
+    const node = state.graphNodes.find(function (n) { return n.id === nodeId; }) || state.graphNodes[0];
+    if (!node) return;
+    $("inspector-node-id").textContent = node.id + " \u00b7 " + node.op;
+    $("inspector-kv").innerHTML =
+      '<div class="kv-box"><div class="kv-k">Operator</div><div class="kv-v">' + escapeHtml(node.label) + "</div></div>" +
+      '<div class="kv-box"><div class="kv-k">Stage Category</div><div class="kv-v" style="color:' + categoryStroke(node.category) + ';">' + escapeHtml(node.category) + "</div></div>" +
+      '<div class="kv-box"><div class="kv-k">Rust Implementation</div><div class="kv-v">' + escapeHtml(node.rust_fn) + "</div></div>";
+
+    const pKeys = Object.keys(node.params || {});
+    if (pKeys.length === 0) {
+      $("inspector-params").innerHTML = '<span class="param-chip">No static overrides &middot; passes upstream buffer</span>';
+    } else {
+      $("inspector-params").innerHTML = pKeys.map(function (k) {
+        const val = node.params[k];
+        const formatted = typeof val === "object" ? JSON.stringify(val) : String(val);
+        return '<span class="param-chip">' + escapeHtml(k) + ": <span>" + escapeHtml(formatted) + "</span></span>";
+      }).join("");
+    }
+    renderDagSvg();
+  }
+
+  function initDagDragging() {
+    const svg = $("dag-svg");
+    let dragNode = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function clientToSvg(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      const vb = svg.viewBox.baseVal;
+      return {
+        x: vb.x + ((clientX - rect.left) / rect.width) * vb.width,
+        y: vb.y + ((clientY - rect.top) / rect.height) * vb.height
+      };
+    }
+
+    svg.addEventListener("pointerdown", function (e) {
+      const g = e.target.closest ? e.target.closest(".dag-node") : null;
+      if (!g) return;
+      const nid = g.getAttribute("data-node-id");
+      const found = state.graphNodes.find(function (n) { return n.id === nid; });
+      if (!found) return;
+      dragNode = found;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      offsetX = pt.x - found.x;
+      offsetY = pt.y - found.y;
+      svg.setPointerCapture(e.pointerId);
+      renderNodeInspector(nid);
+    });
+
+    svg.addEventListener("pointermove", function (e) {
+      if (!dragNode) return;
+      const pt = clientToSvg(e.clientX, e.clientY);
+      const vb = svg.viewBox.baseVal;
+      dragNode.x = Math.max(8, Math.min(vb.width - NODE_W - 8, Math.round(pt.x - offsetX)));
+      dragNode.y = Math.max(vb.y + 8, Math.min(vb.y + vb.height - NODE_H - 8, Math.round(pt.y - offsetY)));
+      renderDagSvg();
+    });
+
+    svg.addEventListener("pointerup", function () { dragNode = null; });
+    svg.addEventListener("pointercancel", function () { dragNode = null; });
+  }
+
+  async function loadGraph(filename) {
+    state.activeGraphFilename = filename;
+    const res = await fetchJson("/api/graph/" + encodeURIComponent(filename));
+    if (!res.data || !res.data.ok || !res.data.graph) {
+      showToast("Failed to load graph: " + filename, "err");
+      return;
+    }
+    const g = normalizeGraphPayload(res.data.graph);
+    state.activeGraph = g;
+    state.graphNodes = g.nodes;
+    state.graphEdges = g.edges;
+    state.selectedNodeId = g.nodes.length ? g.nodes[0].id : null;
+
+    $("dag-graph-badge").textContent = g.is_fallback ? "(CORE PRESET)" : "(LIVE DISK JSON)";
+    renderDslExpression(g.syntax);
+    syncSlidersFromGraph(g);
+    renderDagSvg();
+    if (state.selectedNodeId) {
+      renderNodeInspector(state.selectedNodeId);
+    }
+  }
+
+  function renderNodeCatalog() {
+    $("node-catalog-count").textContent = String(state.nodesCatalog.length);
+    $("catalog-source-tag").textContent = state.nodesSource === "rust_binary"
+      ? "SOURCE: target/release/teleion-nodegraph-rs --list-nodes"
+      : "SOURCE: teleion-core fallback catalog";
+
+    $("catalog-grid").innerHTML = state.nodesCatalog.map(function (n) {
+      const opName = n.kind || n.op || n.name || "node";
+      const cat = String(n.category || inferCategory(opName)).toUpperCase();
+      const desc = n.summary || n.description || n.rust_fn || "";
+      return '<div class="catalog-item">' +
+        '<div class="catalog-top">' +
+        '<strong class="mono" style="font-size:11px;color:var(--ivory);">' + escapeHtml(opName) + "</strong>" +
+        '<span class="cat-tag">' + escapeHtml(cat) + "</span>" +
+        "</div>" +
+        '<div style="font-size:11px;color:var(--pewter);">' + escapeHtml(desc) + "</div>" +
+        "</div>";
+    }).join("");
+  }
+
+  function updateTelemetryCards(res) {
+    const score = res.guard_score;
+    const oklab = res.oklab_p90;
+    const shannon = res.shannon_bits;
+    const beta = res.spectral_beta;
+
+    $("m-score").textContent = typeof score === "number" ? score.toFixed(1) : "\u2014";
+    $("m-score").style.color = typeof score === "number" ? (score >= 82 ? "var(--jade)" : "var(--amber)") : "var(--ivory)";
+    $("m-score-bar").style.width = typeof score === "number" ? Math.min(100, Math.max(0, score)) + "%" : "0%";
+    $("m-score-bar").style.background = typeof score === "number" && score >= 82 ? "var(--jade)" : "var(--brass)";
+
+    $("m-oklab").textContent = typeof oklab === "number" ? oklab.toFixed(4) : "\u2014";
+    $("m-oklab").style.color = typeof oklab === "number" ? (oklab <= 0.15 ? "var(--jade)" : "var(--vermilion)") : "var(--ivory)";
+    $("m-oklab-bar").style.width = typeof oklab === "number" ? Math.min(100, (oklab / 0.20) * 100) + "%" : "0%";
+
+    $("m-shannon").textContent = typeof shannon === "number" ? shannon.toFixed(2) + " b" : "\u2014";
+    $("m-shannon").style.color = typeof shannon === "number" ? (shannon >= 5.8 ? "var(--jade)" : "var(--amber)") : "var(--ivory)";
+    $("m-shannon-bar").style.width = typeof shannon === "number" ? Math.min(100, (shannon / 8.0) * 100) + "%" : "0%";
+
+    $("m-beta").textContent = typeof beta === "number" ? beta.toFixed(2) : "\u2014";
+    $("m-beta").style.color = typeof beta === "number" ? (beta >= 1.5 && beta <= 2.55 ? "var(--jade)" : "var(--amber)") : "var(--ivory)";
+
+    const rMs = typeof res.rust_ms === "number" ? res.rust_ms.toFixed(1) + " ms" : "\u2014";
+    const gMs = typeof res.guard_ms === "number" ? res.guard_ms.toFixed(1) + " ms" : "\u2014";
+    $("m-latency").textContent = rMs + " / " + gMs;
+
+    const digest = res.sha256_digest || "";
+    state.lastDigest = digest;
+    $("m-digest").textContent = digest ? digest.slice(0, 16) + "\u2026" : "\u2014";
+  }
+
+  async function runCompiledRustRender() {
+    if (state.isRendering) return;
+    state.isRendering = true;
+    const btn = $("btn-run-rust");
+    btn.disabled = true;
+    btn.textContent = "Executing Rust Engine...";
+    $("render-status").textContent = "Acquiring 1-render lock & invoking target/release/teleion-nodegraph-rs...";
+
+    const payload = {
+      source: state.activeSourceRelpath,
+      graph: state.activeGraphFilename,
+      t: parseFloat($("inp-time").value || "0") || 0,
+      overrides: {
+        kodak_strength: parseFloat($("sl-kodak").value),
+        halation_strength: parseFloat($("sl-halation").value),
+        guided_boost: parseFloat($("sl-guided").value),
+        grain_amount: parseFloat($("sl-grain").value),
+        vignette: Math.min(0.25, parseFloat($("sl-vignette").value)),
+        split_pos: parseFloat($("sl-split").value) / 100.0,
+        headline: $("inp-headline").value.trim()
+      }
+    };
+
+    try {
+      const { data } = await fetchJson("/api/render-preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      updateTelemetryCards(data || {});
+
+      if (data && data.ok) {
+        state.previewUrl = data.preview_url;
+        state.hasLivePreview = true;
+        updatePreviewImages();
+        $("render-status").textContent =
+          "Rendered live_preview.png in " + fmtNum(data.rust_ms, 1) + " ms" +
+          (typeof data.guard_ms === "number" ? (" · Guard v2 " + fmtNum(data.guard_ms, 1) + " ms") : "");
+        showToast("Rust render & Guard v2 audit complete", "ok");
+
+        const gTelem = (data.telemetry && data.telemetry.guard && typeof data.telemetry.guard === "object") ? data.telemetry.guard : {};
+        const gMetrics = (gTelem.metrics && typeof gTelem.metrics === "object") ? gTelem.metrics : {};
+        state.liveAudits.unshift({
+          image: "live_preview.png (" + (state.activeGraphFilename || "preview") + ")",
+          rust_score: data.guard_score,
+          py_score: null,
+          oklab_p90: data.oklab_p90,
+          shannon_bits: data.shannon_bits,
+          spectral_beta: data.spectral_beta,
+          flat_ratio: typeof gMetrics.flat_blocky_ratio === "number" ? gMetrics.flat_blocky_ratio : null,
+          edge_density: typeof gMetrics.sobel_edge_density === "number" ? gMetrics.sobel_edge_density : null,
+          contact_ao: typeof gMetrics.contact_contrast === "number" ? gMetrics.contact_contrast : null,
+          rust_ms: data.guard_ms,
+          py_ms: null,
+          speedup: null,
+          pass: typeof data.guard_score === "number" ? data.guard_score >= 82 : true
+        });
+        if (state.overview) {
+          renderGuardLab(state.overview.benchmark);
+        }
+      } else {
+        const msg = (data && data.error) ? data.error : "Rust render failed";
+        $("render-status").textContent = msg;
+        showToast(msg, "err");
+      }
+    } catch (err) {
+      $("render-status").textContent = "Request error: " + String(err);
+      showToast("Preview request failed", "err");
+    } finally {
+      state.isRendering = false;
+      btn.disabled = false;
+      btn.textContent = "Run Compiled Rust Engine";
+    }
+  }
+
+  /* ===================================================================== */
+  /* TAB 2: SOCIAL MEDIA CONTENT FACTORY                                   */
+  /* ===================================================================== */
+  function renderSocialFactory(ov) {
+    const renders = ov.renders || {};
+    const copyMap = renders.social_copy || {};
+    const wave23Refs = Array.isArray(renders.wave23_reference_videos) ? renders.wave23_reference_videos : [];
+
+    // 1. 9:16 Vertical Reels
+    const liveReels = Array.isArray(renders.reels) ? renders.reels : [];
+    const fallbackReels = wave23Refs.filter(function (v) { return v.aspect === "9:16"; });
+    const reelsToShow = liveReels.length > 0 ? liveReels : fallbackReels;
+
+    $("reels-count-label").textContent = liveReels.length > 0
+      ? (liveReels.length + " Wave 24 Rust 9:16 Reel(s) in renders/")
+      : (reelsToShow.length > 0 ? "Awaiting Wave 24 Reels · Showing Wave 23 9:16 Reference Clips" : "No 9:16 reels discovered yet");
+
+    const reelsGrid = $("reels-grid");
+    if (reelsToShow.length === 0) {
+      reelsGrid.innerHTML = '<div class="empty-state">No 9:16 vertical MP4 reels found in renders/ yet. Click Refresh Studio after rendering.</div>';
+    } else {
+      reelsGrid.innerHTML = reelsToShow.map(function (reel, idx) {
+        const caps = reel.captions || {};
+        const srtBtn = caps.srt ? '<a class="btn btn-sm" href="' + escapeHtml(caps.srt) + '" download>SRT</a>' : "";
+        const vttBtn = caps.vtt ? '<a class="btn btn-sm" href="' + escapeHtml(caps.vtt) + '" download>VTT</a>' : "";
+        const refTag = reel.is_wave23_reference ? '<span class="pill warn" style="padding:2px 6px;font-size:9px;">WAVE 23 REF</span>' : '<span class="pill ok" style="padding:2px 6px;font-size:9px;">WAVE 24 RUST</span>';
+        const posterAttr = reel.poster ? ' poster="' + escapeHtml(reel.poster) + '"' : "";
+        return '<article class="reel-card">' +
+          '<div class="phone-frame">' +
+          '<div class="phone-notch"></div>' +
+          '<div class="phone-screen">' +
+          '<video controls preload="metadata" playsinline' + posterAttr + ' src="' + escapeHtml(reel.url) + '"></video>' +
+          "</div>" +
+          "</div>" +
+          '<div class="reel-meta"><strong style="color:var(--ivory);">' + escapeHtml(reel.title) + "</strong>" + refTag + "</div>" +
+          '<div class="reel-meta" style="color:var(--pewter);"><span>9:16 Vertical MP4</span><span>' + escapeHtml(reel.size_human || "") + "</span></div>" +
+          '<div class="badge-row">' +
+          srtBtn + vttBtn +
+          '<button type="button" class="btn btn-sm copy-platform-btn" data-platform="youtube_shorts" data-reel-idx="' + idx + '">Copy YT Shorts</button>' +
+          '<button type="button" class="btn btn-sm copy-platform-btn" data-platform="instagram_reels" data-reel-idx="' + idx + '">Copy IG Reels</button>' +
+          '<button type="button" class="btn btn-sm copy-platform-btn" data-platform="tiktok" data-reel-idx="' + idx + '">Copy TikTok</button>' +
+          '<button type="button" class="btn btn-sm copy-platform-btn" data-platform="x_linkedin" data-reel-idx="' + idx + '">Copy X/LI</button>' +
+          "</div>" +
+          "</article>";
+      }).join("");
+    }
+
+    // 2. 16:9 Masters
+    const liveMasters = Array.isArray(renders.masters) ? renders.masters : [];
+    const fallbackMasters = wave23Refs.filter(function (v) { return v.aspect === "16:9"; });
+    const mastersToShow = liveMasters.length > 0 ? liveMasters : fallbackMasters;
+
+    $("masters-count-label").textContent = liveMasters.length > 0
+      ? (liveMasters.length + " Wave 24 16:9 Master Showcase(s)")
+      : (mastersToShow.length > 0 ? "Awaiting Wave 24 Master · Showing Wave 23 16:9 Reference Masters" : "No 16:9 master MP4 discovered yet");
+
+    const mastersGrid = $("masters-grid");
+    if (mastersToShow.length === 0) {
+      mastersGrid.innerHTML = '<div class="empty-state">No 16:9 master showcase videos in renders/ yet.</div>';
+    } else {
+      mastersGrid.innerHTML = mastersToShow.map(function (m) {
+        const caps = m.captions || {};
+        const trackHtml = caps.vtt ? '<track kind="subtitles" srclang="en" label="English" src="' + escapeHtml(caps.vtt) + '">' : "";
+        const srtBtn = caps.srt ? '<a class="btn btn-sm" href="' + escapeHtml(caps.srt) + '" download>Download SRT</a>' : "";
+        const vttBtn = caps.vtt ? '<a class="btn btn-sm" href="' + escapeHtml(caps.vtt) + '" download>Download VTT</a>' : "";
+        const tag = m.is_wave23_reference ? '<span class="pill warn" style="padding:2px 7px;font-size:9.5px;">WAVE 23 REF</span>' : '<span class="pill ok" style="padding:2px 7px;font-size:9.5px;">WAVE 24 MASTER</span>';
+        return '<article class="master-card">' +
+          '<div class="master-video-wrap">' +
+          '<video controls preload="metadata" playsinline src="' + escapeHtml(m.url) + '">' + trackHtml + "</video>" +
+          "</div>" +
+          '<div class="master-footer">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+          '<strong class="mono" style="font-size:12px;">' + escapeHtml(m.title) + "</strong>" +
+          '<div style="display:flex;align-items:center;gap:8px;">' + tag + '<span class="mono" style="font-size:11px;color:var(--pewter);">' + escapeHtml(m.size_human || "") + "</span></div>" +
+          "</div>" +
+          '<div class="badge-row">' +
+          srtBtn + vttBtn +
+          '<a class="btn btn-sm" href="' + escapeHtml(m.url) + '" download>Download MP4</a>' +
+          '<button type="button" class="btn btn-sm copy-platform-btn" data-platform="x_linkedin">Copy Showcase Post</button>' +
+          "</div>" +
+          "</div>" +
+          "</article>";
+      }).join("");
+    }
+
+    // 3. 4:5 Editorial Carousel (5-slide viewer)
+    const carousels = Array.isArray(renders.carousels) ? renders.carousels : [];
+    const stills = Array.isArray(ov.wave23_stills) ? ov.wave23_stills.filter(function (s) { return s.exists; }) : [];
+    if (carousels.length > 0) {
+      state.carouselSlides = carousels.map(function (c, i) {
+        return { title: c.title || ("Slide 0" + (i + 1)), url: c.url, isRef: false };
+      });
+      $("carousel-source-label").textContent = carousels.length + " Wave 24 4:5 Carousel Slides (renders/)";
+    } else {
+      state.carouselSlides = stills.slice(0, 5).map(function (s, i) {
+        return { title: "Slide 0" + (i + 1) + " · " + s.label, url: s.url, isRef: true };
+      });
+      $("carousel-source-label").textContent = "Previewing 5 Wave 23 Plates (Awaiting Wave 24 4:5 Slides)";
+    }
+    if (state.carouselIdx >= state.carouselSlides.length) state.carouselIdx = 0;
+    renderCarouselView();
+
+    // 4. Platform Copy Deck
+    const platformOrder = ["youtube_shorts", "instagram_reels", "tiktok", "x_linkedin"];
+    $("social-copy-deck").innerHTML = platformOrder.map(function (pkey) {
+      const entry = copyMap[pkey] || {};
+      const title = entry.platform || pkey;
+      const hook = entry.hook || "";
+      const cap = entry.caption || "";
+      return '<div class="copy-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<span class="mono" style="font-size:10.5px;color:var(--brass);text-transform:uppercase;letter-spacing:0.1em;">' + escapeHtml(title) + "</span>" +
+        '<button type="button" class="btn btn-sm copy-platform-btn" data-platform="' + escapeHtml(pkey) + '">Copy Hook + Caption</button>' +
+        "</div>" +
+        '<div class="copy-hook">' + escapeHtml(hook) + "</div>" +
+        '<div class="copy-body">' + escapeHtml(cap) + "</div>" +
+        "</div>";
+    }).join("");
+
+    // Bind copy buttons
+    document.querySelectorAll(".copy-platform-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const pkey = btn.getAttribute("data-platform");
+        const entry = copyMap[pkey];
+        if (!entry) return;
+        const full = (entry.hook ? entry.hook + "\n\n" : "") + (entry.caption || "");
+        copyToClipboard(full, entry.platform || pkey);
+      });
+    });
+
+    // 5. Proof Contact Sheets
+    const proofs = Array.isArray(renders.proofs) ? renders.proofs : [];
+    const proofsGrid = $("proofs-grid");
+    $("proofs-count-label").textContent = proofs.length + " proof image(s) discovered in renders/";
+    if (proofs.length === 0) {
+      proofsGrid.innerHTML = '<div class="empty-state">No before/after proof contact sheets in renders/ yet. Render one via Tab 1 or teleion-social-render-rs.</div>';
+    } else {
+      proofsGrid.innerHTML = proofs.map(function (p) {
+        return '<div class="proof-card" data-url="' + escapeHtml(p.url) + '" data-title="' + escapeHtml(p.title) + '">' +
+          '<img src="' + escapeHtml(p.url) + '" alt="' + escapeHtml(p.title) + '" loading="lazy">' +
+          '<div class="proof-caption"><span>' + escapeHtml(p.title) + '</span><span style="color:var(--slate);">' + escapeHtml(p.size_human || "") + "</span></div>" +
+          "</div>";
+      }).join("");
+      proofsGrid.querySelectorAll(".proof-card").forEach(function (card) {
+        card.addEventListener("click", function () {
+          openLightbox(card.getAttribute("data-url"), card.getAttribute("data-title"));
+        });
+      });
+    }
+
+    // 6. Rust WAV Audio Stems
+    const audioList = Array.isArray(renders.audio) ? renders.audio : [];
+    const audioWrap = $("audio-stems-section");
+    audioWrap.classList.toggle("hidden", audioList.length === 0);
+    $("audio-grid").innerHTML = audioList.map(function (a) {
+      return '<div class="audio-card">' +
+        '<div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;">' +
+        '<span>' + escapeHtml(a.title) + '</span><span style="color:var(--pewter);">' + escapeHtml(a.size_human || "") + "</span>" +
+        "</div>" +
+        '<audio controls preload="metadata" src="' + escapeHtml(a.url) + '"></audio>' +
+        "</div>";
+    }).join("");
+  }
+
+  function renderCarouselView() {
+    const slides = state.carouselSlides;
+    if (!slides.length) {
+      $("carousel-counter").textContent = "00 / 00";
+      $("carousel-slide-title").textContent = "No carousel slides available";
+      $("carousel-thumbs").innerHTML = "";
+      return;
+    }
+    const idx = Math.max(0, Math.min(slides.length - 1, state.carouselIdx));
+    state.carouselIdx = idx;
+    const cur = slides[idx];
+    $("carousel-img").src = cur.url;
+    $("carousel-counter").textContent = String(idx + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+    $("carousel-slide-title").textContent = cur.title;
+
+    $("carousel-thumbs").innerHTML = slides.map(function (s, i) {
+      return '<button type="button" class="carousel-thumb' + (i === idx ? " active" : "") + '" data-idx="' + i + '" title="' + escapeHtml(s.title) + '">' +
+        '<img src="' + escapeHtml(s.url) + '" alt="' + escapeHtml(s.title) + '" loading="lazy">' +
+        "</button>";
+    }).join("");
+
+    $("carousel-thumbs").querySelectorAll(".carousel-thumb").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.carouselIdx = parseInt(b.getAttribute("data-idx"), 10) || 0;
+        renderCarouselView();
+      });
+    });
+  }
+
+  /* ===================================================================== */
+  /* TAB 3: RUST VS PYTHON GUARD V2 SPEED & PARITY LAB                     */
+  /* ===================================================================== */
+  function pickNum(obj, keys) {
+    if (!obj || typeof obj !== "object") return null;
+    for (let i = 0; i < keys.length; i++) {
+      const v = obj[keys[i]];
+      if (typeof v === "number" && Number.isFinite(v)) return v;
+    }
+    return null;
+  }
+
+  function extractBenchmarkModel(benchWrapper) {
+    const out = {
+      isLive: false,
+      rustMeanMs: null,
+      pyMeanMs: null,
+      rustEvalMs: null,
+      pyEvalMs: null,
+      batchRustMs: null,
+      batchPyMs: null,
+      batchSpeedup: null,
+      speedup: null,
+      maxDelta: null,
+      oklabDelta: null,
+      parityOk: true,
+      allContractsPass: false,
+      rows: [],
+      nodeSummaries: null
+    };
+    if (!benchWrapper || benchWrapper.status !== "live" || !benchWrapper.data) {
+      return out;
+    }
+    const d = benchWrapper.data;
+    out.isLive = true;
+    const summary = (d.summary && typeof d.summary === "object") ? d.summary : d;
+
+    const rawRows = d.per_image || d.results || d.images || d.samples || d.comparisons || [];
+    if (Array.isArray(rawRows)) {
+      out.rows = rawRows.map(function (r) {
+        const rustObj = (r.rust && typeof r.rust === "object") ? r.rust : r;
+        const pyObj = (r.python && typeof r.python === "object") ? r.python : r;
+        const rMs = pickNum(r, ["rust_cli_ms", "rust_ms", "rust_wall_ms", "rust_time_ms"]) ?? pickNum(rustObj, ["elapsed_ms", "wall_ms", "ms"]);
+        const pMs = pickNum(r, ["python_cli_ms", "python_ms", "py_ms", "python_wall_ms", "python_time_ms"]) ?? pickNum(pyObj, ["elapsed_ms", "wall_ms", "ms"]);
+        const rScore = pickNum(r, ["rust_composite_score", "rust_score", "rust_composite"]) ?? pickNum(rustObj, ["composite_score", "score", "guard_score"]);
+        const pScore = pickNum(r, ["python_composite_score", "python_score", "py_score", "python_composite"]) ?? pickNum(pyObj, ["composite_score", "score", "guard_score"]);
+        const sp = pickNum(r, ["speedup_cli_x", "speedup_eval_x", "speedup", "speedup_x"]) ?? (rMs && pMs && rMs > 0 ? pMs / rMs : null);
+        return {
+          image: String(r.image || r.name || r.filename || r.plate || "plate"),
+          rust_score: rScore,
+          py_score: pScore,
+          oklab_p90: pickNum(r, ["oklab_chroma_p90_rust", "oklab_p90", "rust_oklab_p90"]) ?? pickNum(rustObj, ["oklab_chroma_p90", "oklab_p90", "chroma_p90"]),
+          shannon_bits: pickNum(r, ["shannon_entropy_bits_rust", "shannon_bits", "rust_shannon_bits"]) ?? pickNum(rustObj, ["shannon_entropy_bits", "shannon_bits", "shannon_entropy", "entropy_bits"]),
+          spectral_beta: pickNum(r, ["spectral_beta_rust", "spectral_beta", "rust_spectral_beta"]) ?? pickNum(rustObj, ["spectral_beta", "beta", "spectral_slope"]),
+          flat_ratio: pickNum(r, ["flat_ratio", "flat_blocky_ratio"]) ?? pickNum(rustObj, ["flat_blocky_ratio", "flat_ratio", "blocky_ratio"]),
+          edge_density: pickNum(r, ["edge_density", "sobel_edge_density"]) ?? pickNum(rustObj, ["sobel_edge_density", "edge_density"]),
+          contact_ao: pickNum(r, ["contact_ao", "contact_contrast"]) ?? pickNum(rustObj, ["contact_contrast", "contact_ao", "dynamic_range"]),
+          rust_node_scores: (r.rust_node_scores && typeof r.rust_node_scores === "object") ? r.rust_node_scores : null,
+          python_node_scores: (r.python_node_scores && typeof r.python_node_scores === "object") ? r.python_node_scores : null,
+          rules_passed: pickNum(r, ["humanlang_rules_passed"]),
+          rules_total: pickNum(r, ["humanlang_rules_total"]),
+          rust_ms: rMs,
+          py_ms: pMs,
+          speedup: sp,
+          pass: (r.rust_verdict ? r.rust_verdict === "PASS" : (typeof rScore === "number" ? rScore >= 82.0 : true))
+        };
+      });
+    }
+
+    out.rustMeanMs = pickNum(summary, ["mean_rust_cli_ms", "mean_rust_eval_ms", "rust_mean_ms", "rust_avg_ms", "rust_ms"]);
+    out.pyMeanMs = pickNum(summary, ["mean_python_cli_ms", "mean_python_eval_ms", "python_mean_ms", "py_mean_ms", "python_avg_ms", "python_ms"]);
+    out.rustEvalMs = pickNum(summary, ["mean_rust_eval_ms"]);
+    out.pyEvalMs = pickNum(summary, ["mean_python_eval_ms"]);
+    out.batchRustMs = pickNum(summary, ["batch_4img_rust_wall_ms"]);
+    out.batchPyMs = pickNum(summary, ["batch_4img_python_cli_total_ms", "batch_4img_python_eval_total_ms"]);
+    out.batchSpeedup = pickNum(summary, ["batch_4img_speedup_vs_python_cli_x", "batch_4img_speedup_vs_python_eval_x"]);
+
+    if (out.rustMeanMs == null && out.rows.length) {
+      const vals = out.rows.map(function (x) { return x.rust_ms; }).filter(function (x) { return typeof x === "number"; });
+      if (vals.length) out.rustMeanMs = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    }
+    if (out.pyMeanMs == null && out.rows.length) {
+      const vals = out.rows.map(function (x) { return x.py_ms; }).filter(function (x) { return typeof x === "number"; });
+      if (vals.length) out.pyMeanMs = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    }
+
+    out.speedup = pickNum(summary, ["batch_4img_speedup_vs_python_cli_x", "mean_speedup_cli_x", "mean_speedup_eval_x", "speedup", "speedup_x", "speedup_factor"]) ??
+      (out.rustMeanMs && out.pyMeanMs && out.rustMeanMs > 0 ? out.pyMeanMs / out.rustMeanMs : null);
+
+    out.maxDelta = pickNum(summary, ["max_abs_composite_score_delta", "max_score_delta", "max_delta", "score_delta", "parity_max_delta"]);
+    out.oklabDelta = pickNum(summary, ["mean_abs_oklab_p90_delta"]);
+    out.allContractsPass = Boolean(summary.all_humanlang_contracts_pass);
+
+    if (out.maxDelta == null && out.rows.length) {
+      const deltas = out.rows
+        .filter(function (x) { return typeof x.rust_score === "number" && typeof x.py_score === "number"; })
+        .map(function (x) { return Math.abs(x.rust_score - x.py_score); });
+      if (deltas.length) out.maxDelta = Math.max.apply(null, deltas);
+    }
+
+    if (typeof summary.all_verdicts_match === "boolean") {
+      out.parityOk = summary.all_verdicts_match && (out.maxDelta == null || out.maxDelta <= 2.0);
+    } else if (typeof summary.parity_pass === "boolean") {
+      out.parityOk = summary.parity_pass;
+    } else if (typeof summary.parity_ok === "boolean") {
+      out.parityOk = summary.parity_ok;
+    } else if (typeof out.maxDelta === "number") {
+      out.parityOk = out.maxDelta <= 5.0;
+    }
+
+    if (Array.isArray(d.nodes || d.dag_nodes || d.node_metrics)) {
+      out.nodeSummaries = d.nodes || d.dag_nodes || d.node_metrics;
+    }
+
+    return out;
+  }
+
+  function renderGuardLab(benchWrapper) {
+    const model = extractBenchmarkModel(benchWrapper);
+    const allRows = state.liveAudits.concat(model.rows);
+
+    $("g-speedup").textContent = model.speedup ? model.speedup.toFixed(2) + "\u00d7" : "\u2014";
+    $("g-speedup-sub").textContent = (model.batchSpeedup && model.rustMeanMs && model.pyMeanMs)
+      ? ("4-plate batch (" + (model.pyMeanMs / model.rustMeanMs).toFixed(2) + "\u00d7 single CLI)")
+      : "teleion-guard-rs vs Python";
+    $("g-rust-ms").textContent = model.rustMeanMs != null ? model.rustMeanMs.toFixed(2) + " ms" : "\u2014";
+    $("g-py-ms").textContent = model.pyMeanMs != null ? model.pyMeanMs.toFixed(1) + " ms" : "\u2014";
+    $("g-parity").textContent = model.isLive
+      ? (model.parityOk ? "PASS" : "DELTA")
+      : "\u2014";
+    $("g-parity").style.color = model.isLive ? (model.parityOk ? "var(--jade)" : "var(--amber)") : "var(--ivory)";
+    $("g-parity-sub").textContent = model.maxDelta != null
+      ? ("Max |\u0394| = " + model.maxDelta.toFixed(2) + " pts" + (model.oklabDelta != null ? (" · OKLab \u0394=" + model.oklabDelta.toFixed(4)) : ""))
+      : "Awaiting benchmark comparison";
+    $("g-count").textContent = String(allRows.length);
+    $("g-bench-status").textContent = model.isLive
+      ? ("LIVE · Loaded " + (benchWrapper.source_file || "benchmark JSON") + (model.allContractsPass ? " · HumanLang 20/20 PASS" : ""))
+      : "PENDING · Run Rust vs Python benchmark to populate reports/rust_vs_python_guard_benchmark.json";
+
+    // Bar comparison chart
+    const barChart = $("guard-bar-chart");
+    if (!model.isLive) {
+      barChart.innerHTML = '<div class="empty-state">Awaiting reports/rust_vs_python_guard_benchmark.json. Once generated, wall-clock Rust vs Python speedup bars appear here automatically.</div>';
+    } else {
+      const barItems = [];
+      if (model.batchRustMs != null && model.batchPyMs != null) {
+        barItems.push({
+          title: "4-PLATE BATCH WALL-CLOCK (PARALLEL RUST THREADS VS PYTHON CLI)",
+          rustMs: model.batchRustMs,
+          pyMs: model.batchPyMs,
+          speedup: model.batchSpeedup || (model.batchPyMs / model.batchRustMs)
+        });
+      }
+      if (model.rustMeanMs != null && model.pyMeanMs != null) {
+        barItems.push({
+          title: "SINGLE-PLATE CLI MEAN (ALL BENCHMARKED PLATES)",
+          rustMs: model.rustMeanMs,
+          pyMs: model.pyMeanMs,
+          speedup: model.pyMeanMs / model.rustMeanMs
+        });
+      }
+      model.rows.forEach(function (r) {
+        if (typeof r.rust_ms === "number" && typeof r.py_ms === "number") {
+          barItems.push({
+            title: r.image,
+            rustMs: r.rust_ms,
+            pyMs: r.py_ms,
+            speedup: r.speedup
+          });
+        }
+      });
+
+      const globalMax = barItems.reduce(function (m, it) {
+        return Math.max(m, it.rustMs || 0, it.pyMs || 0);
+      }, 1);
+
+      barChart.innerHTML = barItems.map(function (it) {
+        const rustPct = Math.max(1.2, (it.rustMs / globalMax) * 100);
+        const pyPct = Math.max(1.2, (it.pyMs / globalMax) * 100);
+        const spStr = it.speedup ? (it.speedup.toFixed(2) + "\u00d7 faster") : "";
+        return '<div class="bar-group">' +
+          '<div class="bar-group-title"><span>' + escapeHtml(it.title) + '</span><span style="color:var(--brass);">' + escapeHtml(spStr) + "</span></div>" +
+          '<div class="bar-row">' +
+          '<span style="color:var(--brass);">teleion-guard-rs</span>' +
+          '<div class="bar-track"><div class="bar-fill rust" style="width:' + rustPct.toFixed(2) + '%;"></div></div>' +
+          '<span style="text-align:right;color:var(--ivory);">' + it.rustMs.toFixed(2) + " ms</span>" +
+          "</div>" +
+          '<div class="bar-row">' +
+          '<span style="color:var(--pewter);">Python Guard v2</span>' +
+          '<div class="bar-track"><div class="bar-fill python" style="width:' + pyPct.toFixed(2) + '%;"></div></div>' +
+          '<span style="text-align:right;color:var(--pewter);">' + it.pyMs.toFixed(1) + " ms</span>" +
+          "</div>" +
+          "</div>";
+      }).join("");
+    }
+
+    // 6 Guard DAG Nodes Grid — prefers real rust_node_scores vs python_node_scores when present
+    const avgNodeScore = function (bagKey, scoreKey) {
+      const vals = model.rows
+        .map(function (r) { return r[bagKey] && typeof r[bagKey][scoreKey] === "number" ? r[bagKey][scoreKey] : null; })
+        .filter(function (v) { return typeof v === "number"; });
+      if (!vals.length) return null;
+      return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    };
+
+    const avgOf = function (key) {
+      const vals = allRows.map(function (r) { return r[key]; }).filter(function (v) { return typeof v === "number"; });
+      if (!vals.length) return null;
+      return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    };
+
+    const nodesGrid = $("guard-nodes-grid");
+    const nodeCards = (model.nodeSummaries && model.nodeSummaries.length === 6)
+      ? model.nodeSummaries.map(function (n, idx) {
+          const def = DEFAULT_GUARD_NODES[idx] || {};
+          return {
+            id: n.id || def.id || ("N" + (idx + 1)),
+            name: n.name || def.name || ("Node " + (idx + 1)),
+            rule: n.rule || n.threshold || def.rule || "",
+            valStr: n.rust_value != null ? String(n.rust_value) : (n.value != null ? String(n.value) : "\u2014"),
+            pyStr: n.python_value != null ? ("Py: " + n.python_value) : "",
+            ok: n.pass !== false
+          };
+        })
+      : DEFAULT_GUARD_NODES.map(function (def) {
+          if (def.scoreKey && def.scoreKey !== "N6_COMPOSITE_CONTRACT") {
+            const rs = avgNodeScore("rust_node_scores", def.scoreKey);
+            const ps = avgNodeScore("python_node_scores", def.scoreKey);
+            if (typeof rs === "number") {
+              const delta = typeof ps === "number" ? Math.abs(rs - ps) : null;
+              return {
+                id: def.id,
+                name: def.name,
+                rule: def.rule,
+                valStr: rs.toFixed(2) + " / 100",
+                pyStr: typeof ps === "number" ? ("Py " + ps.toFixed(2) + " (\u0394" + delta.toFixed(2) + ")") : "",
+                ok: delta == null ? rs >= 70 : delta <= 2.5
+              };
+            }
+          }
+          if (def.scoreKey === "N6_COMPOSITE_CONTRACT") {
+            const rs = avgOf("rust_score");
+            const ps = avgOf("py_score");
+            if (typeof rs === "number") {
+              const rulesStr = model.allContractsPass ? " · 20/20 Rules" : "";
+              return {
+                id: def.id,
+                name: def.name,
+                rule: def.rule,
+                valStr: rs.toFixed(2) + " / 100",
+                pyStr: (typeof ps === "number" ? ("Py " + ps.toFixed(2)) : "") + rulesStr,
+                ok: rs >= 82.0
+              };
+            }
+          }
+          let avg = avgOf(def.key);
+          if (def.key === "composite_score") avg = avgOf("rust_score");
+          let valStr = "\u2014";
+          if (typeof avg === "number") {
+            if (def.key === "flat_ratio") valStr = (avg <= 1 ? (avg * 100).toFixed(1) : avg.toFixed(1)) + "%";
+            else if (def.key === "oklab_p90") valStr = avg.toFixed(4);
+            else if (def.key === "composite_score") valStr = avg.toFixed(1) + " / 100";
+            else valStr = avg.toFixed(2);
+          }
+          return { id: def.id, name: def.name, rule: def.rule, valStr: valStr, pyStr: "", ok: avg != null };
+        });
+
+    nodesGrid.innerHTML = nodeCards.map(function (nc) {
+      const pill = nc.valStr === "\u2014"
+        ? '<span class="pill" style="padding:2px 6px;font-size:9px;">PENDING</span>'
+        : (nc.ok
+          ? '<span class="pill ok" style="padding:2px 6px;font-size:9px;"><span class="pill-dot"></span>VERIFIED</span>'
+          : '<span class="pill warn" style="padding:2px 6px;font-size:9px;"><span class="pill-dot"></span>CHECK</span>');
+      return '<div class="guard-node-card">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<span class="mono" style="font-size:10px;color:var(--brass);">' + escapeHtml(nc.id) + "</span>" + pill +
+        "</div>" +
+        '<strong style="font-size:12.5px;color:var(--ivory);">' + escapeHtml(nc.name) + "</strong>" +
+        '<div class="mono" style="font-size:18px;color:var(--ivory);">' + escapeHtml(nc.valStr) + "</div>" +
+        '<div class="mono" style="font-size:10px;color:var(--pewter);">' + escapeHtml(nc.rule) + (nc.pyStr ? (" · " + escapeHtml(nc.pyStr)) : "") + "</div>" +
+        "</div>";
+    }).join("");
+
+    // Live Guard Audit Table
+    const tbody = $("guard-audit-tbody");
+    if (allRows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--slate);padding:20px;">No Guard v2 audits recorded yet. Run a live preview in Tab 1 or run the Rust vs Python benchmark.</td></tr>';
+    } else {
+      tbody.innerHTML = allRows.map(function (r) {
+        const flatFmt = typeof r.flat_ratio === "number"
+          ? ((r.flat_ratio <= 1 ? r.flat_ratio * 100 : r.flat_ratio).toFixed(1) + "%")
+          : "\u2014";
+        const spFmt = typeof r.speedup === "number" ? (r.speedup.toFixed(1) + "\u00d7") : "\u2014";
+        const statusPill = r.pass
+          ? '<span class="pill ok" style="padding:2px 6px;font-size:9px;"><span class="pill-dot"></span>PASS</span>'
+          : '<span class="pill warn" style="padding:2px 6px;font-size:9px;"><span class="pill-dot"></span>WARN</span>';
+        return "<tr>" +
+          '<td style="color:var(--ivory);">' + escapeHtml(r.image) + "</td>" +
+          '<td style="color:var(--brass);">' + fmtNum(r.rust_score, 1) + "</td>" +
+          "<td>" + fmtNum(r.py_score, 1) + "</td>" +
+          "<td>" + fmtNum(r.oklab_p90, 4) + "</td>" +
+          "<td>" + fmtNum(r.shannon_bits, 2) + "</td>" +
+          "<td>" + fmtNum(r.spectral_beta, 2) + "</td>" +
+          "<td>" + flatFmt + "</td>" +
+          '<td style="color:var(--jade);">' + fmtNum(r.rust_ms, 2) + "</td>" +
+          "<td>" + fmtNum(r.py_ms, 1) + "</td>" +
+          '<td style="color:var(--brass);">' + spFmt + "</td>" +
+          "<td>" + statusPill + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+  }
+
+  /* ===================================================================== */
+  /* TAB 4: DURABLE WAL MULTI-AGENT KANBAN BOARD                           */
+  /* ===================================================================== */
+  function canonicalLane(raw) {
+    const s = String(raw || "backlog").toLowerCase().trim().replace(/[\s-]+/g, "_");
+    if (s.indexOf("ship") !== -1 || s === "done" || s === "complete") return "shipped";
+    if (s.indexOf("qa") !== -1 || s.indexOf("gate") !== -1 || s.indexOf("review") !== -1) return "qa_gate";
+    if (s.indexOf("render") !== -1 || s.indexOf("active") !== -1 || s.indexOf("in_progress") !== -1) return "rendering";
+    if (s.indexOf("claim") !== -1 || s.indexOf("todo") !== -1 || s.indexOf("ready") !== -1) return "claimed";
+    return "backlog";
+  }
+
+  function normalizeKanban(kbWrapper) {
+    const out = {
+      status: kbWrapper ? (kbWrapper.status || "pending_queue") : "pending_queue",
+      source: kbWrapper ? (kbWrapper.source || "fallback_schema") : "fallback_schema",
+      walVerified: false,
+      walEvents: 0,
+      walHead: null,
+      batonHolder: null,
+      columns: { backlog: [], claimed: [], rendering: [], qa_gate: [], shipped: [] }
+    };
+    const b = kbWrapper && kbWrapper.board;
+    if (!b) return out;
+
+    if (typeof b === "object" && !Array.isArray(b)) {
+      out.walVerified = Boolean(b.wal_verified ?? b.chain_valid ?? b.verified ?? (out.status !== "pending_queue"));
+      out.walEvents = Number(b.wal_records ?? b.wal_events ?? b.event_count ?? b.wal_len ?? 0);
+      out.walHead = b.wal_head_hash || b.wal_head_sha256 || b.head_sha256 || b.chain_head || b.last_hash || null;
+      if (b.heavy_baton && typeof b.heavy_baton === "object" && b.heavy_baton.held) {
+        out.batonHolder = b.heavy_baton.task_id + (b.heavy_baton.agent ? (" @" + b.heavy_baton.agent) : "");
+      } else {
+        out.batonHolder = b.render_baton_holder || b.baton_holder || b.active_render_task || null;
+      }
+
+      if (b.columns && typeof b.columns === "object") {
+        Object.keys(b.columns).forEach(function (k) {
+          if (k === "failed") return;
+          const lane = canonicalLane(k);
+          const list = Array.isArray(b.columns[k]) ? b.columns[k] : [];
+          list.forEach(function (t) {
+            out.columns[lane].push(normalizeTask(t, lane));
+          });
+        });
+      }
+      const flatTasks = Array.isArray(b.tasks) ? b.tasks : (Array.isArray(b.items) ? b.items : []);
+      if (flatTasks.length > 0 && totalKanbanTasks(out.columns) === 0) {
+        flatTasks.forEach(function (t) {
+          const lane = canonicalLane(t.lane || t.column || t.status || t.state);
+          out.columns[lane].push(normalizeTask(t, lane));
+        });
+      }
+    } else if (Array.isArray(b)) {
+      b.forEach(function (t) {
+        const lane = canonicalLane(t.lane || t.column || t.status || t.state);
+        out.columns[lane].push(normalizeTask(t, lane));
+      });
+    }
+
+    if (!out.batonHolder && out.columns.rendering.length > 0) {
+      out.batonHolder = out.columns.rendering[0].id;
+    }
+    return out;
+  }
+
+  function normalizeTask(t, lane) {
+    let upd = "";
+    if (typeof t.updated_at === "number" && t.updated_at > 1e9) {
+      upd = new Date(t.updated_at * 1000).toISOString().slice(0, 16).replace("T", " ");
+    } else if (t.updated_at || t.created_at) {
+      upd = String(t.updated_at || t.created_at);
+    }
+    return {
+      id: String(t.id || t.task_id || "T-???"),
+      title: String(t.title || t.name || "Untitled Task"),
+      owner: String(t.claimed_by || t.owner || t.agent || t.assignee || "unassigned"),
+      priority: String(t.priority || "P1").toUpperCase(),
+      heavy: Boolean(t.heavy),
+      lane: lane,
+      sha: String(t.sha256 || t.event_hash || t.hash || "").slice(0, 12),
+      updated: upd
+    };
+  }
+
+  function totalKanbanTasks(cols) {
+    return Object.keys(cols).reduce(function (acc, k) { return acc + cols[k].length; }, 0);
+  }
+
+  function renderKanbanBoard(kbWrapper) {
+    const kb = normalizeKanban(kbWrapper);
+    const walPill = $("wal-integrity-pill");
+    if (kb.walVerified) {
+      walPill.className = "pill ok";
+      $("wal-integrity-text").textContent = "SHA-256 WAL VERIFIED" + (kb.walEvents ? (" \u00b7 " + kb.walEvents + " EVENTS") : "");
+    } else {
+      walPill.className = "pill warn";
+      $("wal-integrity-text").textContent = "WAL CHAIN: AWAITING teleion-queue-rs";
+    }
+
+    const batonPill = $("wal-baton-pill");
+    if (kb.batonHolder) {
+      batonPill.className = "pill brass";
+      $("wal-baton-text").textContent = "1-BATON LOCK HELD BY: " + kb.batonHolder;
+    } else {
+      batonPill.className = "pill ok";
+      $("wal-baton-text").textContent = "1-BATON RENDER LOCK: AVAILABLE";
+    }
+
+    $("wal-head-hash").textContent = "HEAD: " + (kb.walHead ? String(kb.walHead).slice(0, 20) + "\u2026" : "\u2014");
+    $("wal-source-label").textContent = "SOURCE: " + kb.source;
+
+    const boardEl = $("kanban-board");
+    boardEl.innerHTML = LANES.map(function (laneDef) {
+      const cards = kb.columns[laneDef.key] || [];
+      const cardsHtml = cards.length === 0
+        ? '<div class="empty-state">Empty lane</div>'
+        : cards.map(function (task) {
+            const pColor = task.priority === "P0" ? "var(--vermilion)" : (task.priority === "P1" ? "var(--brass)" : "var(--pewter)");
+            const options = LANES.map(function (ld) {
+              return '<option value="' + ld.key + '"' + (ld.key === laneDef.key ? " selected" : "") + ">" + escapeHtml(ld.title) + "</option>";
+            }).join("");
+            return '<div class="task-card">' +
+              '<div class="task-top">' +
+              "<span>" + escapeHtml(task.id) + (task.heavy ? ' <span style="color:var(--brass);">[BATON]</span>' : "") + "</span>" +
+              '<span style="color:' + pColor + ';font-weight:700;">' + escapeHtml(task.priority) + "</span>" +
+              "</div>" +
+              '<div class="task-title">' + escapeHtml(task.title) + "</div>" +
+              '<div class="task-meta">' +
+              "<span>@" + escapeHtml(task.owner) + "</span>" +
+              "<span>" + escapeHtml(task.sha || task.updated.slice(0, 10)) + "</span>" +
+              "</div>" +
+              '<div class="task-actions">' +
+              '<select class="kb-move-select" data-task-id="' + escapeHtml(task.id) + '" aria-label="Move task lane">' + options + "</select>" +
+              "</div>" +
+              "</div>";
+          }).join("");
+
+      return '<div class="kanban-col' + (laneDef.baton ? " baton-col" : "") + '">' +
+        '<div class="kanban-col-head">' +
+        '<span class="kanban-col-title">' + escapeHtml(laneDef.title) + "</span>" +
+        '<span class="kanban-count">' + cards.length + "</span>" +
+        "</div>" +
+        '<div class="kanban-cards">' + cardsHtml + "</div>" +
+        "</div>";
+    }).join("");
+
+    boardEl.querySelectorAll(".kb-move-select").forEach(function (sel) {
+      sel.addEventListener("change", async function () {
+        const taskId = sel.getAttribute("data-task-id");
+        const targetLane = sel.value;
+        await moveKanbanTask(taskId, targetLane);
+      });
+    });
+  }
+
+  async function addKanbanTask(e) {
+    e.preventDefault();
+    const title = $("kb-title").value.trim();
+    if (!title) return;
+    const btn = $("kb-submit-btn");
+    btn.disabled = true;
+
+    try {
+      const { data } = await fetchJson("/api/kanban/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: title,
+          lane: $("kb-lane").value,
+          owner: $("kb-owner").value.trim() || "studio-user",
+          priority: $("kb-priority").value,
+          heavy: Boolean($("kb-heavy") && $("kb-heavy").checked)
+        })
+      });
+
+      if (data && data.ok) {
+        $("kb-title").value = "";
+        showToast("Task appended to SHA-256 WAL", "ok");
+        if (data.kanban) {
+          if (state.overview) state.overview.kanban = data.kanban;
+          renderKanbanBoard(data.kanban);
+          if (state.overview) updateHeaderAndBinaries(state.overview);
+        }
+      } else {
+        showToast((data && data.error) || "Failed to add task", "err");
+      }
+    } catch (err) {
+      showToast("Kanban add error: " + String(err), "err");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function moveKanbanTask(taskId, targetLane) {
+    try {
+      const { data } = await fetchJson("/api/kanban/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: taskId, to: targetLane })
+      });
+      if (data && data.ok) {
+        showToast("Moved " + taskId + " \u2192 " + targetLane, "ok");
+      } else {
+        const prefix = data && data.baton_locked ? "1-BATON LOCK: " : "";
+        showToast(prefix + ((data && data.error) || "Move rejected"), "err");
+      }
+      if (data && data.kanban) {
+        if (state.overview) state.overview.kanban = data.kanban;
+        renderKanbanBoard(data.kanban);
+        if (state.overview) updateHeaderAndBinaries(state.overview);
+      }
+    } catch (err) {
+      showToast("Kanban move error: " + String(err), "err");
+    }
+  }
+
+  /* ===================================================================== */
+  /* BOOTSTRAP & REFRESH                                                   */
+  /* ===================================================================== */
+  async function refreshAll() {
+    const [ovRes, nodesRes] = await Promise.all([
+      fetchJson("/api/overview"),
+      fetchJson("/api/nodes")
+    ]);
+
+    if (nodesRes.data && Array.isArray(nodesRes.data.nodes)) {
+      state.nodesCatalog = nodesRes.data.nodes;
+      state.nodesSource = nodesRes.data.source || "fallback_catalog";
+      renderNodeCatalog();
+    }
+
+    if (!ovRes.data || !ovRes.data.ok) {
+      showToast("Failed to load /api/overview", "err");
+      return;
+    }
+
+    const ov = ovRes.data;
+    state.overview = ov;
+
+    updateHeaderAndBinaries(ov);
+    renderSourceSelectors(ov.wave23_stills || []);
+
+    const graphs = Array.isArray(ov.graphs) ? ov.graphs : [];
+    const selGraph = $("select-graph");
+    selGraph.innerHTML = graphs.map(function (g) {
+      return '<option value="' + escapeHtml(g.filename) + '">' + escapeHtml(g.name) + (g.is_fallback ? " [Preset]" : "") + "</option>";
+    }).join("");
+
+    if (!state.activeGraphFilename && graphs.length > 0) {
+      state.activeGraphFilename = graphs[0].filename;
+    }
+    if (state.activeGraphFilename) {
+      selGraph.value = state.activeGraphFilename;
+      await loadGraph(state.activeGraphFilename);
+    }
+
+    if (ov.renders && ov.renders.live_preview && !state.hasLivePreview) {
+      state.previewUrl = ov.renders.live_preview.url + "?v=" + Date.now();
+      state.hasLivePreview = true;
+      updatePreviewImages();
+    }
+
+    renderSocialFactory(ov);
+    renderGuardLab(ov.benchmark);
+    renderKanbanBoard(ov.kanban);
+  }
+
+  function wireControls() {
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setActiveTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    // Keyboard shortcuts (1-4 switch tabs when not typing in an input, Esc closes lightbox)
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeLightbox();
+        return;
+      }
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "1") setActiveTab("workbench");
+      else if (e.key === "2") setActiveTab("social");
+      else if (e.key === "3") setActiveTab("guard");
+      else if (e.key === "4") setActiveTab("kanban");
+    });
+
+    // Graph & Source dropdowns
+    $("select-graph").addEventListener("change", function (e) {
+      loadGraph(e.target.value);
+    });
+    $("select-source").addEventListener("change", function (e) {
+      const rel = e.target.value;
+      const stills = (state.overview && state.overview.wave23_stills) || [];
+      const match = stills.find(function (s) { return s.relpath === rel; });
+      selectSourceStill(rel, match ? match.url : ("/media-wave23/" + rel));
+    });
+
+    // Sliders
+    $("sl-kodak").addEventListener("input", function (e) { $("val-kodak").textContent = parseFloat(e.target.value).toFixed(2); });
+    $("sl-guided").addEventListener("input", function (e) { $("val-guided").textContent = parseFloat(e.target.value).toFixed(2); });
+    $("sl-halation").addEventListener("input", function (e) { $("val-halation").textContent = parseFloat(e.target.value).toFixed(2); });
+    $("sl-grain").addEventListener("input", function (e) { $("val-grain").textContent = parseFloat(e.target.value).toFixed(3); });
+    $("sl-vignette").addEventListener("input", function (e) { $("val-vignette").textContent = parseFloat(e.target.value).toFixed(2); });
+    $("sl-split").addEventListener("input", function (e) { setWipeSplit(parseFloat(e.target.value)); });
+
+    $("btn-reset-params").addEventListener("click", function () {
+      $("sl-kodak").value = "0.78"; $("val-kodak").textContent = "0.78";
+      $("sl-guided").value = "0.45"; $("val-guided").textContent = "0.45";
+      $("sl-halation").value = "0.32"; $("val-halation").textContent = "0.32";
+      $("sl-grain").value = "0.024"; $("val-grain").textContent = "0.024";
+      $("sl-vignette").value = "0.16"; $("val-vignette").textContent = "0.16";
+      setWipeSplit(50);
+      $("inp-time").value = "0.00";
+      $("inp-headline").value = "PURE RUST CINEMA OPTICS";
+      showToast("Layer controls reset to darkroom defaults");
+    });
+
+    $("btn-fit-dag").addEventListener("click", function () {
+      state.dagFitMode = !state.dagFitMode;
+      $("btn-fit-dag").textContent = state.dagFitMode ? "1:1 Scroll" : "Fit View";
+      renderDagSvg();
+    });
+
+    $("btn-reset-layout").addEventListener("click", function () {
+      state.graphNodes.forEach(function (n) { n.x = n.origX; n.y = n.origY; });
+      renderDagSvg();
+    });
+
+    $("btn-toggle-catalog").addEventListener("click", function () {
+      $("panel-catalog").classList.toggle("hidden");
+    });
+    $("btn-close-catalog").addEventListener("click", function () {
+      $("panel-catalog").classList.add("hidden");
+    });
+
+    $("btn-run-rust").addEventListener("click", runCompiledRustRender);
+    $("btn-zoom-preview").addEventListener("click", function () {
+      const targetUrl = (state.hasLivePreview && state.previewUrl) ? state.previewUrl : state.activeSourceUrl;
+      openLightbox(targetUrl, state.hasLivePreview ? "Rust Composite Preview (renders/live_preview.png)" : "Wave 23 Raw Optical Plate");
+    });
+
+    $("card-digest").addEventListener("click", function () {
+      if (state.lastDigest) copyToClipboard(state.lastDigest, "SHA-256 digest");
+    });
+
+    // Carousel controls
+    $("btn-car-prev").addEventListener("click", function () {
+      if (!state.carouselSlides.length) return;
+      state.carouselIdx = (state.carouselIdx - 1 + state.carouselSlides.length) % state.carouselSlides.length;
+      renderCarouselView();
+    });
+    $("btn-car-next").addEventListener("click", function () {
+      if (!state.carouselSlides.length) return;
+      state.carouselIdx = (state.carouselIdx + 1) % state.carouselSlides.length;
+      renderCarouselView();
+    });
+    $("carousel-stage").addEventListener("click", function () {
+      const cur = state.carouselSlides[state.carouselIdx];
+      if (cur) openLightbox(cur.url, cur.title);
+    });
+
+    // Lightbox
+    $("lightbox-close").addEventListener("click", closeLightbox);
+    $("lightbox").addEventListener("click", function (e) {
+      if (e.target === $("lightbox")) closeLightbox();
+    });
+
+    // Kanban & Refresh buttons
+    $("kanban-add-form").addEventListener("submit", addKanbanTask);
+    $("btn-refresh-all").addEventListener("click", function () {
+      refreshAll().then(function () { showToast("Studio synced with disk & Rust binaries", "ok"); });
+    });
+    $("btn-refresh-bench").addEventListener("click", function () {
+      refreshAll().then(function () { showToast("Benchmark telemetry refreshed", "ok"); });
+    });
+    $("btn-refresh-kanban").addEventListener("click", function () {
+      refreshAll().then(function () { showToast("Kanban WAL board synced", "ok"); });
+    });
+
+    initWipeInteraction();
+    initDagDragging();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    wireControls();
+    refreshAll();
+  });
+})();
+</script>
+</body>
+</html>

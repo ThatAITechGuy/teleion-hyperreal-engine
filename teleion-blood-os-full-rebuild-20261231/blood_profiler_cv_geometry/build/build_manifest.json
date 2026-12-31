@@ -1,0 +1,19 @@
+{
+  "schema_version": "teleion.blood_profiler_cv_geometry_build.v1",
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "emit": "cdylib",
+  "opt_level": "2",
+  "modules": [
+    "geometry_bvh_csg.blood",
+    "image_cv.blood",
+    "profiler.blood"
+  ],
+  "wasm_file": "build/blood_profiler_cv_geometry.wasm",
+  "header_file": "build/blood_profiler_cv_geometry.h",
+  "wasm_bytes": 62275,
+  "wasm_sha256": "8254f92581bf4dd463063638388f3c316384cd481e3b2e61ea5f44b75d288164",
+  "blood_check": "ok: check",
+  "blood_test": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0",
+  "blood_lint": "ok: 0 lint findings"
+}

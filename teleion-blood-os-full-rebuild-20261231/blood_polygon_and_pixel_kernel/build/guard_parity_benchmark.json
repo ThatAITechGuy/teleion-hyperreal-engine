@@ -1,0 +1,123 @@
+{
+  "schema_version": "teleion.blood_guard_parity_benchmark.v1",
+  "parity_ok": true,
+  "all_stls_watertight_manifold_ok": true,
+  "max_abs_deltas": {
+    "oklab_p90": 6e-05,
+    "shannon_entropy_bits": 0.00211,
+    "sobel_edge_density": 4e-05,
+    "flat_blocky_ratio_9x9": 3e-05,
+    "orientation_entropy_bits": 0.00081
+  },
+  "mean_speedup_vs_py_core": 2.33,
+  "mean_speedup_vs_py_full": 3.3,
+  "image_comparisons": [
+    {
+      "label": "blood_gl_pure_software_render",
+      "resolution": "640x360",
+      "py_guard_score": 93.53,
+      "py_core_ms": 59.05,
+      "py_full_guard_ms": 80.88,
+      "blood_wasm_ms": 22.91,
+      "speedup_vs_py_core": 2.58,
+      "speedup_vs_py_full": 3.53,
+      "py_metrics": {
+        "oklab_p50": 0.01399,
+        "oklab_p90": 0.07853,
+        "oklab_p99": 0.08849,
+        "shannon_entropy_bits": 7.25888,
+        "sobel_edge_density": 0.2965,
+        "flat_blocky_ratio_9x9": 0.0002,
+        "orientation_entropy_bits": 3.4915
+      },
+      "blood_metrics": {
+        "oklab_p50": 0.01398,
+        "oklab_p90": 0.07855,
+        "oklab_p99": 0.08844,
+        "shannon_entropy_bits": 7.25884,
+        "sobel_edge_density": 0.29654,
+        "flat_blocky_ratio_9x9": 0.0002,
+        "flat_blocky_ratio_16x16": 0.0,
+        "orientation_entropy_bits": 3.49231
+      },
+      "abs_deltas": {
+        "oklab_p90": 2e-05,
+        "shannon_entropy_bits": 4e-05,
+        "sobel_edge_density": 4e-05,
+        "flat_blocky_ratio_9x9": 0.0,
+        "orientation_entropy_bits": 0.00081
+      }
+    },
+    {
+      "label": "wave26e_phonk_director_hero",
+      "resolution": "768x432",
+      "py_guard_score": 93.48,
+      "py_core_ms": 82.44,
+      "py_full_guard_ms": 120.87,
+      "blood_wasm_ms": 39.51,
+      "speedup_vs_py_core": 2.09,
+      "speedup_vs_py_full": 3.06,
+      "py_metrics": {
+        "oklab_p50": 0.01982,
+        "oklab_p90": 0.04687,
+        "oklab_p99": 0.09539,
+        "shannon_entropy_bits": 7.14725,
+        "sobel_edge_density": 0.2944,
+        "flat_blocky_ratio_9x9": 0.1398,
+        "orientation_entropy_bits": 3.394
+      },
+      "blood_metrics": {
+        "oklab_p50": 0.01984,
+        "oklab_p90": 0.04681,
+        "oklab_p99": 0.0954,
+        "shannon_entropy_bits": 7.14514,
+        "sobel_edge_density": 0.29436,
+        "flat_blocky_ratio_9x9": 0.13983,
+        "flat_blocky_ratio_16x16": 0.0539,
+        "orientation_entropy_bits": 3.39441
+      },
+      "abs_deltas": {
+        "oklab_p90": 6e-05,
+        "shannon_entropy_bits": 0.00211,
+        "sobel_edge_density": 4e-05,
+        "flat_blocky_ratio_9x9": 3e-05,
+        "orientation_entropy_bits": 0.00041
+      }
+    }
+  ],
+  "independent_stl_audits": [
+    {
+      "file": "catmull_clark_arch_hub_L2.stl",
+      "bytes": 48084,
+      "triangles": 960,
+      "unique_edges": 1440,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "orientation_mismatches": 0,
+      "volume_cm3": 79.8585,
+      "watertight_manifold_ok": true
+    },
+    {
+      "file": "sdf_csg_manifold.stl",
+      "bytes": 136884,
+      "triangles": 2736,
+      "unique_edges": 4104,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "orientation_mismatches": 0,
+      "volume_cm3": 44.3219,
+      "watertight_manifold_ok": true
+    },
+    {
+      "file": "sdf_gyroid_core_subd.stl",
+      "bytes": 98484,
+      "triangles": 1968,
+      "unique_edges": 2952,
+      "naked_edges": 0,
+      "non_manifold_edges": 0,
+      "orientation_mismatches": 0,
+      "volume_cm3": 19.5904,
+      "watertight_manifold_ok": true
+    }
+  ]
+}

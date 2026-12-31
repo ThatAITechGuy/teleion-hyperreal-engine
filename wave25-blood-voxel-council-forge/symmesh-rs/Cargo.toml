@@ -1,0 +1,11 @@
+[package]
+name = "teleion-symmesh"
+version = "0.25.0"
+edition = "2021"
+description = "Zero-dependency Rust Combinatorial 3D Geometry, Multi-Voxel Benchmark, Rigged GLB 2.0 Exporter & 2.5D-to-3D Reference-Embedding Ratchet."
+
+[[bin]]
+name = "teleion-symmesh-rs"
+path = "src/main.rs"
+
+[dependencies]

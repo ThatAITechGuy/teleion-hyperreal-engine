@@ -1,0 +1,173 @@
+// Wave 30A — TeleionBloodEngine Camera View/Projection Matrices, AudioSource Triggers & Deterministic Replay Hash
+namespace blood_unity_engine
+
+/// Compute exact 4x4 column-major View (world_to_local) and OpenGL/WebGL2 Perspective Projection matrices.
+pub fn camera_matrices_impl(
+    ef: [f64],
+    ei: [i32],
+    entity_id: i32,
+    mut out_view: [f64],
+    mut out_proj: [f64]
+) -> i32 {
+    if ef.len() < 6144u64 || ei.len() < 1024u64 || out_view.len() < 16u64 || out_proj.len() < 16u64 {
+        return -1
+    }
+    if !valid_eid(entity_id) || ei[entity_id.to_u64() * ei_stride() + 0u64] == 0 {
+        return -1
+    }
+    let fb = entity_id.to_u64() * ef_stride()
+
+    // View matrix = entity's world_to_local 4x4 matrix
+    for k in 0u64..16u64 {
+        out_view[k] = ef[fb + 36u64 + k]
+    }
+
+    // Perspective projection matrix (column-major WebGL2/OpenGL NDC z in [-1, 1])
+    let fov_deg = std.f64.clamp(ef[fb + 77u64], 5.0, 150.0)
+    let aspect = if ef[fb + 78u64] > 1.0e-4 { ef[fb + 78u64] } else { 16.0 / 9.0 }
+    let znear = if ef[fb + 79u64] > 1.0e-4 { ef[fb + 79u64] } else { 0.1 }
+    let zfar = if ef[fb + 80u64] > znear + 0.01 { ef[fb + 80u64] } else { znear + 1000.0 }
+
+    let f = 1.0 / std.f64.tan(fov_deg * std.f64.PI / 360.0)
+    let nf = 1.0 / (znear - zfar)
+
+    for k in 0u64..16u64 { out_proj[k] = 0.0 }
+    out_proj[0u64]  = f / aspect
+    out_proj[5u64]  = f
+    out_proj[10u64] = (zfar + znear) * nf
+    out_proj[11u64] = -1.0
+    out_proj[14u64] = (2.0 * zfar * znear) * nf
+    0
+}
+
+/// Manually trigger an entity's AudioSource and emit an AUDIO_TRIGGER event.
+pub fn trigger_audio_impl(
+    wf: [f64],
+    mut wi: [i32],
+    mut ef: [f64],
+    mut ei: [i32],
+    entity_id: i32,
+    mut events_out: [i32],
+    event_cursor: i32
+) -> i32 {
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 {
+        return -1
+    }
+    if !valid_eid(entity_id) { return -1 }
+    let ib = entity_id.to_u64() * ei_stride()
+    if ei[ib + 0u64] == 0 { return -1 }
+    let fl = ei[ib + 6u64]
+    if !has_flag(fl, flag_audio()) { return event_cursor }
+    let fb = entity_id.to_u64() * ef_stride()
+    ef[fb + 88u64] = wf[0u64]
+    ei[ib + 6u64] = set_flag(fl, flag_audio_playing())
+    wi[7u64] += 1
+    let vol_pct = (std.f64.clamp(ef[fb + 86u64], 0.0, 2.0) * 100.0).to_i32()
+    push_event(mut events_out, event_cursor, ev_audio_trigger(), entity_id, ei[ib + 9u64], vol_pct)
+}
+
+fn mix_u64(h: u64, v: u64, prime_mod: u64, mult: u64) -> u64 {
+    ((h * mult) + v + 17u64) % prime_mod
+}
+
+fn quant_u64(x: f64) -> u64 {
+    // Quantize to 1e-6 precision shifted into positive domain (overflow-free deterministic hash)
+    let scaled = std.f64.clamp(x * 1000000.0, -1.0e12, 1.0e12)
+    let shifted = scaled + 1.0e12
+    shifted.to_u64() % 2147483647u64
+}
+
+/// Compute a 2x31-bit deterministic state fingerprint over world counters and all alive entities.
+pub fn state_hash_impl(wf: [f64], wi: [i32], ef: [f64], ei: [i32], mut out_hash: [i32]) -> i32 {
+    if wf.len() < 32u64 || wi.len() < 16u64 || ef.len() < 6144u64 || ei.len() < 1024u64 || out_hash.len() < 2u64 {
+        return -1
+    }
+    let m1 = 2147483647u64 // 2^31 - 1
+    let m2 = 2147483629u64
+    let h1 = 811926341u64
+    let h2 = 192837465u64
+
+    h1 = mix_u64(h1, quant_u64(wf[0u64]), m1, 1315423911u64 % m1)
+    h2 = mix_u64(h2, quant_u64(wf[1u64]), m2, 2654435761u64 % m2)
+    for k in 0u64..8u64 {
+        let v = (wi[k] + 1000000).to_u64() % m1
+        h1 = mix_u64(h1, v, m1, 16777619u64)
+        h2 = mix_u64(h2, v + k, m2, 31337u64)
+    }
+
+    for i in 0u64..64u64 {
+        let ib = i * ei_stride()
+        if ei[ib + 0u64] == 0 { continue }
+        h1 = mix_u64(h1, i + 1u64, m1, 16777619u64)
+        h2 = mix_u64(h2, (ei[ib + 3u64] + 10).to_u64(), m2, 65599u64)
+        h1 = mix_u64(h1, (ei[ib + 4u64] + 100).to_u64(), m1, 16777619u64)
+        h2 = mix_u64(h2, (ei[ib + 6u64] + 100).to_u64(), m2, 65599u64)
+
+        let fb = i * ef_stride()
+        // Hash world TRS (10..20) + linear/angular velocities (52..58)
+        for j in 10u64..20u64 {
+            let q = quant_u64(ef[fb + j])
+            h1 = mix_u64(h1, q, m1, 16777619u64)
+            h2 = mix_u64(h2, q, m2, 65599u64)
+        }
+        for j in 52u64..58u64 {
+            let q = quant_u64(ef[fb + j])
+            h1 = mix_u64(h1, q, m1, 16777619u64)
+            h2 = mix_u64(h2, q, m2, 65599u64)
+        }
+    }
+
+    out_hash[0u64] = h1.to_i32()
+    out_hash[1u64] = h2.to_i32()
+    0
+}
+
+@export("bue_camera_matrices")
+pub fn bue_camera_matrices(ef: [f64], ei: [i32], entity_id: i32, mut out_view: [f64], mut out_proj: [f64]) -> i32 {
+    camera_matrices_impl(ef, ei, entity_id, mut out_view, mut out_proj)
+}
+
+@export("bue_trigger_audio")
+pub fn bue_trigger_audio(
+    wf: [f64], mut wi: [i32], mut ef: [f64], mut ei: [i32],
+    entity_id: i32, mut events_out: [i32], event_cursor: i32
+) -> i32 {
+    trigger_audio_impl(wf, mut wi, mut ef, mut ei, entity_id, mut events_out, event_cursor)
+}
+
+@export("bue_state_hash")
+pub fn bue_state_hash(wf: [f64], wi: [i32], ef: [f64], ei: [i32], mut out_hash: [i32]) -> i32 {
+    state_hash_impl(wf, wi, ef, ei, mut out_hash)
+}
+
+test "camera perspective matrices and deterministic state hash match across identical runs" {
+    let wf = [0.0f64; 32]
+    let wi = [0i32; 16]
+    let ef = [0.0f64; 6144]
+    let ei = [0i32; 1024]
+    let view = [0.0f64; 16]
+    let proj = [0.0f64; 16]
+    let h1 = [0i32; 2]
+    let h2 = [0i32; 2]
+
+    assert init_world_impl(mut wf, mut wi, mut ef, mut ei) == 0
+    let cam = create_entity_impl(wf, mut wi, mut ef, mut ei, -1, 2, 0)
+    let cfb = cam.to_u64() * ef_stride()
+    ef[cfb + 2u64] = 10.0
+    ef[cfb + 77u64] = 60.0
+    ef[cfb + 78u64] = 16.0 / 9.0
+    ef[cfb + 79u64] = 0.1
+    ef[cfb + 80u64] = 500.0
+    update_transforms_impl(mut ef, mut ei)
+
+    assert camera_matrices_impl(ef, ei, cam, mut view, mut proj) == 0
+    // Camera at +10Z => View translates world by -10Z
+    assert std.f64.abs(view[14u64] - (-10.0)) < 1.0e-12
+    assert proj[5u64] > 1.7 && proj[5u64] < 1.75
+    assert proj[11u64] == -1.0
+
+    assert state_hash_impl(wf, wi, ef, ei, mut h1) == 0
+    assert state_hash_impl(wf, wi, ef, ei, mut h2) == 0
+    assert h1[0u64] == h2[0u64] && h1[1u64] == h2[1u64]
+    assert h1[0u64] != 0
+}

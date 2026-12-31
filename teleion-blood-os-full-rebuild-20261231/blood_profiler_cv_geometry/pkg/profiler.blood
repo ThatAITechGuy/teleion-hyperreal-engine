@@ -1,0 +1,407 @@
+// Wave 34B — Pure-Blood Instrumentation Profiler (Ring-Buffer Spans, Heapsort P50/P95/P99/P99.9,
+// Arena Memory High-Watermark, Chrome Trace Event JSON & Brendan Gregg Folded Flamegraph Exporter)
+namespace blood_profiler_cv_geometry
+
+/// Quantile latency & memory watermark statistics (64 bytes <= 64 B -> @derive(Copy)).
+@repr(C)
+@derive(Copy)
+pub struct ProfilerStats {
+    pub sample_count: i64,
+    pub min_ns: u64,
+    pub mean_ns: u64,
+    pub p50_ns: u64,
+    pub p95_ns: u64,
+    pub p99_ns: u64,
+    pub p999_ns: u64,
+    pub max_ns: u64,
+}
+
+// State layout (8 u64 words):
+// [0]=count, [1]=capacity, [2]=active_depth, [3]=cur_mem_bytes, [4]=peak_mem_bytes, [5]=dropped_spans, [6]=total_allocs, [7]=total_frees
+// Span layout (4 u64 words per span):
+// [0]=cat_id (low 32) | depth (high 32)
+// [1]=start_ns
+// [2]=dur_ns
+// [3]=parent_span_idx (or 0xFFFFFFFF if root)
+
+pub fn prof_init_impl(mut state: [u64], capacity: i32) -> i32 {
+    if state.len() < 8u64 || capacity <= 0 { return -1 }
+    state[0u64] = 0u64
+    state[1u64] = capacity.to_u64()
+    state[2u64] = 0u64
+    state[3u64] = 0u64
+    state[4u64] = 0u64
+    state[5u64] = 0u64
+    state[6u64] = 0u64
+    state[7u64] = 0u64
+    0
+}
+
+pub fn prof_begin_span_impl(
+    mut state: [u64],
+    mut spans: [u64],
+    mut stack: [u64],
+    cat_id: i32,
+    ts_ns: u64,
+) -> i32 {
+    if state.len() < 8u64 { return -1 }
+    let cap = state[1u64]
+    if cap == 0u64 || spans.len() < cap * 4u64 { return -2 }
+    let depth = state[2u64]
+    if depth >= stack.len() { return -3 }
+
+    let total = state[0u64]
+    let slot = total % cap
+    if total >= cap {
+        state[5u64] = state[5u64] + 1u64
+    }
+    let parent_idx: u64 = if depth > 0u64 { stack[depth - 1u64] } else { 4294967295u64 }
+    let base = slot * 4u64
+    spans[base + 0u64] = (cat_id.to_u64() & 4294967295u64) | ((depth & 4294967295u64) << 32u64)
+    spans[base + 1u64] = ts_ns
+    spans[base + 2u64] = 0u64
+    spans[base + 3u64] = parent_idx
+
+    stack[depth] = slot
+    state[2u64] = depth + 1u64
+    state[0u64] = total + 1u64
+    slot.to_i32()
+}
+
+pub fn prof_end_span_impl(
+    mut state: [u64],
+    mut spans: [u64],
+    stack: [u64],
+    ts_ns: u64,
+) -> i64 {
+    if state.len() < 8u64 { return -1i64 }
+    let depth = state[2u64]
+    if depth == 0u64 { return -2i64 }
+    let nd = depth - 1u64
+    let slot = stack[nd]
+    let base = slot * 4u64
+    if base + 3u64 >= spans.len() { return -3i64 }
+    let start_ns = spans[base + 1u64]
+    let dur_ns = if ts_ns >= start_ns { ts_ns - start_ns } else { 0u64 }
+    spans[base + 2u64] = dur_ns
+    state[2u64] = nd
+    dur_ns.to_i64()
+}
+
+pub fn prof_record_mem_impl(mut state: [u64], delta_bytes: i64) -> u64 {
+    if state.len() < 8u64 { return 0u64 }
+    let cur = state[3u64]
+    if delta_bytes >= 0i64 {
+        let next = cur + delta_bytes.to_u64()
+        state[3u64] = next
+        state[6u64] = state[6u64] + 1u64
+        if next > state[4u64] {
+            state[4u64] = next
+        }
+    } else {
+        let sub = (-delta_bytes).to_u64()
+        state[3u64] = if cur > sub { cur - sub } else { 0u64 }
+        state[7u64] = state[7u64] + 1u64
+    }
+    state[4u64]
+}
+
+priv fn heapsort_u64(mut arr: [u64], n: u64) {
+    if n <= 1u64 { return }
+    // Build max-heap
+    let start = n / 2u64
+    let i_b: u64 = start
+    while i_b > 0u64 {
+        i_b -= 1u64
+        let root: u64 = i_b
+        while true {
+            let left = root * 2u64 + 1u64
+            if left >= n { break }
+            let swap_i: u64 = root
+            if arr[swap_i] < arr[left] { swap_i = left }
+            let right = left + 1u64
+            if right < n && arr[swap_i] < arr[right] { swap_i = right }
+            if swap_i == root { break }
+            let tmp = arr[root]
+            arr[root] = arr[swap_i]
+            arr[swap_i] = tmp
+            root = swap_i
+        }
+    }
+    // Extract elements
+    let end: u64 = n - 1u64
+    while end > 0u64 {
+        let tmp = arr[end]
+        arr[end] = arr[0u64]
+        arr[0u64] = tmp
+        let root: u64 = 0u64
+        while true {
+            let left = root * 2u64 + 1u64
+            if left >= end { break }
+            let swap_i: u64 = root
+            if arr[swap_i] < arr[left] { swap_i = left }
+            let right = left + 1u64
+            if right < end && arr[swap_i] < arr[right] { swap_i = right }
+            if swap_i == root { break }
+            let t2 = arr[root]
+            arr[root] = arr[swap_i]
+            arr[swap_i] = t2
+            root = swap_i
+        }
+        end -= 1u64
+    }
+}
+
+priv fn quantile_idx(n: u64, num: u64, den: u64) -> u64 {
+    if n <= 1u64 { return 0u64 }
+    let idx = ((n - 1u64) * num + (den / 2u64)) / den
+    if idx >= n { n - 1u64 } else { idx }
+}
+
+pub fn prof_quantiles_impl(
+    spans: [u64],
+    count: i32,
+    cat_filter: i32,
+    mut scratch: [u64],
+    mut out_stats: ProfilerStats,
+) -> i32 {
+    out_stats.sample_count = 0i64
+    out_stats.min_ns = 0u64
+    out_stats.mean_ns = 0u64
+    out_stats.p50_ns = 0u64
+    out_stats.p95_ns = 0u64
+    out_stats.p99_ns = 0u64
+    out_stats.p999_ns = 0u64
+    out_stats.max_ns = 0u64
+
+    if count <= 0 { return 0 }
+    let n_in = count.to_u64()
+    if spans.len() < n_in * 4u64 { return -1 }
+
+    let m: u64 = 0u64
+    let sum: u64 = 0u64
+    for i in 0u64..n_in {
+        let base = i * 4u64
+        let cid = (spans[base + 0u64] & 4294967295u64).to_i32()
+        if cat_filter < 0 || cid == cat_filter {
+            if m < scratch.len() {
+                let d = spans[base + 2u64]
+                scratch[m] = d
+                sum += d
+                m += 1u64
+            }
+        }
+    }
+    if m == 0u64 { return 0 }
+
+    heapsort_u64(mut scratch, m)
+    out_stats.sample_count = m.to_i64()
+    out_stats.min_ns = scratch[0u64]
+    out_stats.mean_ns = sum / m
+    out_stats.p50_ns = scratch[quantile_idx(m, 50u64, 100u64)]
+    out_stats.p95_ns = scratch[quantile_idx(m, 95u64, 100u64)]
+    out_stats.p99_ns = scratch[quantile_idx(m, 99u64, 100u64)]
+    out_stats.p999_ns = scratch[quantile_idx(m, 999u64, 1000u64)]
+    out_stats.max_ns = scratch[m - 1u64]
+    m.to_i32()
+}
+
+priv fn push_byte(mut out: [u8], pos: u64, b: u8) -> u64 {
+    if pos < out.len() {
+        out[pos] = b
+        return pos + 1u64
+    }
+    pos
+}
+
+priv fn push_u64_dec(mut out: [u8], pos_in: u64, val_in: u64) -> u64 {
+    let pos = pos_in
+    if val_in == 0u64 {
+        return push_byte(mut out, pos, 48u8)
+    }
+    let digits: [u8; 24] = [0u8; 24]
+    let dlen: u64 = 0u64
+    let v = val_in
+    while v > 0u64 && dlen < 24u64 {
+        digits[dlen] = (48u64 + (v % 10u64)).to_u8()
+        v = v / 10u64
+        dlen += 1u64
+    }
+    let k = dlen
+    while k > 0u64 {
+        k -= 1u64
+        pos = push_byte(mut out, pos, digits[k])
+    }
+    pos
+}
+
+priv fn push_ascii_lit(mut out: [u8], pos_in: u64, bytes_in: [u8]) -> u64 {
+    let pos = pos_in
+    for i in 0u64..bytes_in.len() {
+        pos = push_byte(mut out, pos, bytes_in[i])
+    }
+    pos
+}
+
+priv fn push_cat_name(mut out: [u8], pos: u64, cat_id: i32) -> u64 {
+    // Stable ASCII names for standard Blood profiler span categories
+    let name: [u8] = match cat_id {
+        0 => std.bytes.of_str("root_frame").view_of(),
+        1 => std.bytes.of_str("cv_canny").view_of(),
+        2 => std.bytes.of_str("cv_clahe").view_of(),
+        3 => std.bytes.of_str("cv_fft_slope").view_of(),
+        4 => std.bytes.of_str("cv_ssim_psnr").view_of(),
+        5 => std.bytes.of_str("cv_optical_flow").view_of(),
+        6 => std.bytes.of_str("bvh_build_sah").view_of(),
+        7 => std.bytes.of_str("bvh_raycast").view_of(),
+        8 => std.bytes.of_str("sdf_csg_eval").view_of(),
+        9 => std.bytes.of_str("mesh_uv_quality").view_of(),
+        _ => std.bytes.of_str("blood_span").view_of(),
+    }
+    push_ascii_lit(mut out, pos, name)
+}
+
+/// Emit valid Chrome Trace Event JSON (`{"traceEvents":[...]}`) directly into `out_json`.
+pub fn prof_export_chrome_trace_impl(spans: [u64], count: i32, mut out_json: [u8]) -> i32 {
+    if count < 0 { return -1 }
+    let n = count.to_u64()
+    if spans.len() < n * 4u64 { return -2 }
+
+    let pos: u64 = 0u64
+    pos = push_ascii_lit(mut out_json, pos, std.bytes.of_str("{\"traceEvents\":[").view_of())
+    let first_start: u64 = if n > 0u64 { spans[1u64] } else { 0u64 }
+
+    for i in 0u64..n {
+        if i > 0u64 {
+            pos = push_byte(mut out_json, pos, 44u8) // ','
+        }
+        let base = i * 4u64
+        let cid = (spans[base + 0u64] & 4294967295u64).to_i32()
+        let st = spans[base + 1u64]
+        let ts_us = if st >= first_start { (st - first_start) / 1000u64 } else { 0u64 }
+        let dur_us = spans[base + 2u64] / 1000u64
+        let dur_out = if dur_us == 0u64 && spans[base + 2u64] > 0u64 { 1u64 } else { dur_us }
+
+        pos = push_ascii_lit(mut out_json, pos, std.bytes.of_str("{\"name\":\"").view_of())
+        pos = push_cat_name(mut out_json, pos, cid)
+        pos = push_ascii_lit(mut out_json, pos, std.bytes.of_str("\",\"cat\":\"blood_wasm\",\"ph\":\"X\",\"pid\":1,\"tid\":1,\"ts\":").view_of())
+        pos = push_u64_dec(mut out_json, pos, ts_us)
+        pos = push_ascii_lit(mut out_json, pos, std.bytes.of_str(",\"dur\":").view_of())
+        pos = push_u64_dec(mut out_json, pos, dur_out)
+        pos = push_byte(mut out_json, pos, 125u8) // '}'
+    }
+    pos = push_ascii_lit(mut out_json, pos, std.bytes.of_str("]}").view_of())
+    pos.to_i32()
+}
+
+/// Emit Brendan Gregg folded-stack flamegraph format (`root_frame;bvh_build_sah 412\n`) directly into `out_folded`.
+pub fn prof_export_flamegraph_impl(spans: [u64], count: i32, mut out_folded: [u8]) -> i32 {
+    if count < 0 { return -1 }
+    let n = count.to_u64()
+    if spans.len() < n * 4u64 { return -2 }
+
+    let pos: u64 = 0u64
+    let chain: [i32; 16] = [0; 16]
+
+    for i in 0u64..n {
+        let base = i * 4u64
+        let dur_ns = spans[base + 2u64]
+        let dur_us = if dur_ns == 0u64 { 1u64 } else { (dur_ns + 500u64) / 1000u64 }
+        let clen: u64 = 0u64
+        let cur: u64 = i
+        while cur < n && clen < 16u64 {
+            let cb = cur * 4u64
+            chain[clen] = (spans[cb + 0u64] & 4294967295u64).to_i32()
+            clen += 1u64
+            let par = spans[cb + 3u64]
+            if par >= n || par == cur { break }
+            cur = par
+        }
+        let k = clen
+        while k > 0u64 {
+            k -= 1u64
+            if k + 1u64 < clen {
+                pos = push_byte(mut out_folded, pos, 59u8) // ';'
+            }
+            pos = push_cat_name(mut out_folded, pos, chain[k])
+        }
+        pos = push_byte(mut out_folded, pos, 32u8) // ' '
+        pos = push_u64_dec(mut out_folded, pos, dur_us)
+        pos = push_byte(mut out_folded, pos, 10u8) // '\n'
+    }
+    pos.to_i32()
+}
+
+// ============================================================================
+// Thin @export("bpcg_*") Zero-Import WebAssembly ABI Surface (Profiler)
+// ============================================================================
+
+@export("bpcg_prof_init")
+pub fn bpcg_prof_init(mut state: [u64], capacity: i32) -> i32 {
+    prof_init_impl(mut state, capacity)
+}
+
+@export("bpcg_prof_begin_span")
+pub fn bpcg_prof_begin_span(mut state: [u64], mut spans: [u64], mut stack: [u64], cat_id: i32, ts_ns: u64) -> i32 {
+    prof_begin_span_impl(mut state, mut spans, mut stack, cat_id, ts_ns)
+}
+
+@export("bpcg_prof_end_span")
+pub fn bpcg_prof_end_span(mut state: [u64], mut spans: [u64], stack: [u64], ts_ns: u64) -> i64 {
+    prof_end_span_impl(mut state, mut spans, stack, ts_ns)
+}
+
+@export("bpcg_prof_record_mem")
+pub fn bpcg_prof_record_mem(mut state: [u64], delta_bytes: i64) -> u64 {
+    prof_record_mem_impl(mut state, delta_bytes)
+}
+
+@export("bpcg_prof_quantiles")
+pub fn bpcg_prof_quantiles(spans: [u64], count: i32, cat_filter: i32, mut scratch: [u64], mut out_stats: ProfilerStats) -> i32 {
+    prof_quantiles_impl(spans, count, cat_filter, mut scratch, mut out_stats)
+}
+
+@export("bpcg_prof_export_chrome_trace")
+pub fn bpcg_prof_export_chrome_trace(spans: [u64], count: i32, mut out_json: [u8]) -> i32 {
+    prof_export_chrome_trace_impl(spans, count, mut out_json)
+}
+
+@export("bpcg_prof_export_flamegraph")
+pub fn bpcg_prof_export_flamegraph(spans: [u64], count: i32, mut out_folded: [u8]) -> i32 {
+    prof_export_flamegraph_impl(spans, count, mut out_folded)
+}
+
+test "profiler quantiles watermark chrome trace and flamegraph" {
+    let state: [u64; 8] = [0u64; 8]
+    let spans: [u64; 64] = [0u64; 64]
+    let stack: [u64; 16] = [0u64; 16]
+    let scratch: [u64; 16] = [0u64; 16]
+    assert prof_init_impl(mut state, 16) == 0
+
+    assert prof_record_mem_impl(mut state, 4096i64) == 4096u64
+    assert prof_record_mem_impl(mut state, 2048i64) == 6144u64
+    assert prof_record_mem_impl(mut state, -3000i64) == 6144u64
+    assert state[3u64] == 3144u64 && state[4u64] == 6144u64
+
+    let s0 = prof_begin_span_impl(mut state, mut spans, mut stack, 0, 1000000u64)
+    assert s0 == 0
+    let s1 = prof_begin_span_impl(mut state, mut spans, mut stack, 6, 1010000u64)
+    assert s1 == 1
+    assert prof_end_span_impl(mut state, mut spans, stack, 1110000u64) == 100000i64
+    let s2 = prof_begin_span_impl(mut state, mut spans, mut stack, 7, 1120000u64)
+    assert s2 == 2
+    assert prof_end_span_impl(mut state, mut spans, stack, 1140000u64) == 20000i64
+    assert prof_end_span_impl(mut state, mut spans, stack, 1200000u64) == 200000i64
+
+    let stats = ProfilerStats { sample_count: 0i64, min_ns: 0u64, mean_ns: 0u64, p50_ns: 0u64, p95_ns: 0u64, p99_ns: 0u64, p999_ns: 0u64, max_ns: 0u64 }
+    let m = prof_quantiles_impl(spans, 3, -1, mut scratch, mut stats)
+    assert m == 3 && stats.min_ns == 20000u64 && stats.p50_ns == 100000u64 && stats.max_ns == 200000u64
+
+    let jbuf: [u8; 512] = [0u8; 512]
+    let jlen = prof_export_chrome_trace_impl(spans, 3, mut jbuf)
+    assert jlen > 60 && jbuf[0u64] == 123u8 && jbuf[(jlen - 1).to_u64()] == 125u8
+
+    let fbuf: [u8; 256] = [0u8; 256]
+    let flen = prof_export_flamegraph_impl(spans, 3, mut fbuf)
+    assert flen > 20 && fbuf[(flen - 1).to_u64()] == 10u8
+}

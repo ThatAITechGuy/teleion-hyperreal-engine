@@ -1,0 +1,42 @@
+{
+  "name": "@teleionlabs/blood-engine",
+  "version": "0.1.0",
+  "description": "Clean-room MIT Unity-API-compatible deterministic game engine core and WebGL 2.0-compatible dual-backend (Pure-Blood CPU Software Rasterizer + Hardware WebGL2 Command-Stream) SDK compiled from Blood v0.0.28 to pure zero-import WebAssembly.",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "license": "MIT",
+  "author": "Teleion Labs",
+  "keywords": [
+    "blood",
+    "webassembly",
+    "wasm",
+    "game-engine",
+    "webgl2",
+    "software-rasterizer",
+    "ecs",
+    "physics",
+    "raycast",
+    "clean-room"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "example:unity": "node examples/unity_bouncing_ball_raycast.mjs",
+    "example:webgl": "node examples/webgl2_rotating_lit_meshes.mjs",
+    "test": "node examples/unity_bouncing_ball_raycast.mjs --self-test && node examples/webgl2_rotating_lit_meshes.mjs --self-test",
+    "studio": "python3 -B serve_blood_engine_studio.py --port 8730"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "index.mjs",
+    "examples/",
+    "Blood-Engine-Studio.html",
+    "serve_blood_engine_studio.py",
+    "verify_blood_engine_studio.py"
+  ]
+}

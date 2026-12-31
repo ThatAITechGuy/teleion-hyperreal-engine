@@ -1,0 +1,592 @@
+// Wave 30B — 100% Pure-Blood CPU/Wasm Z-Buffered 3D Software Rasterizer (ZERO GPU!)
+// Perspective-correct near-plane clipping, CCW backface culling, f32 Z-buffer depth test,
+// Blinn-Phong + Fresnel rim + directional/hemisphere shading + AP-R14 OKLab + Kodak 2383 tone-map.
+namespace blood_gl
+
+/// Clear RGBA8 color buffer and/or f32 depth buffer (mask: COLOR=0x4000, DEPTH=0x0100).
+/// If `sky_backdrop == 1`, renders a subtle photoreal studio horizon gradient + architectural grain.
+pub fn clear_buffers_impl(
+    mut rgba: [u8],
+    mut depth: [f32],
+    w: i32,
+    h: i32,
+    r: f64,
+    g: f64,
+    b: f64,
+    a: f64,
+    mask: u32,
+    sky_backdrop: i32
+) -> i32 {
+    if w <= 0 || h <= 0 { return -1 }
+    let npix = (w.to_u64()) * (h.to_u64())
+    let clear_color = (mask & 16384u32) != 0u32
+    let clear_depth = (mask & 256u32) != 0u32
+    if clear_color && rgba.len() < npix * 4u64 { return -2 }
+    if clear_depth && depth.len() < npix { return -3 }
+
+    if clear_depth {
+        for i in 0u64..npix {
+            depth[i] = 1.0f32
+        }
+    }
+    if clear_color {
+        let ab = std.f64.round(std.f64.clamp(a, 0.0, 1.0) * 255.0).to_u8()
+        if sky_backdrop == 0 {
+            let rb = std.f64.round(std.f64.clamp(r, 0.0, 1.0) * 255.0).to_u8()
+            let gb = std.f64.round(std.f64.clamp(g, 0.0, 1.0) * 255.0).to_u8()
+            let bb = std.f64.round(std.f64.clamp(b, 0.0, 1.0) * 255.0).to_u8()
+            for i in 0u64..npix {
+                let p = i * 4u64
+                rgba[p + 0u64] = rb
+                rgba[p + 1u64] = gb
+                rgba[p + 2u64] = bb
+                rgba[p + 3u64] = ab
+            }
+        } else {
+            // Deep obsidian museum cyclorama backdrop with multi-scale basalt architectural relief & organic micro-grain
+            let wf = w.to_f64()
+            let hf = h.to_f64()
+            for py in 0i32..h {
+                let vn = py.to_f64() / hf
+                for px in 0i32..w {
+                    let un = px.to_f64() / wf
+                    let dx = un - 0.50
+                    let dy = vn - 0.36
+                    let rad = std.f64.sqrt(dx * dx + dy * dy)
+                    let key_glow = std.f64.exp(-rad * rad * 4.8) * 0.036
+                    // Multi-scale diagonal architectural slate rib & carved stone texture in dark background
+                    let diag1 = std.f64.sin((un * 19.0 + vn * 11.0) * std.f64.PI)
+                    let diag2 = std.f64.cos((un * 31.0 - vn * 17.0) * std.f64.PI)
+                    let stone_f = 0.5 + 0.5 * std.f64.sin(un * 47.0 + diag1 * 2.1) * std.f64.cos(vn * 39.0 + diag2 * 1.8)
+                    let micro_b = 0.5 + 0.5 * std.f64.sin(px.to_f64() * 0.42 + py.to_f64() * 0.27 + diag2 * 3.0)
+                    let relief = (0.008 + 0.018 * stone_f + 0.009 * micro_b) * (0.35 + 0.65 * (1.0 - vn * 0.6))
+                    let lr = std.f64.max(0.002, r * 0.08 + key_glow * 1.15 + relief * 1.05)
+                    let lg = std.f64.max(0.002, g * 0.09 + key_glow * 0.98 + relief * 1.00)
+                    let lb = std.f64.max(0.003, b * 0.12 + key_glow * 0.88 + relief * 1.12)
+                    let gr = pixel_grain(px, py) * 0.068
+                    let packed = tonemap_oklab_pack_rgba(lr, lg, lb, 0.110, gr)
+                    let p = ((py.to_u64() * w.to_u64()) + px.to_u64()) * 4u64
+                    rgba[p + 0u64] = (packed & 255u32).to_u8()
+                    rgba[p + 1u64] = ((packed >> 8u32) & 255u32).to_u8()
+                    rgba[p + 2u64] = ((packed >> 16u32) & 255u32).to_u8()
+                    rgba[p + 3u64] = ab
+                }
+            }
+        }
+    }
+    0
+}
+
+pub fn lerp_rv(a: RasterVert, b: RasterVert, t: f64) -> RasterVert {
+    let tf = t
+    RasterVert {
+        cx: std.f64.lerp(a.cx.to_f64(), b.cx.to_f64(), tf).to_f32(),
+        cy: std.f64.lerp(a.cy.to_f64(), b.cy.to_f64(), tf).to_f32(),
+        cz: std.f64.lerp(a.cz.to_f64(), b.cz.to_f64(), tf).to_f32(),
+        cw: std.f64.lerp(a.cw.to_f64(), b.cw.to_f64(), tf).to_f32(),
+        wx: std.f64.lerp(a.wx.to_f64(), b.wx.to_f64(), tf).to_f32(),
+        wy: std.f64.lerp(a.wy.to_f64(), b.wy.to_f64(), tf).to_f32(),
+        wz: std.f64.lerp(a.wz.to_f64(), b.wz.to_f64(), tf).to_f32(),
+        nx: std.f64.lerp(a.nx.to_f64(), b.nx.to_f64(), tf).to_f32(),
+        ny: std.f64.lerp(a.ny.to_f64(), b.ny.to_f64(), tf).to_f32(),
+        nz: std.f64.lerp(a.nz.to_f64(), b.nz.to_f64(), tf).to_f32(),
+        u:  std.f64.lerp(a.u.to_f64(),  b.u.to_f64(),  tf).to_f32(),
+        v:  std.f64.lerp(a.v.to_f64(),  b.v.to_f64(),  tf).to_f32(),
+    }
+}
+
+/// Rasterize one clipped triangle with perspective-correct interpolation, Z-buffer test & Blinn-Phong PBR shading.
+pub fn rasterize_clipped_tri(
+    v0: RasterVert,
+    v1: RasterVert,
+    v2: RasterVert,
+    mat: GlLightMaterial,
+    mut rgba: [u8],
+    mut depth: [f32],
+    fb_w: i32,
+    fb_h: i32,
+    vp_x: i32,
+    vp_y: i32,
+    vp_w: i32,
+    vp_h: i32,
+    depth_test: i32,
+    cull_face: i32,
+    mut stats: [u32]
+) {
+    let w0_c = v0.cw.to_f64()
+    let w1_c = v1.cw.to_f64()
+    let w2_c = v2.cw.to_f64()
+    if w0_c <= 1e-4 || w1_c <= 1e-4 || w2_c <= 1e-4 { return }
+
+    let iw0 = 1.0 / w0_c
+    let iw1 = 1.0 / w1_c
+    let iw2 = 1.0 / w2_c
+
+    // NDC [-1, 1] -> screen pixels (top-down Y for PNG/Canvas2D direct display)
+    let vpw = vp_w.to_f64()
+    let vph = vp_h.to_f64()
+    let vpx = vp_x.to_f64()
+    let vpy = vp_y.to_f64()
+
+    let sx0 = vpx + (v0.cx.to_f64() * iw0 * 0.5 + 0.5) * vpw
+    let sy0 = vpy + (0.5 - v0.cy.to_f64() * iw0 * 0.5) * vph
+    let sz0 = v0.cz.to_f64() * iw0 * 0.5 + 0.5
+
+    let sx1 = vpx + (v1.cx.to_f64() * iw1 * 0.5 + 0.5) * vpw
+    let sy1 = vpy + (0.5 - v1.cy.to_f64() * iw1 * 0.5) * vph
+    let sz1 = v1.cz.to_f64() * iw1 * 0.5 + 0.5
+
+    let sx2 = vpx + (v2.cx.to_f64() * iw2 * 0.5 + 0.5) * vpw
+    let sy2 = vpy + (0.5 - v2.cy.to_f64() * iw2 * 0.5) * vph
+    let sz2 = v2.cz.to_f64() * iw2 * 0.5 + 0.5
+
+    // Signed 2x area in top-down screen coords: CCW in NDC (+Y up) maps to NEGATIVE 2D cross in top-down (+Y down)!
+    // Compute area = (sx1 - sx0)*(sy2 - sy0) - (sy1 - sy0)*(sx2 - sx0).
+    // For CCW in NDC: e.g. (0,0)->(1,0)->(0,1) in NDC -> (0,1)->(1,1)->(0,0) in top-down -> (1)*( -1) - (0)*(0) = -1 < 0!
+    // So front-facing CCW triangles have `area_ccw = -area > 0`!
+    let area_ccw = (sy1 - sy0) * (sx2 - sx0) - (sx1 - sx0) * (sy2 - sy0)
+    if area_ccw.abs() < 1e-6 { return }
+    if cull_face != 0 && area_ccw <= 0.0 {
+        stats[1u64] += 1u32
+        return
+    }
+    stats[0u64] += 1u32
+
+    let inv_area = 1.0 / area_ccw
+    let min_x = std.f64.max(std.f64.max(0.0, vpx), std.f64.floor(std.f64.min(sx0, std.f64.min(sx1, sx2)))).to_i32()
+    let max_x = std.f64.min(std.f64.min((fb_w - 1).to_f64(), vpx + vpw - 1.0), std.f64.ceil(std.f64.max(sx0, std.f64.max(sx1, sx2)))).to_i32()
+    let min_y = std.f64.max(std.f64.max(0.0, vpy), std.f64.floor(std.f64.min(sy0, std.f64.min(sy1, sy2)))).to_i32()
+    let max_y = std.f64.min(std.f64.min((fb_h - 1).to_f64(), vpy + vph - 1.0), std.f64.ceil(std.f64.max(sy0, std.f64.max(sy1, sy2)))).to_i32()
+    if min_x > max_x || min_y > max_y { return }
+
+    // Pre-normalize directional key light & secondary cool rim light
+    let lx_r = mat.light_x.to_f64()
+    let ly_r = mat.light_y.to_f64()
+    let lz_r = mat.light_z.to_f64()
+    let ll = std.f64.sqrt(lx_r * lx_r + ly_r * ly_r + lz_r * lz_r)
+    let lx = if ll > 1e-6 { lx_r / ll } else { 0.5 }
+    let ly = if ll > 1e-6 { ly_r / ll } else { 0.8 }
+    let lz = if ll > 1e-6 { lz_r / ll } else { 0.3 }
+    let l_int = mat.light_intensity.to_f64()
+    let rough = std.f64.clamp(mat.roughness.to_f64(), 0.08, 0.96)
+    let metal = std.f64.clamp(mat.metallic.to_f64(), 0.0, 1.0)
+    let shininess = std.f64.max(8.0, 190.0 * (1.0 - rough) * (1.0 - rough))
+    let base_r = mat.albedo_r.to_f64()
+    let base_g = mat.albedo_g.to_f64()
+    let base_b = mat.albedo_b.to_f64()
+    let amb = mat.ambient.to_f64()
+    let rim_s = mat.rim_strength.to_f64()
+    let cap = mat.oklab_cap.to_f64()
+    let pat_mode = mat.pattern_mode.to_f64()
+    let cam_x = mat.cam_x.to_f64()
+    let cam_y = mat.cam_y.to_f64()
+    let cam_z = mat.cam_z.to_f64()
+
+    for py in min_y..(max_y + 1i32) {
+        let fy = py.to_f64() + 0.5
+        for px in min_x..(max_x + 1i32) {
+            let fx = px.to_f64() + 0.5
+            // Edge functions matching `area_ccw` sign convention
+            let e0 = ((sy2 - sy1) * (fx - sx1) - (sx2 - sx1) * (fy - sy1)) * inv_area
+            let e1 = ((sy0 - sy2) * (fx - sx2) - (sx0 - sx2) * (fy - sy2)) * inv_area
+            let e2 = ((sy1 - sy0) * (fx - sx0) - (sx1 - sx0) * (fy - sy0)) * inv_area
+            if e0 < 0.0 || e1 < 0.0 || e2 < 0.0 { continue }
+
+            let z_cur = e0 * sz0 + e1 * sz1 + e2 * sz2
+            if z_cur < 0.0 || z_cur > 1.0 { continue }
+
+            let pidx = (py.to_u64() * fb_w.to_u64()) + px.to_u64()
+            if depth_test != 0 && z_cur.to_f32() >= depth[pidx] { continue }
+            depth[pidx] = z_cur.to_f32()
+            stats[2u64] += 1u32
+
+            // Perspective-correct attribute interpolation
+            let pw0 = e0 * iw0
+            let pw1 = e1 * iw1
+            let pw2 = e2 * iw2
+            let inv_pw = 1.0 / (pw0 + pw1 + pw2)
+            let b0 = pw0 * inv_pw
+            let b1 = pw1 * inv_pw
+            let b2 = pw2 * inv_pw
+
+            let wx = b0 * v0.wx.to_f64() + b1 * v1.wx.to_f64() + b2 * v2.wx.to_f64()
+            let wy = b0 * v0.wy.to_f64() + b1 * v1.wy.to_f64() + b2 * v2.wy.to_f64()
+            let wz = b0 * v0.wz.to_f64() + b1 * v1.wz.to_f64() + b2 * v2.wz.to_f64()
+
+            let nrx = b0 * v0.nx.to_f64() + b1 * v1.nx.to_f64() + b2 * v2.nx.to_f64()
+            let nry = b0 * v0.ny.to_f64() + b1 * v1.ny.to_f64() + b2 * v2.ny.to_f64()
+            let nrz = b0 * v0.nz.to_f64() + b1 * v1.nz.to_f64() + b2 * v2.nz.to_f64()
+            let nl = std.f64.sqrt(nrx * nrx + nry * nry + nrz * nrz)
+            let nx = if nl > 1e-6 { nrx / nl } else { 0.0 }
+            let ny = if nl > 1e-6 { nry / nl } else { 1.0 }
+            let nz = if nl > 1e-6 { nrz / nl } else { 0.0 }
+
+            let uu = b0 * v0.u.to_f64() + b1 * v1.u.to_f64() + b2 * v2.u.to_f64()
+            let vv = b0 * v0.v.to_f64() + b1 * v1.v.to_f64() + b2 * v2.v.to_f64()
+
+            // Multi-scale procedural Damascus/machined-metal & honed-basalt normal perturbation + albedo relief!
+            let f_meso = std.f64.sin(wx * 9.5 + wz * 8.3) * std.f64.cos(wy * 11.2 - wx * 5.7)
+            let f_micro = std.f64.sin(wx * 27.0 - wz * 23.0 + f_meso * 2.2) * std.f64.cos(wy * 31.0 + uu * 18.0 + vv * 14.0)
+            let bump_amp = if pat_mode >= 0.5 { 0.36 } else { 0.22 }
+            let bnx = nx + bump_amp * (0.65 * std.f64.cos(wx * 14.0 + wz * 9.0) + 0.35 * f_micro)
+            let bny = ny + bump_amp * (0.55 * std.f64.sin(wy * 16.0 + uu * 14.0) - 0.35 * f_meso)
+            let bnz = nz + bump_amp * (0.65 * std.f64.sin(wz * 13.0 - wx * 11.0) + 0.35 * f_micro)
+            let bnl = std.f64.sqrt(bnx * bnx + bny * bny + bnz * bnz)
+            let pnx = if bnl > 1e-6 { bnx / bnl } else { nx }
+            let pny = if bnl > 1e-6 { bny / bnl } else { ny }
+            let pnz = if bnl > 1e-6 { bnz / bnl } else { nz }
+
+            let micro_tex = 0.78 + 0.22 * (0.55 * f_meso + 0.45 * f_micro)
+            // Deep carved basalt pedestal rings + strong grounded contact occlusion shadows (pattern_mode >= 0.5)
+            let floor_ao: f64 = 1.0
+            let tile_mod: f64 = micro_tex
+            if pat_mode >= 0.5 {
+                let rr = std.f64.hypot(wx, wz)
+                let center_ao = 0.08 + 0.92 * std.f64.smoothstep(0.65, 2.35, rr)
+                let sphere_ao = 0.10 + 0.90 * std.f64.smoothstep(0.32, 1.35, std.f64.hypot(wx - 1.82, wz - 0.58))
+                let arch_ao = 0.12 + 0.88 * std.f64.smoothstep(0.30, 1.25, std.f64.hypot(wx + 1.92, wz + 0.45))
+                floor_ao = center_ao * sphere_ao * arch_ao
+                let stone_vein = 0.62 + 0.38 * std.f64.sin(rr * 11.5 + std.f64.sin(wx * 5.8 - wz * 4.9) * 2.1)
+                let fine_grain = 0.76 + 0.24 * std.f64.cos(wx * 22.0 + wz * 19.0 + stone_vein * 3.0)
+                tile_mod = stone_vein * fine_grain
+            }
+
+            let ar = base_r * tile_mod
+            let ag = base_g * tile_mod
+            let ab = base_b * tile_mod
+
+            // View vector
+            let vdx = cam_x - wx
+            let vdy = cam_y - wy
+            let vdz = cam_z - wz
+            let vl = std.f64.sqrt(vdx * vdx + vdy * vdy + vdz * vdz)
+            let vx = if vl > 1e-6 { vdx / vl } else { 0.0 }
+            let vy = if vl > 1e-6 { vdy / vl } else { 0.0 }
+            let vz = if vl > 1e-6 { vdz / vl } else { 1.0 }
+
+            // Half-vector Blinn-Phong + metallic Fresnel specular using micro-perturbed normals
+            let hx_r = lx + vx
+            let hy_r = ly + vy
+            let hz_r = lz + vz
+            let hl = std.f64.sqrt(hx_r * hx_r + hy_r * hy_r + hz_r * hz_r)
+            let hx = if hl > 1e-6 { hx_r / hl } else { lx }
+            let hy = if hl > 1e-6 { hy_r / hl } else { ly }
+            let hz = if hl > 1e-6 { hz_r / hl } else { lz }
+
+            let ndotl = std.f64.max(0.0, pnx * lx + pny * ly + pnz * lz)
+            let ndoth = std.f64.max(0.0, pnx * hx + pny * hy + pnz * hz)
+            let ndotv = std.f64.max(0.0, pnx * vx + pny * vy + pnz * vz)
+            let spec = std.f64.pow(ndoth, shininess) * (0.45 + 1.45 * (1.0 - rough))
+            let fresnel = std.f64.pow(1.0 - ndotv, 3.6)
+
+            // Secondary cool opposing fill light (-0.72, 0.45, -0.52)
+            let fill_ndotl = std.f64.max(0.0, pnx * (-0.72) + pny * 0.45 + pnz * (-0.52))
+            // Hemisphere sky/ground ambient bounce
+            let hemi = 0.5 + 0.5 * pny
+            let diff_k = (1.0 - metal * 0.62)
+
+            // Specular tint shifts toward albedo for metals, white for dielectrics
+            let sr_t = std.f64.lerp(0.96, ar, metal)
+            let sg_t = std.f64.lerp(0.94, ag, metal)
+            let sb_t = std.f64.lerp(0.92, ab, metal)
+
+            // Warm tungsten key + cool cobalt fill + Fresnel rim
+            let lr = (ar * (amb * (0.28 + 0.72 * hemi) + diff_k * (ndotl * l_int * 1.10 + fill_ndotl * 0.22))
+                     + sr_t * spec * l_int * 1.45
+                     + (0.58 * sr_t + 0.42 * 0.82) * fresnel * rim_s) * floor_ao
+            let lg = (ag * (amb * (0.30 + 0.70 * hemi) + diff_k * (ndotl * l_int * 0.98 + fill_ndotl * 0.28))
+                     + sg_t * spec * l_int * 1.32
+                     + (0.58 * sg_t + 0.42 * 0.88) * fresnel * rim_s) * floor_ao
+            let lb = (ab * (amb * (0.36 + 0.64 * hemi) + diff_k * (ndotl * l_int * 0.84 + fill_ndotl * 0.38))
+                     + sb_t * spec * l_int * 1.18
+                     + (0.58 * sb_t + 0.42 * 1.00) * fresnel * rim_s) * floor_ao
+
+            let gr = pixel_grain(px, py) * 0.055
+            let packed = tonemap_oklab_pack_rgba(lr, lg, lb, cap, gr)
+            let po = pidx * 4u64
+            rgba[po + 0u64] = (packed & 255u32).to_u8()
+            rgba[po + 1u64] = ((packed >> 8u32) & 255u32).to_u8()
+            rgba[po + 2u64] = ((packed >> 16u32) & 255u32).to_u8()
+            rgba[po + 3u64] = 255u8
+        }
+    }
+}
+
+/// Transform one vertex (stride 8: px,py,pz, nx,ny,nz, u,v) into a Clip/World RasterVert.
+pub fn fetch_raster_vert(verts: [f32], v_idx: u64, mvp: [f32], model: [f32]) -> RasterVert {
+    let o = v_idx * 8u64
+    let px = verts[o + 0u64].to_f64()
+    let py = verts[o + 1u64].to_f64()
+    let pz = verts[o + 2u64].to_f64()
+    let nx = verts[o + 3u64].to_f64()
+    let ny = verts[o + 4u64].to_f64()
+    let nz = verts[o + 5u64].to_f64()
+    let u = verts[o + 6u64]
+    let v = verts[o + 7u64]
+
+    let cx = mat4_mul_x(mvp, px, py, pz, 1.0)
+    let cy = mat4_mul_y(mvp, px, py, pz, 1.0)
+    let cz = mat4_mul_z(mvp, px, py, pz, 1.0)
+    let cw = mat4_mul_w(mvp, px, py, pz, 1.0)
+
+    let wx = mat4_mul_x(model, px, py, pz, 1.0)
+    let wy = mat4_mul_y(model, px, py, pz, 1.0)
+    let wz = mat4_mul_z(model, px, py, pz, 1.0)
+
+    let wnx = mat4_mul_x(model, nx, ny, nz, 0.0)
+    let wny = mat4_mul_y(model, nx, ny, nz, 0.0)
+    let wnz = mat4_mul_z(model, nx, ny, nz, 0.0)
+
+    RasterVert {
+        cx: cx.to_f32(), cy: cy.to_f32(), cz: cz.to_f32(), cw: cw.to_f32(),
+        wx: wx.to_f32(), wy: wy.to_f32(), wz: wz.to_f32(),
+        nx: wnx.to_f32(), ny: wny.to_f32(), nz: wnz.to_f32(),
+        u: u, v: v,
+    }
+}
+
+/// Near-plane clip (`cz + cw >= 0`, i.e., `z_ndc >= -1`) and dispatch 0, 1, or 2 triangles to rasterizer.
+pub fn clip_and_rasterize_tri(
+    a: RasterVert,
+    b: RasterVert,
+    d: RasterVert,
+    mat: GlLightMaterial,
+    mut rgba: [u8],
+    mut depth: [f32],
+    fb_w: i32,
+    fb_h: i32,
+    vp_x: i32,
+    vp_y: i32,
+    vp_w: i32,
+    vp_h: i32,
+    depth_test: i32,
+    cull_face: i32,
+    mut stats: [u32]
+) {
+    let da = a.cz.to_f64() + a.cw.to_f64()
+    let db = b.cz.to_f64() + b.cw.to_f64()
+    let dd = d.cz.to_f64() + d.cw.to_f64()
+    let ia: i32 = if da >= 0.0 && a.cw.to_f64() > 0.01 { 1i32 } else { 0i32 }
+    let ib: i32 = if db >= 0.0 && b.cw.to_f64() > 0.01 { 1i32 } else { 0i32 }
+    let id: i32 = if dd >= 0.0 && d.cw.to_f64() > 0.01 { 1i32 } else { 0i32 }
+    let inside: i32 = ia + ib + id
+
+    if inside == 0 { return }
+    if inside == 3 {
+        rasterize_clipped_tri(a, b, d, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, depth_test, cull_face, mut stats)
+        return
+    }
+    if inside == 1 {
+        let p_in = if ia == 1 { a } else if ib == 1 { b } else { d }
+        let p_o1 = if ia == 1 { b } else if ib == 1 { d } else { a }
+        let p_o2 = if ia == 1 { d } else if ib == 1 { a } else { b }
+        let din = p_in.cz.to_f64() + p_in.cw.to_f64()
+        let do1 = p_o1.cz.to_f64() + p_o1.cw.to_f64()
+        let do2 = p_o2.cz.to_f64() + p_o2.cw.to_f64()
+        let t1 = std.f64.clamp(din / std.f64.max(1e-6, din - do1), 0.0, 1.0)
+        let t2 = std.f64.clamp(din / std.f64.max(1e-6, din - do2), 0.0, 1.0)
+        let c1 = lerp_rv(p_in, p_o1, t1)
+        let c2 = lerp_rv(p_in, p_o2, t2)
+        rasterize_clipped_tri(p_in, c1, c2, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, depth_test, cull_face, mut stats)
+        return
+    }
+    // inside == 2 -> split into 2 clipped triangles preserving winding
+    let p_out = if ia == 0 { a } else if ib == 0 { b } else { d }
+    let p_i1 = if ia == 0 { b } else if ib == 0 { d } else { a }
+    let p_i2 = if ia == 0 { d } else if ib == 0 { a } else { b }
+    let dout = p_out.cz.to_f64() + p_out.cw.to_f64()
+    let di1 = p_i1.cz.to_f64() + p_i1.cw.to_f64()
+    let di2 = p_i2.cz.to_f64() + p_i2.cw.to_f64()
+    let t1 = std.f64.clamp(di1 / std.f64.max(1e-6, di1 - dout), 0.0, 1.0)
+    let t2 = std.f64.clamp(di2 / std.f64.max(1e-6, di2 - dout), 0.0, 1.0)
+    let c1 = lerp_rv(p_i1, p_out, t1)
+    let c2 = lerp_rv(p_i2, p_out, t2)
+    rasterize_clipped_tri(p_i1, p_i2, c2, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, depth_test, cull_face, mut stats)
+    rasterize_clipped_tri(p_i1, c2, c1, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, depth_test, cull_face, mut stats)
+}
+
+pub fn draw_elements_impl(
+    verts: [f32],
+    indices: [u32],
+    idx_offset: u32,
+    idx_count: u32,
+    mvp: [f32],
+    model: [f32],
+    mat: GlLightMaterial,
+    mut rgba: [u8],
+    mut depth: [f32],
+    fb_w: i32,
+    fb_h: i32,
+    vp_x: i32,
+    vp_y: i32,
+    vp_w: i32,
+    vp_h: i32,
+    flags: u32,
+    mut stats: [u32]
+) -> i32 {
+    if mvp.len() < 16u64 || model.len() < 16u64 || stats.len() < 3u64 { return -1 }
+    let v_total = verts.len() / 8u64
+    let tri_count = (idx_count / 3u32).to_u64()
+    let base_o = idx_offset.to_u64()
+    if base_o + tri_count * 3u64 > indices.len() { return -2 }
+    let depth_test = if (flags & 1u32) != 0u32 { 1 } else { 0 }
+    let cull_face = if (flags & 2u32) != 0u32 { 1 } else { 0 }
+    stats[0u64] = 0u32
+    stats[1u64] = 0u32
+    stats[2u64] = 0u32
+
+    for t in 0u64..tri_count {
+        let i0 = indices[base_o + t * 3u64 + 0u64].to_u64()
+        let i1 = indices[base_o + t * 3u64 + 1u64].to_u64()
+        let i2 = indices[base_o + t * 3u64 + 2u64].to_u64()
+        if i0 >= v_total || i1 >= v_total || i2 >= v_total { continue }
+        let rv0 = fetch_raster_vert(verts, i0, mvp, model)
+        let rv1 = fetch_raster_vert(verts, i1, mvp, model)
+        let rv2 = fetch_raster_vert(verts, i2, mvp, model)
+        clip_and_rasterize_tri(rv0, rv1, rv2, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, depth_test, cull_face, mut stats)
+    }
+    0
+}
+
+pub fn draw_arrays_impl(
+    verts: [f32],
+    first_v: u32,
+    v_count: u32,
+    mvp: [f32],
+    model: [f32],
+    mat: GlLightMaterial,
+    mut rgba: [u8],
+    mut depth: [f32],
+    fb_w: i32,
+    fb_h: i32,
+    vp_x: i32,
+    vp_y: i32,
+    vp_w: i32,
+    vp_h: i32,
+    flags: u32,
+    mut stats: [u32]
+) -> i32 {
+    if mvp.len() < 16u64 || model.len() < 16u64 || stats.len() < 3u64 { return -1 }
+    let v_total = verts.len() / 8u64
+    let tri_count = (v_count / 3u32).to_u64()
+    let base_v = first_v.to_u64()
+    if base_v + tri_count * 3u64 > v_total { return -2 }
+    let depth_test = if (flags & 1u32) != 0u32 { 1 } else { 0 }
+    let cull_face = if (flags & 2u32) != 0u32 { 1 } else { 0 }
+    stats[0u64] = 0u32
+    stats[1u64] = 0u32
+    stats[2u64] = 0u32
+
+    for t in 0u64..tri_count {
+        let rv0 = fetch_raster_vert(verts, base_v + t * 3u64 + 0u64, mvp, model)
+        let rv1 = fetch_raster_vert(verts, base_v + t * 3u64 + 1u64, mvp, model)
+        let rv2 = fetch_raster_vert(verts, base_v + t * 3u64 + 2u64, mvp, model)
+        clip_and_rasterize_tri(rv0, rv1, rv2, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, depth_test, cull_face, mut stats)
+    }
+    0
+}
+
+/// WebGL2-compatible readPixels region copy (flip_y=1 matches WebGL bottom-left origin; flip_y=0 top-down PNG/Canvas).
+pub fn read_pixels_impl(
+    src_rgba: [u8],
+    fb_w: i32,
+    fb_h: i32,
+    rx: i32,
+    ry: i32,
+    rw: i32,
+    rh: i32,
+    flip_y: i32,
+    mut dst_rgba: [u8]
+) -> i32 {
+    if rw <= 0 || rh <= 0 || rx < 0 || ry < 0 || rx + rw > fb_w || ry + rh > fb_h { return -1 }
+    if dst_rgba.len() < (rw.to_u64() * rh.to_u64() * 4u64) { return -2 }
+    for y in 0i32..rh {
+        let src_y = if flip_y != 0 { (fb_h - 1 - (ry + y)) } else { ry + y }
+        for x in 0i32..rw {
+            let src_x = rx + x
+            let si = ((src_y.to_u64() * fb_w.to_u64()) + src_x.to_u64()) * 4u64
+            let di = ((y.to_u64() * rw.to_u64()) + x.to_u64()) * 4u64
+            dst_rgba[di + 0u64] = src_rgba[si + 0u64]
+            dst_rgba[di + 1u64] = src_rgba[si + 1u64]
+            dst_rgba[di + 2u64] = src_rgba[si + 2u64]
+            dst_rgba[di + 3u64] = src_rgba[si + 3u64]
+        }
+    }
+    0
+}
+
+@export("bgl_clear")
+pub fn bgl_clear(
+    mut rgba: [u8],
+    mut depth: [f32],
+    w: i32,
+    h: i32,
+    r: f64,
+    g: f64,
+    b: f64,
+    a: f64,
+    mask: u32,
+    sky_backdrop: i32
+) -> i32 {
+    clear_buffers_impl(mut rgba, mut depth, w, h, r, g, b, a, mask, sky_backdrop)
+}
+
+@export("bgl_draw_elements")
+pub fn bgl_draw_elements(
+    verts: [f32],
+    indices: [u32],
+    idx_offset: u32,
+    idx_count: u32,
+    mvp: [f32],
+    model: [f32],
+    mat: GlLightMaterial,
+    mut rgba: [u8],
+    mut depth: [f32],
+    fb_w: i32,
+    fb_h: i32,
+    vp_x: i32,
+    vp_y: i32,
+    vp_w: i32,
+    vp_h: i32,
+    flags: u32,
+    mut stats: [u32]
+) -> i32 {
+    draw_elements_impl(verts, indices, idx_offset, idx_count, mvp, model, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, flags, mut stats)
+}
+
+@export("bgl_draw_arrays")
+pub fn bgl_draw_arrays(
+    verts: [f32],
+    first_v: u32,
+    v_count: u32,
+    mvp: [f32],
+    model: [f32],
+    mat: GlLightMaterial,
+    mut rgba: [u8],
+    mut depth: [f32],
+    fb_w: i32,
+    fb_h: i32,
+    vp_x: i32,
+    vp_y: i32,
+    vp_w: i32,
+    vp_h: i32,
+    flags: u32,
+    mut stats: [u32]
+) -> i32 {
+    draw_arrays_impl(verts, first_v, v_count, mvp, model, mat, mut rgba, mut depth, fb_w, fb_h, vp_x, vp_y, vp_w, vp_h, flags, mut stats)
+}
+
+@export("bgl_read_pixels")
+pub fn bgl_read_pixels(
+    src_rgba: [u8],
+    fb_w: i32,
+    fb_h: i32,
+    rx: i32,
+    ry: i32,
+    rw: i32,
+    rh: i32,
+    flip_y: i32,
+    mut dst_rgba: [u8]
+) -> i32 {
+    read_pixels_impl(src_rgba, fb_w, fb_h, rx, ry, rw, rh, flip_y, mut dst_rgba)
+}

@@ -1,0 +1,383 @@
+{
+  "all_glb_verified": true,
+  "all_watertight": true,
+  "all_zero_nans": true,
+  "generator": "teleion-symmesh-rs/0.25.0",
+  "glb_exports": {
+    "Dihedral-SVDAG-Sanctuary.glb": {
+      "build_ms": 232.48,
+      "file": "exports/Dihedral-SVDAG-Sanctuary.glb",
+      "glb_verification": {
+        "aligned_buffer_views": true,
+        "animation_channels": 0,
+        "animation_duration_s": 0,
+        "animation_quats_unit": true,
+        "animations": 0,
+        "bbox_matches_accessor": true,
+        "bbox_max": [
+          2.8257,
+          4.3361,
+          2.8257
+        ],
+        "bbox_min": [
+          -2.8257,
+          0,
+          -2.8257
+        ],
+        "degenerate_triangles": 0,
+        "errors": [],
+        "file_bytes": 4485876,
+        "gltf_version": 2,
+        "max_weight_sum_err": 0,
+        "passed": true,
+        "sha256": "a1a51f7687ca2b787c809b1381cfe635852829557f0a130097584db802f3a5b8",
+        "skin_bones": 0,
+        "skin_weights_normalized": true,
+        "triangles": 149376,
+        "valid_magic": true,
+        "vertices": 74776,
+        "zero_nans": true
+      },
+      "sub_assemblies": 48,
+      "symmetry_group": "D_8 Dihedral Brutalist Cathedral",
+      "topology": {
+        "bbox_max": [
+          2.8257,
+          4.3361,
+          2.8257
+        ],
+        "bbox_min": [
+          -2.8257,
+          0,
+          -2.8257
+        ],
+        "boundary_edges": 0,
+        "connected_components": 48,
+        "degenerate_triangles": 0,
+        "edges": 224064,
+        "gaussian_curvature_k_p10_p90": [
+          -12.935,
+          29.301
+        ],
+        "geometric_entropy_bits": 7.674,
+        "inconsistent_orientation_edges": 0,
+        "mean_curvature_h_p10_p90": [
+          -71.816,
+          203.575
+        ],
+        "non_manifold_edges": 0,
+        "surface_area_m2": 267.203,
+        "triangles": 149376,
+        "vertices": 74776,
+        "watertight": true,
+        "zero_nans": true
+      }
+    },
+    "Relic-25D-To-3D-Lifted.glb": {
+      "build_ms": 590.72,
+      "embedding_dims": 32,
+      "file": "exports/Relic-25D-To-3D-Lifted.glb",
+      "final_embedding_l2_residual": 0.22651,
+      "glb_verification": {
+        "aligned_buffer_views": true,
+        "animation_channels": 0,
+        "animation_duration_s": 0,
+        "animation_quats_unit": true,
+        "animations": 0,
+        "bbox_matches_accessor": true,
+        "bbox_max": [
+          1.2402,
+          2.2879,
+          1.2402
+        ],
+        "bbox_min": [
+          -1.2402,
+          0,
+          -1.2402
+        ],
+        "degenerate_triangles": 0,
+        "errors": [],
+        "file_bytes": 2904528,
+        "gltf_version": 2,
+        "max_weight_sum_err": 0,
+        "passed": true,
+        "sha256": "17b3095a31e3ffc188e498194f8eee3348116a9b39127eef5dae912e3f1eed45",
+        "skin_bones": 0,
+        "skin_weights_normalized": true,
+        "triangles": 96768,
+        "valid_magic": true,
+        "vertices": 48386,
+        "zero_nans": true
+      },
+      "pass1_to_pass4_cosine_gain": 0.05231,
+      "pass1_to_pass4_entropy_gain_bits": 0.2691,
+      "ratchet_ledger_file": "reports/symmesh_ratchet_ledger.jsonl",
+      "ratchet_passes": [
+        {
+          "accepted": true,
+          "composite_score": 0.92879,
+          "delta_cosine": 0,
+          "delta_entropy": 0,
+          "elapsed_ms": 50.67,
+          "embedding_cosine_similarity": 0.92204,
+          "geometric_detail_entropy_bits": 7.5692,
+          "mean_curvature_h_p90": 253.143,
+          "params": {
+            "albedo_blend": 0.12,
+            "contrast_gamma": 1.45,
+            "edge_carve_gain": 0.008,
+            "gyroid_harmonic_gain": 0.006,
+            "relief_gain": 0.025,
+            "rim_specular_boost": 0.15
+          },
+          "pass": 1,
+          "rollback_triggered": false
+        },
+        {
+          "accepted": true,
+          "composite_score": 0.97179,
+          "delta_cosine": 0.0485,
+          "delta_entropy": 0.231,
+          "elapsed_ms": 155.8,
+          "embedding_cosine_similarity": 0.97054,
+          "geometric_detail_entropy_bits": 7.8002,
+          "mean_curvature_h_p90": 400.711,
+          "params": {
+            "albedo_blend": 0.55,
+            "contrast_gamma": 1.15,
+            "edge_carve_gain": 0.055,
+            "gyroid_harmonic_gain": 0.032,
+            "relief_gain": 0.115,
+            "rim_specular_boost": 0.48
+          },
+          "pass": 2,
+          "rollback_triggered": false
+        },
+        {
+          "accepted": true,
+          "composite_score": 0.97361,
+          "delta_cosine": 0.00076,
+          "delta_entropy": 0.0362,
+          "elapsed_ms": 99.94,
+          "embedding_cosine_similarity": 0.9713,
+          "geometric_detail_entropy_bits": 7.8364,
+          "mean_curvature_h_p90": 489.552,
+          "params": {
+            "albedo_blend": 0.79,
+            "contrast_gamma": 1.05,
+            "edge_carve_gain": 0.0894,
+            "gyroid_harmonic_gain": 0.056,
+            "relief_gain": 0.16,
+            "rim_specular_boost": 0.6608
+          },
+          "pass": 3,
+          "rollback_triggered": false
+        },
+        {
+          "accepted": true,
+          "composite_score": 0.97587,
+          "delta_cosine": 0.00305,
+          "delta_entropy": 0.0019,
+          "elapsed_ms": 115.01,
+          "embedding_cosine_similarity": 0.97435,
+          "geometric_detail_entropy_bits": 7.8383,
+          "mean_curvature_h_p90": 519.047,
+          "params": {
+            "albedo_blend": 0.87,
+            "contrast_gamma": 1.08,
+            "edge_carve_gain": 0.0994,
+            "gyroid_harmonic_gain": 0.078,
+            "relief_gain": 0.172,
+            "rim_specular_boost": 0.6008
+          },
+          "pass": 4,
+          "rollback_triggered": false
+        }
+      ],
+      "ref_image_basename": "p0_murano_gyroid_lens.png",
+      "ref_image_dimensions": [
+        1280,
+        720
+      ],
+      "symmetry_group": "2.5D-to-3D Reference Lift + Bilateral Closure",
+      "topology": {
+        "bbox_max": [
+          1.2402,
+          2.2879,
+          1.2402
+        ],
+        "bbox_min": [
+          -1.2402,
+          0,
+          -1.2402
+        ],
+        "boundary_edges": 0,
+        "connected_components": 3,
+        "degenerate_triangles": 0,
+        "edges": 145152,
+        "gaussian_curvature_k_p10_p90": [
+          -172.606,
+          123.398
+        ],
+        "geometric_entropy_bits": 7.838,
+        "inconsistent_orientation_edges": 0,
+        "mean_curvature_h_p10_p90": [
+          -325.847,
+          519.047
+        ],
+        "non_manifold_edges": 0,
+        "surface_area_m2": 12.384,
+        "triangles": 96768,
+        "vertices": 48386,
+        "watertight": true,
+        "zero_nans": true
+      }
+    },
+    "Sentinel-Bilateral-Rigged.glb": {
+      "build_ms": 113.85,
+      "delta_max_mm": 3.478,
+      "delta_rms_mm": 0.767,
+      "file": "exports/Sentinel-Bilateral-Rigged.glb",
+      "glb_verification": {
+        "aligned_buffer_views": true,
+        "animation_channels": 12,
+        "animation_duration_s": 4,
+        "animation_quats_unit": true,
+        "animations": 1,
+        "bbox_matches_accessor": true,
+        "bbox_max": [
+          0.6391,
+          2.1794,
+          0.2132
+        ],
+        "bbox_min": [
+          -0.6391,
+          0,
+          -0.2999
+        ],
+        "degenerate_triangles": 0,
+        "errors": [],
+        "file_bytes": 4432636,
+        "gltf_version": 2,
+        "max_weight_sum_err": 0,
+        "passed": true,
+        "sha256": "8fab1896245db634188fd56bf9d222e53abf46a27f636c19ab5e7ea3f46908b5",
+        "skin_bones": 11,
+        "skin_weights_normalized": true,
+        "triangles": 105136,
+        "valid_magic": true,
+        "vertices": 52638,
+        "zero_nans": true
+      },
+      "sub_assemblies": 53,
+      "symmetry_group": "C_2 + bounded Delta(x)",
+      "topology": {
+        "bbox_max": [
+          0.6391,
+          2.1794,
+          0.2132
+        ],
+        "bbox_min": [
+          -0.6391,
+          0,
+          -0.2999
+        ],
+        "boundary_edges": 0,
+        "connected_components": 53,
+        "degenerate_triangles": 0,
+        "edges": 157704,
+        "gaussian_curvature_k_p10_p90": [
+          -247.143,
+          582.536
+        ],
+        "geometric_entropy_bits": 7.301,
+        "inconsistent_orientation_edges": 0,
+        "mean_curvature_h_p10_p90": [
+          -7.8,
+          581.357
+        ],
+        "non_manifold_edges": 0,
+        "surface_area_m2": 8.304,
+        "triangles": 105136,
+        "vertices": 52638,
+        "watertight": true,
+        "zero_nans": true
+      }
+    }
+  },
+  "total_elapsed_ms": 1057.21,
+  "total_glb_bytes": 11823040,
+  "total_glb_mib": 11.275,
+  "total_triangles": 351280,
+  "triangle_floors_met": true,
+  "voxel_benchmark": {
+    "active_surface_tokens": 80112,
+    "grid_resolution": 128,
+    "occupancy_pct": 15.4,
+    "occupied_voxels": 322980,
+    "ray_count": 10000,
+    "representations": [
+      {
+        "build_ms": 61.438,
+        "compression_vs_dense": 1,
+        "compression_vs_dense_pbr16b": 16,
+        "hit_parity_vs_dense_pct": 100,
+        "memory_bytes": 2097152,
+        "name": "DenseGrid_128",
+        "notes": "1B/voxel dense baseline (322980 occupied)",
+        "ray_speedup_vs_dense": 1,
+        "rays_hit": 8926,
+        "raytrace_10k_ms": 2.878
+      },
+      {
+        "build_ms": 1.776,
+        "compression_vs_dense": 13.791,
+        "compression_vs_dense_pbr16b": 220.648,
+        "hit_parity_vs_dense_pct": 100,
+        "memory_bytes": 152072,
+        "name": "SVO_Octree",
+        "notes": "19009 octree nodes (8B/node)",
+        "ray_speedup_vs_dense": 1.092,
+        "rays_hit": 8926,
+        "raytrace_10k_ms": 2.635
+      },
+      {
+        "build_ms": 1.057,
+        "compression_vs_dense": 38.097,
+        "compression_vs_dense_pbr16b": 609.549,
+        "hit_parity_vs_dense_pct": 100,
+        "memory_bytes": 55048,
+        "name": "SVDAG_Compressed",
+        "notes": "3154 unique DAG nodes deduped from 19009 SVO nodes (6.03x DAG dedup)",
+        "ray_speedup_vs_dense": 1.095,
+        "rays_hit": 8926,
+        "raytrace_10k_ms": 2.628
+      },
+      {
+        "build_ms": 1.211,
+        "compression_vs_dense": 22.693,
+        "compression_vs_dense_pbr16b": 363.08,
+        "hit_parity_vs_dense_pct": 100,
+        "memory_bytes": 92416,
+        "name": "Brickmap_8x8x8_Bitmask",
+        "notes": "1316 active 8x8x8 u64 bitmask bricks + 112 solid bricks",
+        "ray_speedup_vs_dense": 1.35,
+        "rays_hit": 8926,
+        "raytrace_10k_ms": 2.132
+      },
+      {
+        "build_ms": 41.657,
+        "compression_vs_dense": 1.499,
+        "compression_vs_dense_pbr16b": 23.98,
+        "hit_parity_vs_dense_pct": 100,
+        "memory_bytes": 1399296,
+        "name": "OVoxel_SLAT_Linear",
+        "notes": "80112 Morton-sorted 16B surface tokens (oct-normal + 8B PBR latent)",
+        "ray_speedup_vs_dense": 1.396,
+        "rays_hit": 8926,
+        "raytrace_10k_ms": 2.062
+      }
+    ],
+    "total_voxels": 2097152
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "teleion.blood_build_manifest.v1",
+  "phase": "31B",
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "emit": "cdylib",
+  "opt_level": "2",
+  "modules": [
+    "materials_science.blood",
+    "spectral_pathtracer.blood"
+  ],
+  "wasm_file": "build/blood_photon_materials.wasm",
+  "header_file": "build/blood_photon_materials.h",
+  "wasm_bytes": 56564,
+  "wasm_sha256": "acccfc49f67b56b976a1b14eba317005ce58a5f3f57364e26cebee83efc74388",
+  "wasm_imports": 0,
+  "wasm_exports": 12,
+  "blood_check_ok": true,
+  "blood_lint_findings": 0,
+  "check_summary": "ok: check",
+  "test_summary": "ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0",
+  "lint_summary": "ok: 0 lint findings"
+}

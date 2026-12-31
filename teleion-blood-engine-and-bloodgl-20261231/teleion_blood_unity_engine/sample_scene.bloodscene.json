@@ -1,0 +1,218 @@
+{
+  "schema_version": "teleion.bloodscene.v1",
+  "name": "PrefabAndSerializationTest",
+  "world": {
+    "time": 0.02,
+    "fixedTime": 0.02,
+    "fixedDeltaTime": 0.02,
+    "timeScale": 1,
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "groundY": 0,
+    "groundRestitution": 0.65,
+    "groundFriction": 0.25,
+    "groundEnabled": true
+  },
+  "entities": [
+    {
+      "id": 0,
+      "name": "MainCamera",
+      "active": true,
+      "parentId": -1,
+      "tag": "MainCamera",
+      "layer": 0,
+      "meshId": 0,
+      "color": [
+        0.78,
+        0.8,
+        0.84,
+        1
+      ],
+      "metallic": 0.25,
+      "roughness": 0.45,
+      "transform": {
+        "localPosition": [
+          0,
+          4,
+          12
+        ],
+        "localRotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "localScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "camera": {
+          "fieldOfView": 45,
+          "aspect": 1.7777777777777777,
+          "nearClipPlane": 0.1,
+          "farClipPlane": 500
+        }
+      }
+    },
+    {
+      "id": 1,
+      "name": "SunLight",
+      "active": true,
+      "parentId": -1,
+      "tag": "Untagged",
+      "layer": 0,
+      "meshId": 0,
+      "color": [
+        0.78,
+        0.8,
+        0.84,
+        1
+      ],
+      "metallic": 0.25,
+      "roughness": 0.45,
+      "transform": {
+        "localPosition": [
+          0,
+          0,
+          0
+        ],
+        "localRotation": [
+          0.3696438106143861,
+          -0.23911761839433449,
+          0.09904576054128762,
+          0.8923991008325228
+        ],
+        "localScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "light": {
+          "type": 0,
+          "color": [
+            1,
+            0.95,
+            0.88
+          ],
+          "intensity": 2.2,
+          "range": 25
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "ViperPrefab",
+      "active": true,
+      "parentId": -1,
+      "tag": "Player",
+      "layer": 0,
+      "meshId": 5,
+      "color": [
+        0.85,
+        0.87,
+        0.9,
+        1
+      ],
+      "metallic": 0.25,
+      "roughness": 0.45,
+      "transform": {
+        "localPosition": [
+          0,
+          2.9960767848,
+          0
+        ],
+        "localRotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "localScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "rigidbody": {
+          "mass": 2,
+          "drag": 0.01,
+          "angularDrag": 0.05,
+          "restitution": 0.6,
+          "friction": 0.25,
+          "useGravity": true,
+          "isKinematic": false,
+          "velocity": [
+            0,
+            -0.19616076000000002,
+            0
+          ],
+          "angularVelocity": [
+            0,
+            0,
+            0
+          ]
+        },
+        "collider": {
+          "type": 2,
+          "isTrigger": false,
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.5,
+          "size": [
+            2,
+            1,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "WingCannon",
+      "active": true,
+      "parentId": 2,
+      "tag": "Untagged",
+      "layer": 0,
+      "meshId": 1,
+      "color": [
+        0.78,
+        0.8,
+        0.84,
+        1
+      ],
+      "metallic": 0.25,
+      "roughness": 0.45,
+      "transform": {
+        "localPosition": [
+          1.5,
+          0,
+          -1
+        ],
+        "localRotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "localScale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {}
+    }
+  ]
+}

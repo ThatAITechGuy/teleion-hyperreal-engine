@@ -1,0 +1,176 @@
+{
+  "schema": "teleion.rust.nodegraph.v1",
+  "name": "04 · Viral Before / After Split Wipe",
+  "description": "Animated dual-branch optical proof DAG: forks the aligned raw frame in parallel against the complete AgX + Kodak 2383 + Guided Detail + Halation + 35mm Grain chain and joins them through an animated BeforeAfterSplit wipe with RAW / RUST 2383 badges and retention pulse bar.",
+  "version": "1.0.0",
+  "recommended_aspect": "9:16",
+  "composition": "in_src >> crop >> ((original // agx >> kodak >> guided_detail >> halation >> micro_leadr >> grain >> vignette) | split_wipe) >> chroma_clamp >> scrim >> badge >> pulse",
+  "nodes": [
+    {
+      "id": "in_src",
+      "kind": "InputSource",
+      "x": 60,
+      "y": 240,
+      "params": {
+        "exposure_gain": 1.0
+      }
+    },
+    {
+      "id": "crop",
+      "kind": "SmartAspectCrop",
+      "x": 300,
+      "y": 240,
+      "params": {
+        "aspect": "preserve",
+        "cx": 0.5,
+        "cy": 0.48,
+        "zoom_start": 1.0,
+        "zoom_end": 1.07,
+        "pan_x_start": 0.0,
+        "pan_x_end": 0.0,
+        "pan_y_start": 0.0,
+        "pan_y_end": 0.0
+      }
+    },
+    {
+      "id": "agx",
+      "kind": "AgxToneMap",
+      "x": 580,
+      "y": 340,
+      "params": {
+        "exposure_ev": 0.06,
+        "blend": 0.60
+      }
+    },
+    {
+      "id": "kodak",
+      "kind": "Kodak2383PrintLut",
+      "x": 820,
+      "y": 340,
+      "params": {
+        "strength": 0.85,
+        "warmth": 0.94,
+        "shadow_cyan": 0.82,
+        "contrast": 1.14
+      }
+    },
+    {
+      "id": "guided_detail",
+      "kind": "GuidedDetailRestore",
+      "x": 1060,
+      "y": 340,
+      "params": {
+        "radius": 7,
+        "eps": 0.014,
+        "boost": 0.42
+      }
+    },
+    {
+      "id": "halation",
+      "kind": "FilmHalation",
+      "x": 1300,
+      "y": 340,
+      "params": {
+        "threshold": 0.75,
+        "strength": 0.28,
+        "radius": 10
+      }
+    },
+    {
+      "id": "micro_leadr",
+      "kind": "MicroContrastLEADR",
+      "x": 1540,
+      "y": 340,
+      "params": {
+        "fine_radius": 2,
+        "coarse_radius": 10,
+        "fine_boost": 0.22,
+        "coarse_boost": 0.14,
+        "shadow_protect": 0.18,
+        "highlight_protect": 0.84
+      }
+    },
+    {
+      "id": "grain",
+      "kind": "FilmGrain35mm",
+      "x": 1780,
+      "y": 340,
+      "params": {
+        "amount": 0.020,
+        "seed_offset": 1994
+      }
+    },
+    {
+      "id": "vignette",
+      "kind": "VignetteOptics",
+      "x": 2020,
+      "y": 340,
+      "params": {
+        "strength": 0.16
+      }
+    },
+    {
+      "id": "split_wipe",
+      "kind": "BeforeAfterSplit",
+      "x": 2280,
+      "y": 240,
+      "params": {
+        "animate": true,
+        "ping_pong": true,
+        "pos_start": 0.22,
+        "pos_end": 0.78,
+        "line_width": 2,
+        "show_badges": true,
+        "left_label": "RAW",
+        "right_label": "RUST 2383"
+      }
+    },
+    {
+      "id": "chroma_clamp",
+      "kind": "OklabChromaClamp",
+      "x": 2520,
+      "y": 240,
+      "params": {
+        "soft_cap": 0.118,
+        "hard_cap": 0.142
+      }
+    },
+    {
+      "id": "scrim",
+      "kind": "ProtectedScrim",
+      "x": 2760,
+      "y": 240,
+      "params": {
+        "top_alpha": 0.20,
+        "top_height": 0.16,
+        "bottom_alpha": 0.42,
+        "bottom_height": 0.28,
+        "tint_rgb": [0.025, 0.03, 0.04]
+      }
+    },
+    {
+      "id": "badge",
+      "kind": "TelemetryBadge",
+      "x": 3000,
+      "y": 240,
+      "params": {
+        "text": "RUST FORGE · OPTICAL SPLIT",
+        "corner": "top_left",
+        "accent_rgb": [0.85, 0.70, 0.44],
+        "opacity": 0.88
+      }
+    },
+    {
+      "id": "pulse",
+      "kind": "RetentionPulseBar",
+      "x": 3240,
+      "y": 240,
+      "params": {
+        "height_px": 4,
+        "accent_rgb": [0.85, 0.70, 0.44],
+        "bg_alpha": 0.28,
+        "opacity": 0.90
+      }
+    }
+  ]
+}

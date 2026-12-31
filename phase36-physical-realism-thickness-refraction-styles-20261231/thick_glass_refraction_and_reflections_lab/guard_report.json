@@ -1,0 +1,256 @@
+{
+  "shots": {
+    "p1_fluted_glass_pavilion": {
+      "title": "P1 \u00b7 FLUTED GLASS DAYLIGHT PAVILION (SODA-LIME 34MM)",
+      "path": "renders/p1_fluted_glass_pavilion.png",
+      "telemetry": {
+        "triangles": 837366,
+        "drawCalls": 93,
+        "presetId": "p1_fluted_glass_pavilion",
+        "vars": {
+          "glassThicknessMm": 34,
+          "ior": 1.52,
+          "absorptionStrength": 1.15,
+          "dispersion": 0.42,
+          "reflectionBlur": 1.15,
+          "capillaryRipples": 0.48,
+          "contactMeniscus": 1.08,
+          "arGrazingDamp": 0.8
+        }
+      },
+      "verdict": "WARN",
+      "guard_v2_score": 75.79,
+      "node_scores": {
+        "N1_GEOMETRY_SILHOUETTE": 73.95,
+        "N2_MULTISCALE_TEXTURE_SPEC": 96.61,
+        "N3_BLOCKY_FLAT_DETECTOR": 90.63,
+        "N4_OKLAB_CHROMA_OPTICS": 68.86,
+        "N5_CONTACT_OCCLUSION": 44.27
+      },
+      "critical_flags": [],
+      "warning_flags": [],
+      "oklab_chroma_p90": 0.0597,
+      "shannon_entropy_bits": 7.192,
+      "flat_blocky_ratio": 0.1781,
+      "yavg_bt709": 89.94,
+      "ap_r17": {
+        "edge_white_glare_ratio": 8e-05,
+        "highlight_clip_ratio": 1e-05,
+        "edge_luma_p99": 177.31,
+        "ap_r17_pass": true
+      },
+      "guard_v3": {
+        "label": "p1_fluted_glass_pavilion.png",
+        "wasm_imports": 0,
+        "wasm_bytes": 26665,
+        "edge_white_glare_ratio": 9.329228472805298e-05,
+        "edge_luma_p99": 177.802734375,
+        "highlight_clip_ratio": 3.0140817901234566e-06,
+        "mirror_reflection_unblurred_score": 95.173940111759,
+        "contact_grounding_score": 58.20978201405664,
+        "optical_thickness_refraction_score": 66.38722590285604,
+        "style_envelope_score": 57.79785202953993,
+        "composite_v3_score": 80.89845969541743,
+        "mean_y": 89.93548781937906,
+        "luma_p05": 23.408203125,
+        "luma_p50": 93.134765625,
+        "luma_p95": 147.919921875,
+        "oklab_p90": 0.0596923828125,
+        "floor_spec_sharp": 0.02851296768707483,
+        "detected_style": "golden_hour_exterior",
+        "flag_mask": 88,
+        "flags": [
+          "AP_R22_WEAK_CONTACT_GROUNDING",
+          "AP_R18_PAPER_THIN_OR_MILKY_OPTICS",
+          "AP_R21_STYLE_ENVELOPE_MISMATCH"
+        ],
+        "dark_monoculture_flag": false,
+        "verdict": "WARN_V3",
+        "blood_wasm_ms": 30.805834000000004
+      }
+    },
+    "p2_sapphire_optical_bench": {
+      "title": "P2 \u00b7 SAPPHIRE CONDENSER LENS & PRISM BENCH (IOR 1.77)",
+      "path": "renders/p2_sapphire_optical_bench.png",
+      "telemetry": {
+        "triangles": 829726,
+        "drawCalls": 64,
+        "presetId": "p2_sapphire_optical_bench",
+        "vars": {
+          "glassThicknessMm": 42,
+          "ior": 1.77,
+          "absorptionStrength": 0.95,
+          "dispersion": 0.85,
+          "reflectionBlur": 1.32,
+          "capillaryRipples": 0.25,
+          "contactMeniscus": 1.12,
+          "arGrazingDamp": 0.84
+        }
+      },
+      "verdict": "REJECT",
+      "guard_v2_score": 77.54,
+      "node_scores": {
+        "N1_GEOMETRY_SILHOUETTE": 95.79,
+        "N2_MULTISCALE_TEXTURE_SPEC": 79.15,
+        "N3_BLOCKY_FLAT_DETECTOR": 73.86,
+        "N4_OKLAB_CHROMA_OPTICS": 71.49,
+        "N5_CONTACT_OCCLUSION": 66.68
+      },
+      "critical_flags": [
+        "BLOCKY_FLAT_REGIONS"
+      ],
+      "warning_flags": [
+        "SPECTRAL_BETA_DRIFT"
+      ],
+      "oklab_chroma_p90": 0.0442,
+      "shannon_entropy_bits": 7.155,
+      "flat_blocky_ratio": 0.3197,
+      "yavg_bt709": 86.67,
+      "ap_r17": {
+        "edge_white_glare_ratio": 0.00059,
+        "highlight_clip_ratio": 2e-05,
+        "edge_luma_p99": 170.35,
+        "ap_r17_pass": true
+      },
+      "guard_v3": {
+        "label": "p2_sapphire_optical_bench.png",
+        "wasm_imports": 0,
+        "wasm_bytes": 26665,
+        "edge_white_glare_ratio": 0.0006712347923367361,
+        "edge_luma_p99": 171.826171875,
+        "highlight_clip_ratio": 3.0140817901234566e-06,
+        "mirror_reflection_unblurred_score": 98.92897635244574,
+        "contact_grounding_score": 70.14151990263461,
+        "optical_thickness_refraction_score": 85.09740114028386,
+        "style_envelope_score": 78.0217735546307,
+        "composite_v3_score": 89.2479533102514,
+        "mean_y": 86.67268729136968,
+        "luma_p05": 16.435546875,
+        "luma_p50": 87.158203125,
+        "luma_p95": 151.904296875,
+        "oklab_p90": 0.0443115234375,
+        "floor_spec_sharp": 0.01799886621315193,
+        "detected_style": "golden_hour_exterior",
+        "flag_mask": 0,
+        "flags": [],
+        "dark_monoculture_flag": false,
+        "verdict": "PASS_V3",
+        "blood_wasm_ms": 26.561083
+      }
+    },
+    "p3_amber_prism_atelier": {
+      "title": "P3 \u00b7 HEAVY FLINT AMBER VESSEL & LIMESTONE BASIN",
+      "path": "renders/p3_amber_prism_atelier.png",
+      "telemetry": {
+        "triangles": 835406,
+        "drawCalls": 61,
+        "presetId": "p3_amber_prism_atelier",
+        "vars": {
+          "glassThicknessMm": 28,
+          "ior": 1.62,
+          "absorptionStrength": 1.35,
+          "dispersion": 0.68,
+          "reflectionBlur": 1.05,
+          "capillaryRipples": 0.72,
+          "contactMeniscus": 1.18,
+          "arGrazingDamp": 0.82
+        }
+      },
+      "verdict": "REJECT",
+      "guard_v2_score": 75.43,
+      "node_scores": {
+        "N1_GEOMETRY_SILHOUETTE": 94.06,
+        "N2_MULTISCALE_TEXTURE_SPEC": 69.03,
+        "N3_BLOCKY_FLAT_DETECTOR": 81.79,
+        "N4_OKLAB_CHROMA_OPTICS": 68.03,
+        "N5_CONTACT_OCCLUSION": 62.31
+      },
+      "critical_flags": [
+        "BLOCKY_FLAT_REGIONS"
+      ],
+      "warning_flags": [
+        "SPECTRAL_BETA_DRIFT"
+      ],
+      "oklab_chroma_p90": 0.0682,
+      "shannon_entropy_bits": 7.03,
+      "flat_blocky_ratio": 0.2528,
+      "yavg_bt709": 75.2,
+      "ap_r17": {
+        "edge_white_glare_ratio": 0.0007,
+        "highlight_clip_ratio": 8e-05,
+        "edge_luma_p99": 153.22,
+        "ap_r17_pass": true
+      },
+      "guard_v3": {
+        "label": "p3_amber_prism_atelier.png",
+        "wasm_imports": 0,
+        "wasm_bytes": 26665,
+        "edge_white_glare_ratio": 0.0010598913238191916,
+        "edge_luma_p99": 156.884765625,
+        "highlight_clip_ratio": 0.00010247878086419753,
+        "mirror_reflection_unblurred_score": 100,
+        "contact_grounding_score": 60.02054781701668,
+        "optical_thickness_refraction_score": 81.47716663911181,
+        "style_envelope_score": 68.8433614271,
+        "composite_v3_score": 85.84857253633265,
+        "mean_y": 75.2048020387143,
+        "luma_p05": 8.466796875,
+        "luma_p50": 78.193359375,
+        "luma_p95": 126.005859375,
+        "oklab_p90": 0.0682373046875,
+        "floor_spec_sharp": 0.0038176729024943313,
+        "detected_style": "golden_hour_exterior",
+        "flag_mask": 72,
+        "flags": [
+          "AP_R22_WEAK_CONTACT_GROUNDING",
+          "AP_R21_STYLE_ENVELOPE_MISMATCH"
+        ],
+        "dark_monoculture_flag": false,
+        "verdict": "WARN_V3",
+        "blood_wasm_ms": 25.402957999999998
+      }
+    }
+  },
+  "interactive_verification": {
+    "allNineVerified": true,
+    "mutatedCount": 9,
+    "engineBoundCount": 9,
+    "perVarOk": {
+      "glassThicknessMm": true,
+      "ior": true,
+      "absorptionStrength": true,
+      "dispersion": true,
+      "reflectionBlur": true,
+      "capillaryRipples": true,
+      "contactMeniscus": true,
+      "arGrazingDamp": true
+    },
+    "engineChanged": {
+      "glassThicknessMm": true,
+      "ior": true,
+      "absorptionStrength": true,
+      "dispersion": true,
+      "reflectionBlur": true,
+      "capillaryRipples": true,
+      "contactMeniscus": true,
+      "arGrazingDamp": true
+    },
+    "presetSwitched": true,
+    "jsonRoundTripOk": true
+  },
+  "summary": {
+    "v2_mean_score": 76.25,
+    "v2_min_score": 75.43,
+    "max_oklab_p90": 0.0682,
+    "max_edge_glare_pct": 0.07,
+    "max_clip_pct": 0.01,
+    "all_ap_r17_pass": true,
+    "total_critical_flags": 2,
+    "pass_count": 0,
+    "nine_variables_verified_count": 9,
+    "console_errors": [],
+    "page_errors": [],
+    "http_errors": [],
+    "external_requests": []
+  }
+}

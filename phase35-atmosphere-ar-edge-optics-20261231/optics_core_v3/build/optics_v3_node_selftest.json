@@ -1,0 +1,29 @@
+{
+  "schema_version": "teleion.optics_core_v3_selftest.v1",
+  "phase": "35A",
+  "ok": true,
+  "wasm_imports": 0,
+  "wasm_exports": [
+    "memory",
+    "__wasm_call_ctors",
+    "blood_alloc",
+    "blood_free",
+    "__blood_last_trap_ptr",
+    "baa_apply_ap_r17_optics",
+    "baa_measure_edge_glare"
+  ],
+  "cinema_core_v3_exports_verified": [
+    "applyAntiReflectionGrazingPatch",
+    "VolumetricAtmospherePass",
+    "AntiGlareEdgeFeatherPass",
+    "createAtmosphereArPostProcessing"
+  ],
+  "synthetic_bevel_test": {
+    "before_glare_ratio": 0.34615,
+    "after_glare_ratio": 0,
+    "glare_reduction_pct": 100,
+    "before_edge_p99": 255,
+    "after_edge_p99": 205,
+    "wasm_apply_ms": 5.38
+  }
+}

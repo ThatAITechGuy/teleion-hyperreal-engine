@@ -1,0 +1,142 @@
+{
+  "schema_version": "teleion.blood_optics_v2_guard_receipt.v1",
+  "phase": "35C",
+  "all_passed_wave35c_bar": true,
+  "mean_after_guard_v2_score": 95.15,
+  "mean_edge_white_glare_drop_pct": 100.0,
+  "comparison_sheet": "renders/wave35c_optics_v2_comparison_sheet.png",
+  "targets": [
+    {
+      "id": "s1_bloodgl_30b",
+      "title": "Wave 30B Zero-GPU BloodGL Software Render",
+      "after_file": "renders/s1_bloodgl_30b_after.png",
+      "comparison_file": "renders/s1_bloodgl_30b_before_vs_after.png",
+      "edge_white_glare_before": 0.01208,
+      "edge_white_glare_after": 0.0,
+      "glare_drop_pct": 100.0,
+      "edge_luma_p99_before": 227.0,
+      "edge_luma_p99_after": 204.0,
+      "guard_before": {
+        "verdict": "PASS",
+        "score": 93.53,
+        "oklab_p90": 0.0785,
+        "shannon_h": 7.259,
+        "flat_ratio": 0.0002,
+        "critical_flags": [],
+        "warning_flags": [],
+        "node_scores": {
+          "N1_GEOMETRY_SILHOUETTE": 100.0,
+          "N2_MULTISCALE_TEXTURE_SPEC": 90.14,
+          "N3_BLOCKY_FLAT_DETECTOR": 92.38,
+          "N4_OKLAB_CHROMA_OPTICS": 92.76,
+          "N5_CONTACT_OCCLUSION": 92.37
+        }
+      },
+      "guard_after": {
+        "verdict": "PASS",
+        "score": 93.81,
+        "oklab_p90": 0.0776,
+        "shannon_h": 7.289,
+        "flat_ratio": 0.0009,
+        "critical_flags": [],
+        "warning_flags": [],
+        "node_scores": {
+          "N1_GEOMETRY_SILHOUETTE": 100.0,
+          "N2_MULTISCALE_TEXTURE_SPEC": 90.57,
+          "N3_BLOCKY_FLAT_DETECTOR": 96.96,
+          "N4_OKLAB_CHROMA_OPTICS": 88.67,
+          "N5_CONTACT_OCCLUSION": 92.37
+        }
+      },
+      "passed_wave35c_bar": true
+    },
+    {
+      "id": "s2_photon_31b",
+      "title": "Wave 31B Zero-GPU Spectral Photon Pathtrace",
+      "after_file": "renders/s2_photon_31b_after.png",
+      "comparison_file": "renders/s2_photon_31b_before_vs_after.png",
+      "edge_white_glare_before": 0.00443,
+      "edge_white_glare_after": 0.0,
+      "glare_drop_pct": 100.0,
+      "edge_luma_p99_before": 215.0,
+      "edge_luma_p99_after": 188.0,
+      "guard_before": {
+        "verdict": "PASS",
+        "score": 93.16,
+        "oklab_p90": 0.0689,
+        "shannon_h": 7.16,
+        "flat_ratio": 0.0013,
+        "critical_flags": [],
+        "warning_flags": [],
+        "node_scores": {
+          "N1_GEOMETRY_SILHOUETTE": 100.0,
+          "N2_MULTISCALE_TEXTURE_SPEC": 88.88,
+          "N3_BLOCKY_FLAT_DETECTOR": 100.0,
+          "N4_OKLAB_CHROMA_OPTICS": 100.0,
+          "N5_CONTACT_OCCLUSION": 74.34
+        }
+      },
+      "guard_after": {
+        "verdict": "PASS",
+        "score": 96.8,
+        "oklab_p90": 0.0722,
+        "shannon_h": 7.257,
+        "flat_ratio": 0.0028,
+        "critical_flags": [],
+        "warning_flags": [],
+        "node_scores": {
+          "N1_GEOMETRY_SILHOUETTE": 100.0,
+          "N2_MULTISCALE_TEXTURE_SPEC": 97.1,
+          "N3_BLOCKY_FLAT_DETECTOR": 100.0,
+          "N4_OKLAB_CHROMA_OPTICS": 99.81,
+          "N5_CONTACT_OCCLUSION": 85.68
+        }
+      },
+      "passed_wave35c_bar": true
+    },
+    {
+      "id": "s3_monolith_temple",
+      "title": "Wave 35C Pure-Blood Zero-GPU Atmospheric Mist & Soft-Edge Monolith Temple",
+      "after_file": "renders/s3_monolith_temple_after.png",
+      "comparison_file": "renders/s3_monolith_temple_before_vs_after.png",
+      "edge_white_glare_before": 0.11038,
+      "edge_white_glare_after": 0.0,
+      "glare_drop_pct": 100.0,
+      "edge_luma_p99_before": 255.0,
+      "edge_luma_p99_after": 204.0,
+      "guard_before": {
+        "verdict": "PASS",
+        "score": 93.48,
+        "oklab_p90": 0.0245,
+        "shannon_h": 7.565,
+        "flat_ratio": 0.1381,
+        "critical_flags": [],
+        "warning_flags": [],
+        "node_scores": {
+          "N1_GEOMETRY_SILHOUETTE": 100.0,
+          "N2_MULTISCALE_TEXTURE_SPEC": 100.0,
+          "N3_BLOCKY_FLAT_DETECTOR": 94.16,
+          "N4_OKLAB_CHROMA_OPTICS": 82.82,
+          "N5_CONTACT_OCCLUSION": 89.98
+        }
+      },
+      "guard_after": {
+        "verdict": "PASS",
+        "score": 94.83,
+        "oklab_p90": 0.0276,
+        "shannon_h": 7.31,
+        "flat_ratio": 0.1065,
+        "critical_flags": [],
+        "warning_flags": [],
+        "node_scores": {
+          "N1_GEOMETRY_SILHOUETTE": 100.0,
+          "N2_MULTISCALE_TEXTURE_SPEC": 99.02,
+          "N3_BLOCKY_FLAT_DETECTOR": 91.64,
+          "N4_OKLAB_CHROMA_OPTICS": 94.97,
+          "N5_CONTACT_OCCLUSION": 88.17
+        }
+      },
+      "passed_wave35c_bar": true
+    }
+  ]
+}

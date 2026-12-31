@@ -1,0 +1,103 @@
+{
+  "schema_version": "teleion.blood_optics_v2_showcase.v1",
+  "self_test_ok": true,
+  "node_version": "v24.22.3",
+  "wasm_file": "build/blood_optics_v2.wasm",
+  "wasm_bytes": 40051,
+  "wasm_sha256": "83179dd7e1e9e111378a0e2bbd0eba44212c5926a89dc198a1de4adface64c0a",
+  "wasm_imports": 0,
+  "wasm_exports": [
+    "bov2_apply_ar_edge_feather",
+    "bov2_measure_edge_glare",
+    "bov2_render_monolith_temple"
+  ],
+  "targets_verified": 3,
+  "targets": [
+    {
+      "id": "s1_bloodgl_30b",
+      "title": "Wave 30B Zero-GPU BloodGL Software Render",
+      "width": 640,
+      "height": 360,
+      "wasm_ms": 129.21,
+      "after_file": "renders/s1_bloodgl_30b_after.png",
+      "comparison_file": "renders/s1_bloodgl_30b_before_vs_after.png",
+      "before": {
+        "edge_white_glare_ratio": 0.012078593588417787,
+        "edge_luma_p99": 227,
+        "edge_count": 24175,
+        "edge_white_count": 292,
+        "global_white_clip_ratio": 0.004249131944444444,
+        "global_luma_p99": 213,
+        "edge_hot_205_ratio": 0.06816959669079628
+      },
+      "after": {
+        "edge_white_glare_ratio": 0,
+        "edge_luma_p99": 204,
+        "edge_count": 27407,
+        "edge_white_count": 0,
+        "global_white_clip_ratio": 0,
+        "global_luma_p99": 203,
+        "edge_hot_205_ratio": 0.007844711205166563
+      },
+      "glare_drop_pct": 100
+    },
+    {
+      "id": "s2_photon_31b",
+      "title": "Wave 31B Zero-GPU Spectral Photon Pathtrace",
+      "width": 512,
+      "height": 288,
+      "wasm_ms": 48.51,
+      "after_file": "renders/s2_photon_31b_after.png",
+      "comparison_file": "renders/s2_photon_31b_before_vs_after.png",
+      "before": {
+        "edge_white_glare_ratio": 0.004426022200365322,
+        "edge_luma_p99": 215,
+        "edge_count": 42702,
+        "edge_white_count": 189,
+        "global_white_clip_ratio": 0.017327202690972224,
+        "global_luma_p99": 233,
+        "edge_hot_205_ratio": 0.019858554634443353
+      },
+      "after": {
+        "edge_white_glare_ratio": 0,
+        "edge_luma_p99": 188,
+        "edge_count": 70458,
+        "edge_white_count": 0,
+        "global_white_clip_ratio": 0,
+        "global_luma_p99": 209,
+        "edge_hot_205_ratio": 0.001944420789690312
+      },
+      "glare_drop_pct": 100
+    },
+    {
+      "id": "s3_monolith_temple",
+      "title": "Wave 35C Pure-Blood Zero-GPU Atmospheric Mist & Soft-Edge Monolith Temple",
+      "width": 512,
+      "height": 288,
+      "wasm_before_ms": 1099.51,
+      "wasm_after_ms": 4606.47,
+      "before_file": "renders/s3_monolith_temple_before.png",
+      "after_file": "renders/s3_monolith_temple_after.png",
+      "comparison_file": "renders/s3_monolith_temple_before_vs_after.png",
+      "before": {
+        "edge_white_glare_ratio": 0.11037805005759765,
+        "edge_luma_p99": 255,
+        "edge_count": 38196,
+        "edge_white_count": 4216,
+        "global_white_clip_ratio": 0.06037733289930555,
+        "global_luma_p99": 255,
+        "edge_hot_205_ratio": 0.15996439417740077
+      },
+      "after": {
+        "edge_white_glare_ratio": 0,
+        "edge_luma_p99": 204,
+        "edge_count": 20547,
+        "edge_white_count": 0,
+        "global_white_clip_ratio": 0,
+        "global_luma_p99": 210,
+        "edge_hot_205_ratio": 0.0062296198958485425
+      },
+      "glare_drop_pct": 100
+    }
+  ]
+}

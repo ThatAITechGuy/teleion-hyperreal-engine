@@ -1,0 +1,6 @@
+Package {
+    name: "blood_vertex_ai_selector"
+    toolchain: "0.0.28"
+    version: "0.1.0"
+    ffi: Ffi { symbols: ["bvs_*"] }
+}

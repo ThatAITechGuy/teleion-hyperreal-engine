@@ -1,0 +1,8 @@
+{
+  "name": "@teleion/blood-polygon-pixel-kernel",
+  "version": "0.1.0",
+  "description": "True Catmull-Clark Subdivision Polygon Engine, 3D Surface Nets SDF Polygonizer, and Pure-Blood Guard v2 Pixel Critic compiled from Blood v0.0.28 to zero-import WebAssembly.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./blood_polygon_pixel_bridge.mjs"
+}

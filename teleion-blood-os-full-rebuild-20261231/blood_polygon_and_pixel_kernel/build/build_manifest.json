@@ -1,0 +1,17 @@
+{
+  "schema_version": "teleion.blood_polygon_pixel_build.v1",
+  "license": "MIT",
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "modules": [
+    "pixel_guard_kernel.blood",
+    "polygon_catmull_clark.blood"
+  ],
+  "wasm_file": "build/blood_polygon_pixel.wasm",
+  "header_file": "build/blood_polygon_pixel.h",
+  "wasm_bytes": 58749,
+  "wasm_sha256": "ebc6732243c2497ffb003f44cf3d5b6ad312154cf23f0c5700c1865f8021d74c",
+  "check_summary": "ok: check",
+  "test_summary": "ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0",
+  "lint_summary": "ok: 0 lint findings"
+}

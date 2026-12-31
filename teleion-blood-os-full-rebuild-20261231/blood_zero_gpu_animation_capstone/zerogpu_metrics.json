@@ -1,0 +1,129 @@
+{
+  "schema_version": "wave32a_zerogpu_metrics_v1",
+  "ok": true,
+  "zero_gpu": true,
+  "mean_guard_v2": 93.55,
+  "stills": [
+    {
+      "file": "renders/act01_orbital_drop.png",
+      "composite_score": 92.57,
+      "verdict": "PASS",
+      "critical_flags": [],
+      "warning_flags": [],
+      "oklab_p90_c": 0.0775,
+      "flat_blocky_ratio": 0.0004,
+      "entropy_bits": 7.362
+    },
+    {
+      "file": "renders/act02_kinetic_raycast.png",
+      "composite_score": 93.34,
+      "verdict": "PASS",
+      "critical_flags": [],
+      "warning_flags": [
+        "SPECTRAL_BETA_DRIFT"
+      ],
+      "oklab_p90_c": 0.0438,
+      "flat_blocky_ratio": 0.0002,
+      "entropy_bits": 7.188
+    },
+    {
+      "file": "renders/act03_harmonic_convergence.png",
+      "composite_score": 94.73,
+      "verdict": "PASS",
+      "critical_flags": [],
+      "warning_flags": [],
+      "oklab_p90_c": 0.0432,
+      "flat_blocky_ratio": 0.0001,
+      "entropy_bits": 7.124
+    }
+  ],
+  "node_render": {
+    "frames": 360,
+    "mean_frame_ms": 117.35,
+    "audio_synth_15s_ms": 280.17,
+    "triple_blood_wasm": {
+      "unityImports": 0,
+      "unityExports": 16,
+      "bloodGlImports": 0,
+      "bloodGlExports": 10,
+      "phonkImports": 0,
+      "phonkExports": 10
+    }
+  },
+  "master_mp4": "Blood-ZeroGPU-PureWasm-Animation-15s.mp4",
+  "master_mp4_bytes": 4943917,
+  "chrome_verify": {
+    "ok": true,
+    "zero_gpu_2d_canvas": true,
+    "wasm_imports_total": 0,
+    "range_206_hits": 1,
+    "zero_users_leak_in_dom": true,
+    "console_errors": [],
+    "page_errors": [],
+    "http_errors": [],
+    "external_requests": [],
+    "initial_state": {
+      "ready": true,
+      "zeroGpu2dCanvas": true,
+      "wasmImportsTotal": 0,
+      "playing": true,
+      "mutationCount": 0,
+      "exportedJsonOk": false,
+      "telemetry": {
+        "frameIdx": 45,
+        "timeS": 1.875,
+        "act": 1,
+        "actName": "Act I \u00b7 Orbital Drop & Gravity Resonance",
+        "physicsMs": 0.1,
+        "rasterMs": 116.9,
+        "totalMs": 117,
+        "drawCalls": 8,
+        "drawnTris": 8914,
+        "culledTris": 9382,
+        "pixelsShaded": 189296,
+        "cmdWords": 330,
+        "cmdChecksumHex": "d8b124e4",
+        "stateHash": "73e1de5b474f2307",
+        "raycastHit": true,
+        "raycastEntity": "TitaniumOrb",
+        "raycastDist": 4.141,
+        "totalBounces": 4,
+        "beatEnergy": 0.599,
+        "oklabCap": 0.132,
+        "wasmImportsTotal": 0
+      }
+    },
+    "mutated_state": {
+      "ready": true,
+      "zeroGpu2dCanvas": true,
+      "wasmImportsTotal": 0,
+      "playing": false,
+      "mutationCount": 4,
+      "exportedJsonOk": true,
+      "telemetry": {
+        "frameIdx": 145,
+        "timeS": 6.042,
+        "act": 2,
+        "actName": "Act II \u00b7 Kinetic Raycast Telemetry Sweep",
+        "physicsMs": 0.1,
+        "rasterMs": 111.8,
+        "totalMs": 111.9,
+        "drawCalls": 8,
+        "drawnTris": 8848,
+        "culledTris": 9448,
+        "pixelsShaded": 174734,
+        "cmdWords": 330,
+        "cmdChecksumHex": "d8b124e4",
+        "stateHash": "099e979a20af99c8",
+        "raycastHit": true,
+        "raycastEntity": "BronzeOrb",
+        "raycastDist": 3.623,
+        "totalBounces": 17,
+        "beatEnergy": 0.26,
+        "oklabCap": 0.124,
+        "wasmImportsTotal": 0
+      }
+    },
+    "proof_filename": "phase32a_blood_zerogpu_capstone_proof.png"
+  }
+}

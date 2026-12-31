@@ -1,0 +1,26 @@
+{
+  "self_test_ok": true,
+  "control_count": 9,
+  "soda_lime_transmittance_50mm_rgb": [
+    0.644,
+    0.8521,
+    0.7261
+  ],
+  "grazing_fresnel_raw_vs_ar": [
+    0.908,
+    0.4072
+  ],
+  "tir_deg": {
+    "soda_lime": 41.14,
+    "sapphire": 34.4
+  },
+  "checks": {
+    "eight_numeric_sliders_plus_preset_equals_nine_controls": true,
+    "beer_lambert_monotonic_and_soda_lime_green_edge": true,
+    "ar_fresnel_cuts_grazing_glare_preserves_center": true,
+    "tir_critical_angles_exact": true,
+    "kaplanyan_tokuyoshi_roughness_clamp_valid": true,
+    "anisotropic_reflection_blur_kernel_normalized": true,
+    "all_three_presets_json_roundtrip_valid": true
+  }
+}

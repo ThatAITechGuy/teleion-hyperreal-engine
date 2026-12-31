@@ -1,0 +1,671 @@
+// Wave 34B — Pure-Blood Geometry Systems Engine
+// 8-Bin Surface Area Heuristic (SAH) Bounding Volume Hierarchy (BVH) + Moller-Trumbore Ray-Triangle
+// Accelerator (with Brute-Force Reference Parity), 3D SDF CSG Boolean Evaluator (Union/Intersection/
+// Subtraction/SmoothMin), and Triplanar/Spherical UV Generator + Mesh Quality Analyzer.
+namespace blood_profiler_cv_geometry
+
+/// Ray-triangle intersection hit result (48 bytes <= 64 B -> @derive(Copy)).
+@repr(C)
+@derive(Copy)
+pub struct RayHitResult {
+    pub hit_tri: i32,
+    pub nodes_visited: i32,
+    pub tris_tested: i32,
+    pub pad: i32,
+    pub t: f64,
+    pub u: f64,
+    pub v: f64,
+    pub dist: f64,
+}
+
+/// Mesh quality & bounding volume metrics (48 bytes <= 64 B -> @derive(Copy)).
+@repr(C)
+@derive(Copy)
+pub struct MeshQualityMetrics {
+    pub surface_area: f64,
+    pub min_angle_deg: f64,
+    pub max_aspect_ratio: f64,
+    pub bbox_diag: f64,
+    pub valid_tris: i64,
+    pub degenerate_tris: i64,
+}
+
+// ============================================================================
+// 1. Exact Moller-Trumbore Ray-Triangle Intersection
+//    tris layout: 9 f64 per triangle [v0x,v0y,v0z, v1x,v1y,v1z, v2x,v2y,v2z]
+// ============================================================================
+
+priv fn moller_trumbore(
+    tris: [f64],
+    tri_id: i32,
+    ox: f64, oy: f64, oz: f64,
+    dx: f64, dy: f64, dz: f64,
+    t_max: f64,
+) -> (bool, f64, f64, f64) {
+    let b = tri_id.to_u64() * 9u64
+    let v0x = tris[b + 0u64]; let v0y = tris[b + 1u64]; let v0z = tris[b + 2u64]
+    let e1x = tris[b + 3u64] - v0x; let e1y = tris[b + 4u64] - v0y; let e1z = tris[b + 5u64] - v0z
+    let e2x = tris[b + 6u64] - v0x; let e2y = tris[b + 7u64] - v0y; let e2z = tris[b + 8u64] - v0z
+
+    let px = dy * e2z - dz * e2y
+    let py = dz * e2x - dx * e2z
+    let pz = dx * e2y - dy * e2x
+    let det = e1x * px + e1y * py + e1z * pz
+    if std.f64.abs(det) < 1e-12 { return (false, 0.0, 0.0, 0.0) }
+    let inv_det = 1.0 / det
+
+    let tx = ox - v0x; let ty = oy - v0y; let tz = oz - v0z
+    let u = (tx * px + ty * py + tz * pz) * inv_det
+    if u < -1e-9 || u > 1.0 + 1e-9 { return (false, 0.0, 0.0, 0.0) }
+
+    let qx = ty * e1z - tz * e1y
+    let qy = tz * e1x - tx * e1z
+    let qz = tx * e1y - ty * e1x
+    let v = (dx * qx + dy * qy + dz * qz) * inv_det
+    if v < -1e-9 || u + v > 1.0 + 1e-9 { return (false, 0.0, 0.0, 0.0) }
+
+    let t = (e2x * qx + e2y * qy + e2z * qz) * inv_det
+    if t > 1e-7 && t < t_max {
+        (true, t, u, v)
+    } else {
+        (false, 0.0, 0.0, 0.0)
+    }
+}
+
+priv fn aabb_surface_area(minx: f64, miny: f64, minz: f64, maxx: f64, maxy: f64, maxz: f64) -> f64 {
+    let ex = std.f64.max(0.0, maxx - minx)
+    let ey = std.f64.max(0.0, maxy - miny)
+    let ez = std.f64.max(0.0, maxz - minz)
+    2.0 * (ex * ey + ey * ez + ez * ex)
+}
+
+priv fn ray_aabb_hit(
+    minx: f64, miny: f64, minz: f64,
+    maxx: f64, maxy: f64, maxz: f64,
+    ox: f64, oy: f64, oz: f64,
+    invx: f64, invy: f64, invz: f64,
+    t_best: f64,
+) -> (bool, f64) {
+    let tx1 = (minx - ox) * invx
+    let tx2 = (maxx - ox) * invx
+    let tmin = std.f64.min(tx1, tx2)
+    let tmax = std.f64.max(tx1, tx2)
+
+    let ty1 = (miny - oy) * invy
+    let ty2 = (maxy - oy) * invy
+    let tmin2 = std.f64.max(tmin, std.f64.min(ty1, ty2))
+    let tmax2 = std.f64.min(tmax, std.f64.max(ty1, ty2))
+
+    let tz1 = (minz - oz) * invz
+    let tz2 = (maxz - oz) * invz
+    let tmin3 = std.f64.max(tmin2, std.f64.min(tz1, tz2))
+    let tmax3 = std.f64.min(tmax2, std.f64.max(tz1, tz2))
+
+    if tmax3 >= std.f64.max(0.0, tmin3) && tmin3 < t_best {
+        (true, tmin3)
+    } else {
+        (false, 1e30)
+    }
+}
+
+// ============================================================================
+// 2. 8-Bin SAH BVH Builder (Iterative Stack, Zero Recursion)
+//    nodes layout (8 f64 per node):
+//    [0..2]=min(x,y,z), [3..5]=max(x,y,z), [6]=left_or_first, [7]=count (0=internal -> right in [7] negative? No: store right in [7] as -(right+1)!)
+//    Convention: if nodes[nb+7] > 0.0 -> LEAF with first=nodes[nb+6], count=nodes[nb+7]
+//                if nodes[nb+7] <= 0.0 -> INTERNAL with left=nodes[nb+6], right=(-nodes[nb+7] - 1)
+// ============================================================================
+
+pub fn bvh_build_sah_impl(
+    tris: [f64],
+    n_tris: i32,
+    mut tri_idx: [i32],
+    mut nodes: [f64],
+    max_nodes: i32,
+) -> i32 {
+    if n_tris <= 0 || max_nodes <= 0 { return -1 }
+    let nt = n_tris.to_u64()
+    if tris.len() < nt * 9u64 || tri_idx.len() < nt || nodes.len() < max_nodes.to_u64() * 8u64 { return -2 }
+
+    for i in 0i32..n_tris {
+        tri_idx[i.to_u64()] = i
+    }
+
+    // Iterative work stack: [node_id, first, count]
+    let st_node: [i32; 128] = [0; 128]
+    let st_first: [i32; 128] = [0; 128]
+    let st_cnt: [i32; 128] = [0; 128]
+    let sp: i32 = 0
+    let nodes_used: i32 = 1
+
+    st_node[0u64] = 0
+    st_first[0u64] = 0
+    st_cnt[0u64] = n_tris
+    sp = 1
+
+    // 8-bin SAH scratch arrays
+    let bin_cnt: [i32; 8] = [0; 8]
+    let bin_minx: [f64; 8] = [0.0; 8]; let bin_miny: [f64; 8] = [0.0; 8]; let bin_minz: [f64; 8] = [0.0; 8]
+    let bin_maxx: [f64; 8] = [0.0; 8]; let bin_maxy: [f64; 8] = [0.0; 8]; let bin_maxz: [f64; 8] = [0.0; 8]
+
+    while sp > 0 {
+        sp -= 1
+        let nid = st_node[sp.to_u64()]
+        let first = st_first[sp.to_u64()]
+        let cnt = st_cnt[sp.to_u64()]
+        let nb = nid.to_u64() * 8u64
+
+        // Compute tight AABB + centroid bounds for [first .. first+cnt)
+        let bminx: f64 = 1e30; let bminy: f64 = 1e30; let bminz: f64 = 1e30
+        let bmaxx: f64 = -1e30; let bmaxy: f64 = -1e30; let bmaxz: f64 = -1e30
+        let cminx: f64 = 1e30; let cminy: f64 = 1e30; let cminz: f64 = 1e30
+        let cmaxx: f64 = -1e30; let cmaxy: f64 = -1e30; let cmaxz: f64 = -1e30
+
+        for k in first..(first + cnt) {
+            let tid = tri_idx[k.to_u64()].to_u64() * 9u64
+            let x0 = tris[tid + 0u64]; let y0 = tris[tid + 1u64]; let z0 = tris[tid + 2u64]
+            let x1 = tris[tid + 3u64]; let y1 = tris[tid + 4u64]; let z1 = tris[tid + 5u64]
+            let x2 = tris[tid + 6u64]; let y2 = tris[tid + 7u64]; let z2 = tris[tid + 8u64]
+            let tminx = std.f64.min(x0, std.f64.min(x1, x2))
+            let tminy = std.f64.min(y0, std.f64.min(y1, y2))
+            let tminz = std.f64.min(z0, std.f64.min(z1, z2))
+            let tmaxx = std.f64.max(x0, std.f64.max(x1, x2))
+            let tmaxy = std.f64.max(y0, std.f64.max(y1, y2))
+            let tmaxz = std.f64.max(z0, std.f64.max(z1, z2))
+            if tminx < bminx { bminx = tminx }; if tminy < bminy { bminy = tminy }; if tminz < bminz { bminz = tminz }
+            if tmaxx > bmaxx { bmaxx = tmaxx }; if tmaxy > bmaxy { bmaxy = tmaxy }; if tmaxz > bmaxz { bmaxz = tmaxz }
+            let cx = (x0 + x1 + x2) / 3.0; let cy = (y0 + y1 + y2) / 3.0; let cz = (z0 + z1 + z2) / 3.0
+            if cx < cminx { cminx = cx }; if cy < cminy { cminy = cy }; if cz < cminz { cminz = cz }
+            if cx > cmaxx { cmaxx = cx }; if cy > cmaxy { cmaxy = cy }; if cz > cmaxz { cmaxz = cz }
+        }
+
+        nodes[nb + 0u64] = bminx; nodes[nb + 1u64] = bminy; nodes[nb + 2u64] = bminz
+        nodes[nb + 3u64] = bmaxx; nodes[nb + 4u64] = bmaxy; nodes[nb + 5u64] = bmaxz
+
+        // Make leaf if <= 4 tris or node budget / stack nearly full
+        if cnt <= 4 || nodes_used + 2 > max_nodes || sp + 2 >= 128 {
+            nodes[nb + 6u64] = first.to_f64()
+            nodes[nb + 7u64] = cnt.to_f64()
+            continue
+        }
+
+        // Evaluate 8-bin SAH across all 3 axes
+        let parent_sa = std.f64.max(1e-12, aabb_surface_area(bminx, bminy, bminz, bmaxx, bmaxy, bmaxz))
+        let best_cost: f64 = cnt.to_f64() * parent_sa
+        let best_axis: i32 = -1
+        let best_split: f64 = 0.0
+
+        for axis in 0i32..3i32 {
+            let cmin = if axis == 0 { cminx } else if axis == 1 { cminy } else { cminz }
+            let cmax = if axis == 0 { cmaxx } else if axis == 1 { cmaxy } else { cmaxz }
+            let extent = cmax - cmin
+            if extent < 1e-9 { continue }
+            for bi in 0u64..8u64 {
+                bin_cnt[bi] = 0
+                bin_minx[bi] = 1e30; bin_miny[bi] = 1e30; bin_minz[bi] = 1e30
+                bin_maxx[bi] = -1e30; bin_maxy[bi] = -1e30; bin_maxz[bi] = -1e30
+            }
+            let scale = 8.0 / extent
+            for k in first..(first + cnt) {
+                let tid = tri_idx[k.to_u64()].to_u64() * 9u64
+                let x0 = tris[tid + 0u64]; let y0 = tris[tid + 1u64]; let z0 = tris[tid + 2u64]
+                let x1 = tris[tid + 3u64]; let y1 = tris[tid + 4u64]; let z1 = tris[tid + 5u64]
+                let x2 = tris[tid + 6u64]; let y2 = tris[tid + 7u64]; let z2 = tris[tid + 8u64]
+                let c = if axis == 0 { (x0 + x1 + x2) / 3.0 } else if axis == 1 { (y0 + y1 + y2) / 3.0 } else { (z0 + z1 + z2) / 3.0 }
+                let b_raw = std.f64.floor((c - cmin) * scale).to_i32()
+                let bi = (if b_raw < 0 { 0 } else if b_raw > 7 { 7 } else { b_raw }).to_u64()
+                bin_cnt[bi] = bin_cnt[bi] + 1
+                let tminx = std.f64.min(x0, std.f64.min(x1, x2))
+                let tminy = std.f64.min(y0, std.f64.min(y1, y2))
+                let tminz = std.f64.min(z0, std.f64.min(z1, z2))
+                let tmaxx = std.f64.max(x0, std.f64.max(x1, x2))
+                let tmaxy = std.f64.max(y0, std.f64.max(y1, y2))
+                let tmaxz = std.f64.max(z0, std.f64.max(z1, z2))
+                if tminx < bin_minx[bi] { bin_minx[bi] = tminx }
+                if tminy < bin_miny[bi] { bin_miny[bi] = tminy }
+                if tminz < bin_minz[bi] { bin_minz[bi] = tminz }
+                if tmaxx > bin_maxx[bi] { bin_maxx[bi] = tmaxx }
+                if tmaxy > bin_maxy[bi] { bin_maxy[bi] = tmaxy }
+                if tmaxz > bin_maxz[bi] { bin_maxz[bi] = tmaxz }
+            }
+
+            // Evaluate 7 split planes
+            for s in 1i32..8i32 {
+                let l_cnt: i32 = 0
+                let lminx: f64 = 1e30; let lminy: f64 = 1e30; let lminz: f64 = 1e30
+                let lmaxx: f64 = -1e30; let lmaxy: f64 = -1e30; let lmaxz: f64 = -1e30
+                for j in 0i32..s {
+                    let ju = j.to_u64()
+                    if bin_cnt[ju] > 0 {
+                        l_cnt += bin_cnt[ju]
+                        if bin_minx[ju] < lminx { lminx = bin_minx[ju] }
+                        if bin_miny[ju] < lminy { lminy = bin_miny[ju] }
+                        if bin_minz[ju] < lminz { lminz = bin_minz[ju] }
+                        if bin_maxx[ju] > lmaxx { lmaxx = bin_maxx[ju] }
+                        if bin_maxy[ju] > lmaxy { lmaxy = bin_maxy[ju] }
+                        if bin_maxz[ju] > lmaxz { lmaxz = bin_maxz[ju] }
+                    }
+                }
+                let r_cnt: i32 = 0
+                let rminx: f64 = 1e30; let rminy: f64 = 1e30; let rminz: f64 = 1e30
+                let rmaxx: f64 = -1e30; let rmaxy: f64 = -1e30; let rmaxz: f64 = -1e30
+                for j in s..8i32 {
+                    let ju = j.to_u64()
+                    if bin_cnt[ju] > 0 {
+                        r_cnt += bin_cnt[ju]
+                        if bin_minx[ju] < rminx { rminx = bin_minx[ju] }
+                        if bin_miny[ju] < rminy { rminy = bin_miny[ju] }
+                        if bin_minz[ju] < rminz { rminz = bin_minz[ju] }
+                        if bin_maxx[ju] > rmaxx { rmaxx = bin_maxx[ju] }
+                        if bin_maxy[ju] > rmaxy { rmaxy = bin_maxy[ju] }
+                        if bin_maxz[ju] > rmaxz { rmaxz = bin_maxz[ju] }
+                    }
+                }
+                if l_cnt > 0 && r_cnt > 0 {
+                    let lsa = aabb_surface_area(lminx, lminy, lminz, lmaxx, lmaxy, lmaxz)
+                    let rsa = aabb_surface_area(rminx, rminy, rminz, rmaxx, rmaxy, rmaxz)
+                    let cost = parent_sa * 0.5 + l_cnt.to_f64() * lsa + r_cnt.to_f64() * rsa
+                    if cost < best_cost {
+                        best_cost = cost
+                        best_axis = axis
+                        best_split = cmin + (s.to_f64() / 8.0) * extent
+                    }
+                }
+            }
+        }
+
+        if best_axis < 0 {
+            nodes[nb + 6u64] = first.to_f64()
+            nodes[nb + 7u64] = cnt.to_f64()
+            continue
+        }
+
+        // In-place partition of tri_idx[first .. first+cnt)
+        let i_p = first
+        let j_p = first + cnt - 1
+        while i_p <= j_p {
+            let tid = tri_idx[i_p.to_u64()].to_u64() * 9u64
+            let c = if best_axis == 0 {
+                (tris[tid + 0u64] + tris[tid + 3u64] + tris[tid + 6u64]) / 3.0
+            } else if best_axis == 1 {
+                (tris[tid + 1u64] + tris[tid + 4u64] + tris[tid + 7u64]) / 3.0
+            } else {
+                (tris[tid + 2u64] + tris[tid + 5u64] + tris[tid + 8u64]) / 3.0
+            }
+            if c < best_split {
+                i_p += 1
+            } else {
+                let tmp = tri_idx[i_p.to_u64()]
+                tri_idx[i_p.to_u64()] = tri_idx[j_p.to_u64()]
+                tri_idx[j_p.to_u64()] = tmp
+                j_p -= 1
+            }
+        }
+        let left_cnt = i_p - first
+        if left_cnt <= 0 || left_cnt >= cnt {
+            nodes[nb + 6u64] = first.to_f64()
+            nodes[nb + 7u64] = cnt.to_f64()
+            continue
+        }
+
+        let left_id = nodes_used
+        let right_id = nodes_used + 1
+        nodes_used += 2
+        nodes[nb + 6u64] = left_id.to_f64()
+        nodes[nb + 7u64] = -(right_id + 1).to_f64()
+
+        st_node[sp.to_u64()] = right_id; st_first[sp.to_u64()] = first + left_cnt; st_cnt[sp.to_u64()] = cnt - left_cnt
+        sp += 1
+        st_node[sp.to_u64()] = left_id; st_first[sp.to_u64()] = first; st_cnt[sp.to_u64()] = left_cnt
+        sp += 1
+    }
+
+    nodes_used
+}
+
+pub fn bvh_raycast_impl(
+    tris: [f64],
+    tri_idx: [i32],
+    nodes: [f64],
+    ox: f64, oy: f64, oz: f64,
+    dx_in: f64, dy_in: f64, dz_in: f64,
+    mut out_hit: RayHitResult,
+) -> i32 {
+    out_hit.hit_tri = -1
+    out_hit.nodes_visited = 0
+    out_hit.tris_tested = 0
+    out_hit.pad = 0
+    out_hit.t = 1e30
+    out_hit.u = 0.0
+    out_hit.v = 0.0
+    out_hit.dist = 1e30
+
+    let dlen = std.f64.sqrt(dx_in * dx_in + dy_in * dy_in + dz_in * dz_in)
+    if dlen < 1e-12 || nodes.len() < 8u64 { return 0 }
+    let dx = dx_in / dlen; let dy = dy_in / dlen; let dz = dz_in / dlen
+    let invx = if std.f64.abs(dx) > 1e-12 { 1.0 / dx } else { 1e12 }
+    let invy = if std.f64.abs(dy) > 1e-12 { 1.0 / dy } else { 1e12 }
+    let invz = if std.f64.abs(dz) > 1e-12 { 1.0 / dz } else { 1e12 }
+
+    let r0 = ray_aabb_hit(nodes[0u64], nodes[1u64], nodes[2u64], nodes[3u64], nodes[4u64], nodes[5u64], ox, oy, oz, invx, invy, invz, 1e30)
+    if !r0.0 {
+        out_hit.nodes_visited = 1
+        return 0
+    }
+
+    let stack: [i32; 128] = [0; 128]
+    let sp: i32 = 1
+    let t_best: f64 = 1e30
+
+    while sp > 0 {
+        sp -= 1
+        let nid = stack[sp.to_u64()]
+        out_hit.nodes_visited = out_hit.nodes_visited + 1
+        let nb = nid.to_u64() * 8u64
+        let c_raw = nodes[nb + 7u64]
+        if c_raw > 0.0 {
+            let first = nodes[nb + 6u64].to_i32()
+            let cnt = c_raw.to_i32()
+            for k in first..(first + cnt) {
+                let tid = tri_idx[k.to_u64()]
+                out_hit.tris_tested = out_hit.tris_tested + 1
+                let hr = moller_trumbore(tris, tid, ox, oy, oz, dx, dy, dz, t_best)
+                if hr.0 {
+                    t_best = hr.1
+                    out_hit.hit_tri = tid
+                    out_hit.t = hr.1
+                    out_hit.u = hr.2
+                    out_hit.v = hr.3
+                    out_hit.dist = hr.1
+                }
+            }
+        } else {
+            let lid = nodes[nb + 6u64].to_i32()
+            let rid = (-c_raw).to_i32() - 1
+            let lb = lid.to_u64() * 8u64
+            let rb = rid.to_u64() * 8u64
+            let hl = ray_aabb_hit(nodes[lb + 0u64], nodes[lb + 1u64], nodes[lb + 2u64], nodes[lb + 3u64], nodes[lb + 4u64], nodes[lb + 5u64], ox, oy, oz, invx, invy, invz, t_best)
+            let hr = ray_aabb_hit(nodes[rb + 0u64], nodes[rb + 1u64], nodes[rb + 2u64], nodes[rb + 3u64], nodes[rb + 4u64], nodes[rb + 5u64], ox, oy, oz, invx, invy, invz, t_best)
+            if hl.0 && hr.0 {
+                // Push farther child first so nearer child is popped first!
+                if hl.1 <= hr.1 {
+                    if sp < 127 { stack[sp.to_u64()] = rid; sp += 1 }
+                    if sp < 127 { stack[sp.to_u64()] = lid; sp += 1 }
+                } else {
+                    if sp < 127 { stack[sp.to_u64()] = lid; sp += 1 }
+                    if sp < 127 { stack[sp.to_u64()] = rid; sp += 1 }
+                }
+            } else if hl.0 {
+                if sp < 127 { stack[sp.to_u64()] = lid; sp += 1 }
+            } else if hr.0 {
+                if sp < 127 { stack[sp.to_u64()] = rid; sp += 1 }
+            }
+        }
+    }
+    if out_hit.hit_tri >= 0 { 1 } else { 0 }
+}
+
+pub fn bruteforce_raycast_impl(
+    tris: [f64],
+    n_tris: i32,
+    ox: f64, oy: f64, oz: f64,
+    dx_in: f64, dy_in: f64, dz_in: f64,
+    mut out_hit: RayHitResult,
+) -> i32 {
+    out_hit.hit_tri = -1
+    out_hit.nodes_visited = 0
+    out_hit.tris_tested = 0
+    out_hit.pad = 0
+    out_hit.t = 1e30
+    out_hit.u = 0.0
+    out_hit.v = 0.0
+    out_hit.dist = 1e30
+
+    let dlen = std.f64.sqrt(dx_in * dx_in + dy_in * dy_in + dz_in * dz_in)
+    if dlen < 1e-12 || n_tris <= 0 { return 0 }
+    let dx = dx_in / dlen; let dy = dy_in / dlen; let dz = dz_in / dlen
+    let t_best: f64 = 1e30
+    for tid in 0i32..n_tris {
+        out_hit.tris_tested = out_hit.tris_tested + 1
+        let hr = moller_trumbore(tris, tid, ox, oy, oz, dx, dy, dz, t_best)
+        if hr.0 {
+            t_best = hr.1
+            out_hit.hit_tri = tid
+            out_hit.t = hr.1
+            out_hit.u = hr.2
+            out_hit.v = hr.3
+            out_hit.dist = hr.1
+        }
+    }
+    if out_hit.hit_tri >= 0 { 1 } else { 0 }
+}
+
+// ============================================================================
+// 3. 3D SDF CSG Boolean Evaluator (Union / Intersection / Subtraction / SmoothMin)
+// ============================================================================
+
+priv fn sd_sphere(px: f64, py: f64, pz: f64, r: f64) -> f64 {
+    std.f64.sqrt(px * px + py * py + pz * pz) - r
+}
+
+priv fn sd_box(px: f64, py: f64, pz: f64, bx: f64, by: f64, bz: f64) -> f64 {
+    let qx = std.f64.abs(px) - bx
+    let qy = std.f64.abs(py) - by
+    let qz = std.f64.abs(pz) - bz
+    let mx = std.f64.max(qx, 0.0); let my = std.f64.max(qy, 0.0); let mz = std.f64.max(qz, 0.0)
+    let outside = std.f64.sqrt(mx * mx + my * my + mz * mz)
+    let inside = std.f64.min(std.f64.max(qx, std.f64.max(qy, qz)), 0.0)
+    outside + inside
+}
+
+priv fn sd_torus(px: f64, py: f64, pz: f64, major_r: f64, minor_r: f64) -> f64 {
+    let qx = std.f64.hypot(px, pz) - major_r
+    std.f64.hypot(qx, py) - minor_r
+}
+
+/// Evaluate CSG Boolean combination of Primitive A (Rounded Box 0.85) and Primitive B (Sphere/Torus shifted by `shift_x`).
+/// op: 0=Union, 1=Intersection, 2=Subtraction (A \ B), 3=Polynomial SmoothMin(k=smooth_k)
+pub fn sdf_csg_eval_impl(px: f64, py: f64, pz: f64, op: i32, shift_x: f64, smooth_k: f64, shape_b: i32) -> f64 {
+    let da = sd_box(px, py, pz, 0.80, 0.80, 0.80) - 0.05
+    let db = if shape_b == 1 {
+        sd_torus(px - shift_x, py, pz, 0.65, 0.22)
+    } else {
+        sd_sphere(px - shift_x, py, pz, 0.90)
+    }
+    if op == 0 {
+        std.f64.min(da, db)
+    } else if op == 1 {
+        std.f64.max(da, db)
+    } else if op == 2 {
+        std.f64.max(da, -db)
+    } else {
+        let k = std.f64.max(1e-6, smooth_k)
+        let h = std.f64.clamp(0.5 + 0.5 * (db - da) / k, 0.0, 1.0)
+        (db * (1.0 - h) + da * h) - k * h * (1.0 - h)
+    }
+}
+
+// ============================================================================
+// 4. Triplanar / Spherical UV Coordinate Generator + Mesh Quality Analyzer
+//    uv_mode: 0=Triplanar (dominant face normal), 1=Spherical
+//    out_uvs needs >= n_tris * 6 f64 elements (3 vertices x 2 uv per triangle)
+// ============================================================================
+
+pub fn mesh_uv_and_quality_impl(
+    tris: [f64],
+    n_tris: i32,
+    uv_mode: i32,
+    uv_scale: f64,
+    mut out_uvs: [f64],
+    mut out_q: MeshQualityMetrics,
+) -> i32 {
+    out_q.surface_area = 0.0
+    out_q.min_angle_deg = 180.0
+    out_q.max_aspect_ratio = 1.0
+    out_q.bbox_diag = 0.0
+    out_q.valid_tris = 0i64
+    out_q.degenerate_tris = 0i64
+
+    if n_tris <= 0 { return -1 }
+    let nt = n_tris.to_u64()
+    if tris.len() < nt * 9u64 || out_uvs.len() < nt * 6u64 { return -2 }
+
+    let minx: f64 = 1e30; let miny: f64 = 1e30; let minz: f64 = 1e30
+    let maxx: f64 = -1e30; let maxy: f64 = -1e30; let maxz: f64 = -1e30
+    let sc = if uv_scale > 1e-6 { uv_scale } else { 1.0 }
+    let rad_to_deg = 57.29577951308232
+
+    for i in 0u64..nt {
+        let b = i * 9u64
+        let uvb = i * 6u64
+        let x0 = tris[b + 0u64]; let y0 = tris[b + 1u64]; let z0 = tris[b + 2u64]
+        let x1 = tris[b + 3u64]; let y1 = tris[b + 4u64]; let z1 = tris[b + 5u64]
+        let x2 = tris[b + 6u64]; let y2 = tris[b + 7u64]; let z2 = tris[b + 8u64]
+
+        minx = std.f64.min(minx, std.f64.min(x0, std.f64.min(x1, x2)))
+        miny = std.f64.min(miny, std.f64.min(y0, std.f64.min(y1, y2)))
+        minz = std.f64.min(minz, std.f64.min(z0, std.f64.min(z1, z2)))
+        maxx = std.f64.max(maxx, std.f64.max(x0, std.f64.max(x1, x2)))
+        maxy = std.f64.max(maxy, std.f64.max(y0, std.f64.max(y1, y2)))
+        maxz = std.f64.max(maxz, std.f64.max(z0, std.f64.max(z1, z2)))
+
+        let e0x = x1 - x0; let e0y = y1 - y0; let e0z = z1 - z0
+        let e1x = x2 - x1; let e1y = y2 - y1; let e1z = z2 - z1
+        let e2x = x0 - x2; let e2y = y0 - y2; let e2z = z0 - z2
+        let l0 = std.f64.sqrt(e0x * e0x + e0y * e0y + e0z * e0z)
+        let l1 = std.f64.sqrt(e1x * e1x + e1y * e1y + e1z * e1z)
+        let l2 = std.f64.sqrt(e2x * e2x + e2y * e2y + e2z * e2z)
+
+        let nx = e0y * (-e2z) - e0z * (-e2y)
+        let ny = e0z * (-e2x) - e0x * (-e2z)
+        let nz = e0x * (-e2y) - e0y * (-e2x)
+        let cross_len = std.f64.sqrt(nx * nx + ny * ny + nz * nz)
+        let area = 0.5 * cross_len
+
+        if area < 1e-12 || l0 < 1e-9 || l1 < 1e-9 || l2 < 1e-9 {
+            out_q.degenerate_tris = out_q.degenerate_tris + 1i64
+        } else {
+            out_q.valid_tris = out_q.valid_tris + 1i64
+            out_q.surface_area = out_q.surface_area + area
+            let lmax = std.f64.max(l0, std.f64.max(l1, l2))
+            let s_semi = 0.5 * (l0 + l1 + l2)
+            let inradius = area / std.f64.max(1e-12, s_semi)
+            let ar = lmax / std.f64.max(1e-12, 2.0 * 1.7320508075688772 * inradius)
+            if ar > out_q.max_aspect_ratio { out_q.max_aspect_ratio = ar }
+
+            // Compute all 3 interior angles via law of cosines
+            let c0 = std.f64.clamp((l0 * l0 + l2 * l2 - l1 * l1) / (2.0 * l0 * l2), -1.0, 1.0)
+            let c1 = std.f64.clamp((l0 * l0 + l1 * l1 - l2 * l2) / (2.0 * l0 * l1), -1.0, 1.0)
+            let c2 = std.f64.clamp((l1 * l1 + l2 * l2 - l0 * l0) / (2.0 * l1 * l2), -1.0, 1.0)
+            let a0 = std.f64.acos(c0) * rad_to_deg
+            let a1 = std.f64.acos(c1) * rad_to_deg
+            let a2 = std.f64.acos(c2) * rad_to_deg
+            let amin = std.f64.min(a0, std.f64.min(a1, a2))
+            if amin < out_q.min_angle_deg { out_q.min_angle_deg = amin }
+        }
+
+        let anx = std.f64.abs(nx); let any = std.f64.abs(ny); let anz = std.f64.abs(nz)
+        for vi in 0u64..3u64 {
+            let vx = tris[b + vi * 3u64 + 0u64]
+            let vy = tris[b + vi * 3u64 + 1u64]
+            let vz = tris[b + vi * 3u64 + 2u64]
+            if uv_mode == 1 {
+                let r = std.f64.max(1e-9, std.f64.sqrt(vx * vx + vy * vy + vz * vz))
+                let u = std.f64.atan2(vz, vx) / 6.283185307179586 + 0.5
+                let v = std.f64.acos(std.f64.clamp(vy / r, -1.0, 1.0)) / 3.141592653589793
+                out_uvs[uvb + vi * 2u64 + 0u64] = u * sc
+                out_uvs[uvb + vi * 2u64 + 1u64] = v * sc
+            } else {
+                if anx >= any && anx >= anz {
+                    out_uvs[uvb + vi * 2u64 + 0u64] = vz * sc
+                    out_uvs[uvb + vi * 2u64 + 1u64] = vy * sc
+                } else if any >= anx && any >= anz {
+                    out_uvs[uvb + vi * 2u64 + 0u64] = vx * sc
+                    out_uvs[uvb + vi * 2u64 + 1u64] = vz * sc
+                } else {
+                    out_uvs[uvb + vi * 2u64 + 0u64] = vx * sc
+                    out_uvs[uvb + vi * 2u64 + 1u64] = vy * sc
+                }
+            }
+        }
+    }
+    out_q.bbox_diag = std.f64.sqrt((maxx - minx) * (maxx - minx) + (maxy - miny) * (maxy - miny) + (maxz - minz) * (maxz - minz))
+    0
+}
+
+// ============================================================================
+// Thin @export("bpcg_*") Zero-Import WebAssembly ABI Surface (Geometry)
+// ============================================================================
+
+@export("bpcg_bvh_build_sah")
+pub fn bpcg_bvh_build_sah(tris: [f64], n_tris: i32, mut tri_idx: [i32], mut nodes: [f64], max_nodes: i32) -> i32 {
+    bvh_build_sah_impl(tris, n_tris, mut tri_idx, mut nodes, max_nodes)
+}
+
+@export("bpcg_bvh_raycast")
+pub fn bpcg_bvh_raycast(
+    tris: [f64], tri_idx: [i32], nodes: [f64],
+    ox: f64, oy: f64, oz: f64, dx: f64, dy: f64, dz: f64,
+    mut out_hit: RayHitResult,
+) -> i32 {
+    bvh_raycast_impl(tris, tri_idx, nodes, ox, oy, oz, dx, dy, dz, mut out_hit)
+}
+
+@export("bpcg_bruteforce_raycast")
+pub fn bpcg_bruteforce_raycast(
+    tris: [f64], n_tris: i32,
+    ox: f64, oy: f64, oz: f64, dx: f64, dy: f64, dz: f64,
+    mut out_hit: RayHitResult,
+) -> i32 {
+    bruteforce_raycast_impl(tris, n_tris, ox, oy, oz, dx, dy, dz, mut out_hit)
+}
+
+@export("bpcg_sdf_csg_eval")
+pub fn bpcg_sdf_csg_eval(px: f64, py: f64, pz: f64, op: i32, shift_x: f64, smooth_k: f64, shape_b: i32) -> f64 {
+    sdf_csg_eval_impl(px, py, pz, op, shift_x, smooth_k, shape_b)
+}
+
+@export("bpcg_mesh_uv_and_quality")
+pub fn bpcg_mesh_uv_and_quality(
+    tris: [f64], n_tris: i32, uv_mode: i32, uv_scale: f64,
+    mut out_uvs: [f64], mut out_q: MeshQualityMetrics,
+) -> i32 {
+    mesh_uv_and_quality_impl(tris, n_tris, uv_mode, uv_scale, mut out_uvs, mut out_q)
+}
+
+test "sah bvh parity sdf csg and mesh quality" {
+    // Build 12 triangles (a 2x2x2 cube split across x)
+    let tris: [f64; 108] = [0.0; 108]
+    // 12 unit quads along X = -5..+6 facing -Z so BVH splits cleanly across multiple nodes
+    for i in 0i32..12i32 {
+        let b = i.to_u64() * 9u64
+        let x0 = (i - 6).to_f64() * 2.0
+        let z0 = (i % 3).to_f64() * 0.5
+        tris[b + 0u64] = x0;       tris[b + 1u64] = 0.0; tris[b + 2u64] = z0
+        tris[b + 3u64] = x0 + 1.0; tris[b + 4u64] = 0.0; tris[b + 5u64] = z0
+        tris[b + 6u64] = x0 + 0.5; tris[b + 7u64] = 1.0; tris[b + 8u64] = z0
+    }
+    let tri_idx: [i32; 12] = [0; 12]
+    let nodes: [f64; 256] = [0.0; 256]
+    let n_nodes = bvh_build_sah_impl(tris, 12, mut tri_idx, mut nodes, 32)
+    assert n_nodes >= 3
+
+    let h_bvh = RayHitResult { hit_tri: -1, nodes_visited: 0, tris_tested: 0, pad: 0, t: 0.0, u: 0.0, v: 0.0, dist: 0.0 }
+    let h_bf = RayHitResult { hit_tri: -1, nodes_visited: 0, tris_tested: 0, pad: 0, t: 0.0, u: 0.0, v: 0.0, dist: 0.0 }
+    assert bvh_raycast_impl(tris, tri_idx, nodes, 0.5, 0.3, -5.0, 0.0, 0.0, 1.0, mut h_bvh) == 1
+    assert bruteforce_raycast_impl(tris, 12, 0.5, 0.3, -5.0, 0.0, 0.0, 1.0, mut h_bf) == 1
+    assert h_bvh.hit_tri == h_bf.hit_tri && std.f64.abs(h_bvh.t - h_bf.t) < 1e-12
+    assert h_bvh.tris_tested < h_bf.tris_tested
+
+    // SDF CSG Boolean truth table checks
+    let d_union = sdf_csg_eval_impl(0.0, 0.0, 0.0, 0, 0.5, 0.2, 0)
+    let d_sub = sdf_csg_eval_impl(0.5, 0.0, 0.0, 2, 0.5, 0.2, 0)
+    let d_smin = sdf_csg_eval_impl(0.0, 0.0, 0.0, 3, 0.5, 0.25, 0)
+    assert d_union < 0.0 && d_sub > 0.0 && d_smin <= d_union
+
+    // Mesh quality exact surface area (12 triangles each base=1 height=1 -> area=0.5 -> total=6.0)
+    let uvs: [f64; 72] = [0.0; 72]
+    let mq = MeshQualityMetrics { surface_area: 0.0, min_angle_deg: 0.0, max_aspect_ratio: 0.0, bbox_diag: 0.0, valid_tris: 0i64, degenerate_tris: 0i64 }
+    assert mesh_uv_and_quality_impl(tris, 12, 0, 1.0, mut uvs, mut mq) == 0
+    assert mq.valid_tris == 12i64 && mq.degenerate_tris == 0i64 && std.f64.abs(mq.surface_area - 6.0) < 1e-9
+}

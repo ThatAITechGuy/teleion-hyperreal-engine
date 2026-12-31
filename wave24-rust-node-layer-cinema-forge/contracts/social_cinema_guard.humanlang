@@ -1,0 +1,29 @@
+# Wave 24 Social Cinema Photoreal & Anti-Cartoon Guard Contract (AP-R09 through AP-R16)
+CONTRACT "Wave24_Social_Cinema_Photoreal_Guard_v2"
+
+# Composite Photoreal Score & Node-Level Quality Floors
+REQUIRE composite_score >= 82.0
+REQUIRE shannon_entropy_bits >= 6.20
+REQUIRE spectral_beta >= 1.55
+REQUIRE spectral_beta <= 2.68
+REQUIRE oklab_chroma_p90 <= 0.150
+REQUIRE flat_blocky_ratio <= 0.240
+REQUIRE plastic_patch_ratio <= 0.150
+REQUIRE sobel_edge_density >= 0.140
+REQUIRE orientation_entropy_bits >= 2.60
+REQUIRE cardinal_axis_ratio <= 0.500
+REQUIRE contact_contrast >= 0.200
+REQUIRE lower_p10 <= 45.0
+REQUIRE micro_rms >= 0.008
+REQUIRE specular_p99_over_p50 >= 1.80
+
+# Hard Bans on All 6 Critical Anti-Cartoon Flags
+BAN NEON_CARTOON_CHROMA
+BAN BLOCKY_FLAT_REGIONS
+BAN LOW_ENTROPY_SURFACE
+BAN FLOATING_NO_CONTACT_AO
+BAN LOW_SILHOUETTE_COMPLEXITY
+BAN CARDINAL_BOX_SILHOUETTE
+
+# Persistent Ratchet Policy (relative paths only; zero local home directory prefixes)
+RATCHET max_passes 8 rollback_on_regression true ledger "state/guard_ratchet_ledger.jsonl"

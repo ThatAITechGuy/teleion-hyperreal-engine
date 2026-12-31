@@ -1,0 +1,12 @@
+[package]
+name = "teleion-nodegraph"
+version = "0.24.0"
+edition = "2021"
+description = "Zero-dependency 22-Node Multi-Threaded Rust Cinema Compositor unifying OmniNode DAG algebra, OmniLayer v2.1 guided layers, and Kodak 2383 optics."
+
+[[bin]]
+name = "teleion-nodegraph-rs"
+path = "src/main.rs"
+
+[dependencies]
+teleion-core = { path = "../teleion-core" }

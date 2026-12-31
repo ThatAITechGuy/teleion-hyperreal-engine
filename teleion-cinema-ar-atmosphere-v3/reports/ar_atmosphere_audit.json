@@ -1,0 +1,345 @@
+{
+  "schema": "teleion.ap_r17.ar_atmosphere_audit.v3",
+  "backend": "pil",
+  "proof_sheet": "renders/before_after_ar_atmosphere_proof.png",
+  "summary": {
+    "plates_processed": 4,
+    "all_after_ap_r17_pass": true,
+    "avg_hot_edge_clip_pct_before": 5.054,
+    "avg_hot_edge_clip_pct_after": 0.0,
+    "avg_specular_clip_245_pct_before": 0.334,
+    "avg_specular_clip_245_pct_after": 0.0,
+    "avg_ar_optics_score_before": 53.63,
+    "avg_ar_optics_score_after": 96.09,
+    "avg_ar_optics_score_delta": 42.46
+  },
+  "ffmpeg_filters": {
+    "cinema_velvet": {
+      "preset": "cinema_velvet",
+      "label": "Cinema Velvet AR",
+      "input_pad": "[0:v]",
+      "output_pad": "[v_ar_out]",
+      "filter_complex": "[0:v]format=gbrp,split=3[base][edge_src][halo_src];[base]curves=all='0/0.046 0.16/0.162 0.50/0.500 0.76/0.752 0.88/0.842 1/0.910'[shouldered];[edge_src]lutyuv=y='if(gt(val,200),val,0)':u=128:v=128,format=gbrp,gblur=sigma=1.8[edge_soft];[shouldered][edge_soft]blend=all_mode=darken:all_opacity=0.18[feathered];[halo_src]curves=all='0/0 0.70/0 0.86/0.35 1/0.82',gblur=sigma=14,colorbalance=rs=0.22:gs=0.04:bs=-0.18:rh=0.26:gh=0.06:bh=-0.22[warm_halo];[feathered][warm_halo]blend=all_mode=screen:all_opacity=0.14,colorbalance=rs=-0.032:gs=-0.010:bs=0.042:rh=0.030:gh=0.010:bh=-0.028,curves=all='0/0.038 0.50/0.50 0.84/0.835 1/0.915',vignette=angle=PI/6.5,format=yuv420p[v_ar_out]",
+      "cli_snippet": "ffmpeg -i input.mp4 -filter_complex \"[0:v]format=gbrp,split=3[base][edge_src][halo_src];[base]curves=all='0/0.046 0.16/0.162 0.50/0.500 0.76/0.752 0.88/0.842 1/0.910'[shouldered];[edge_src]lutyuv=y='if(gt(val,200),val,0)':u=128:v=128,format=gbrp,gblur=sigma=1.8[edge_soft];[shouldered][edge_soft]blend=all_mode=darken:all_opacity=0.18[feathered];[halo_src]curves=all='0/0 0.70/0 0.86/0.35 1/0.82',gblur=sigma=14,colorbalance=rs=0.22:gs=0.04:bs=-0.18:rh=0.26:gh=0.06:bh=-0.22[warm_halo];[feathered][warm_halo]blend=all_mode=screen:all_opacity=0.14,colorbalance=rs=-0.032:gs=-0.010:bs=0.042:rh=0.030:gh=0.010:bh=-0.028,curves=all='0/0.038 0.50/0.50 0.84/0.835 1/0.915',vignette=angle=PI/6.5,format=yuv420p[v_ar_out]\" -map \"[v_ar_out]\" -map 0:a? -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a copy output_ar_v3.mp4"
+    },
+    "golden_mie_haze": {
+      "preset": "golden_mie_haze",
+      "label": "Golden Mie Atmosphere",
+      "input_pad": "[0:v]",
+      "output_pad": "[v_ar_out]",
+      "filter_complex": "[0:v]format=gbrp,split=3[base][edge_src][halo_src];[base]curves=all='0/0.052 0.16/0.165 0.50/0.505 0.76/0.755 0.88/0.845 1/0.905'[shouldered];[edge_src]lutyuv=y='if(gt(val,200),val,0)':u=128:v=128,format=gbrp,gblur=sigma=1.8[edge_soft];[shouldered][edge_soft]blend=all_mode=darken:all_opacity=0.18[feathered];[halo_src]curves=all='0/0 0.70/0 0.86/0.35 1/0.82',gblur=sigma=14,colorbalance=rs=0.22:gs=0.04:bs=-0.18:rh=0.26:gh=0.06:bh=-0.22[warm_halo];[feathered][warm_halo]blend=all_mode=screen:all_opacity=0.17,colorbalance=rs=-0.025:gs=-0.008:bs=0.032:rh=0.040:gh=0.015:bh=-0.038,curves=all='0/0.038 0.50/0.50 0.84/0.835 1/0.915',vignette=angle=PI/6.5,format=yuv420p[v_ar_out]",
+      "cli_snippet": "ffmpeg -i input.mp4 -filter_complex \"[0:v]format=gbrp,split=3[base][edge_src][halo_src];[base]curves=all='0/0.052 0.16/0.165 0.50/0.505 0.76/0.755 0.88/0.845 1/0.905'[shouldered];[edge_src]lutyuv=y='if(gt(val,200),val,0)':u=128:v=128,format=gbrp,gblur=sigma=1.8[edge_soft];[shouldered][edge_soft]blend=all_mode=darken:all_opacity=0.18[feathered];[halo_src]curves=all='0/0 0.70/0 0.86/0.35 1/0.82',gblur=sigma=14,colorbalance=rs=0.22:gs=0.04:bs=-0.18:rh=0.26:gh=0.06:bh=-0.22[warm_halo];[feathered][warm_halo]blend=all_mode=screen:all_opacity=0.17,colorbalance=rs=-0.025:gs=-0.008:bs=0.032:rh=0.040:gh=0.015:bh=-0.038,curves=all='0/0.038 0.50/0.50 0.84/0.835 1/0.915',vignette=angle=PI/6.5,format=yuv420p[v_ar_out]\" -map \"[v_ar_out]\" -map 0:a? -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a copy output_ar_v3.mp4"
+    },
+    "noir_stealth_ar": {
+      "preset": "noir_stealth_ar",
+      "label": "Noir Stealth AR",
+      "input_pad": "[0:v]",
+      "output_pad": "[v_ar_out]",
+      "filter_complex": "[0:v]format=gbrp,split=3[base][edge_src][halo_src];[base]curves=all='0/0.042 0.16/0.155 0.50/0.490 0.75/0.742 0.88/0.832 1/0.895'[shouldered];[edge_src]lutyuv=y='if(gt(val,200),val,0)':u=128:v=128,format=gbrp,gblur=sigma=1.8[edge_soft];[shouldered][edge_soft]blend=all_mode=darken:all_opacity=0.18[feathered];[halo_src]curves=all='0/0 0.70/0 0.86/0.35 1/0.82',gblur=sigma=14,colorbalance=rs=0.22:gs=0.04:bs=-0.18:rh=0.26:gh=0.06:bh=-0.22[warm_halo];[feathered][warm_halo]blend=all_mode=screen:all_opacity=0.12,colorbalance=rs=-0.042:gs=-0.012:bs=0.052:rh=0.018:gh=0.005:bh=-0.018,curves=all='0/0.038 0.50/0.50 0.84/0.835 1/0.915',vignette=angle=PI/6.5,format=yuv420p[v_ar_out]",
+      "cli_snippet": "ffmpeg -i input.mp4 -filter_complex \"[0:v]format=gbrp,split=3[base][edge_src][halo_src];[base]curves=all='0/0.042 0.16/0.155 0.50/0.490 0.75/0.742 0.88/0.832 1/0.895'[shouldered];[edge_src]lutyuv=y='if(gt(val,200),val,0)':u=128:v=128,format=gbrp,gblur=sigma=1.8[edge_soft];[shouldered][edge_soft]blend=all_mode=darken:all_opacity=0.18[feathered];[halo_src]curves=all='0/0 0.70/0 0.86/0.35 1/0.82',gblur=sigma=14,colorbalance=rs=0.22:gs=0.04:bs=-0.18:rh=0.26:gh=0.06:bh=-0.22[warm_halo];[feathered][warm_halo]blend=all_mode=screen:all_opacity=0.12,colorbalance=rs=-0.042:gs=-0.012:bs=0.052:rh=0.018:gh=0.005:bh=-0.018,curves=all='0/0.038 0.50/0.50 0.84/0.835 1/0.915',vignette=angle=PI/6.5,format=yuv420p[v_ar_out]\" -map \"[v_ar_out]\" -map 0:a? -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a copy output_ar_v3.mp4"
+    }
+  },
+  "plates": [
+    {
+      "id": "plate_01_blood_dihedral",
+      "title": "Plate 1: Blood SSVDAG Dihedral",
+      "subtitle": "Sunlit Limestone Rotunda & Grazing Buttress Edges",
+      "preset": "cinema_velvet",
+      "portable_source": "../wave25-blood-voxel-council-forge/blood-forge/renders/blood_voxtrace_dihedral_640x360.png",
+      "before_render": "renders/plate_01_blood_dihedral_before.png",
+      "after_render": "renders/plate_01_blood_dihedral_after.png",
+      "before": {
+        "width": 640,
+        "height": 360,
+        "hot_edge_clip_ratio": 0.129555,
+        "hot_edge_clip_ratio_pct": 12.955,
+        "hot_rim_grazing_ratio_pct": 22.535,
+        "specular_clip_245_ratio": 0.001385,
+        "specular_clip_245_ratio_pct": 0.138,
+        "edge_contrast_spike_p99": 151.26,
+        "midtone_edge_sharpness": 48.02,
+        "atmospheric_depth_score": 71.14,
+        "ar_optics_score_0_100": 47.95,
+        "flags": [
+          "HOT_WHITE_EDGE_BLOWOUT",
+          "HARSH_SPECULAR_CLIP"
+        ],
+        "ap_r17_pass": false,
+        "histogram_stats": {
+          "p02": 95,
+          "p05": 108,
+          "p50": 165,
+          "p95": 210,
+          "p99": 231,
+          "max_luma": 246,
+          "shannon_entropy_bits": 6.943,
+          "crushed_dark_pct": 0.0,
+          "warm_cool_separation": 14.61,
+          "strong_edge_count": 18278
+        }
+      },
+      "after": {
+        "width": 640,
+        "height": 360,
+        "hot_edge_clip_ratio": 0.0,
+        "hot_edge_clip_ratio_pct": 0.0,
+        "hot_rim_grazing_ratio_pct": 5.519,
+        "specular_clip_245_ratio": 0.0,
+        "specular_clip_245_ratio_pct": 0.0,
+        "edge_contrast_spike_p99": 118.01,
+        "midtone_edge_sharpness": 46.01,
+        "atmospheric_depth_score": 81.28,
+        "ar_optics_score_0_100": 92.33,
+        "flags": [],
+        "ap_r17_pass": true,
+        "histogram_stats": {
+          "p02": 70,
+          "p05": 85,
+          "p50": 150,
+          "p95": 202,
+          "p99": 214,
+          "max_luma": 217,
+          "shannon_entropy_bits": 7.162,
+          "crushed_dark_pct": 0.0,
+          "warm_cool_separation": 5.92,
+          "strong_edge_count": 21146
+        }
+      },
+      "deltas": {
+        "hot_edge_clip_ratio_pct_delta": -12.955,
+        "hot_rim_grazing_ratio_pct_delta": -17.016,
+        "specular_clip_245_ratio_pct_delta": -0.138,
+        "edge_contrast_spike_p99_delta": -33.25,
+        "atmospheric_depth_score_delta": 10.14,
+        "ar_optics_score_delta": 44.38,
+        "midtone_sharpness_retention_pct": 95.81
+      }
+    },
+    {
+      "id": "plate_02_sr71_cycles",
+      "title": "Plate 2: Cycles SR-71 Blackbird",
+      "subtitle": "Stealth Titanium Chine & Wing Trailing Rim Glare",
+      "preset": "cinema_velvet",
+      "portable_source": "../wave29-physical-ai-and-sr71-missions/sr71_plates/sr71_01_cycles_moe.png",
+      "before_render": "renders/plate_02_sr71_cycles_before.png",
+      "after_render": "renders/plate_02_sr71_cycles_after.png",
+      "before": {
+        "width": 1600,
+        "height": 900,
+        "hot_edge_clip_ratio": 0.0,
+        "hot_edge_clip_ratio_pct": 0.0,
+        "hot_rim_grazing_ratio_pct": 4.114,
+        "specular_clip_245_ratio": 0.0,
+        "specular_clip_245_ratio_pct": 0.0,
+        "edge_contrast_spike_p99": 199.98,
+        "midtone_edge_sharpness": 39.03,
+        "atmospheric_depth_score": 100.0,
+        "ar_optics_score_0_100": 84.29,
+        "flags": [
+          "FLAT_AIRLESS_CONTRAST"
+        ],
+        "ap_r17_pass": false,
+        "histogram_stats": {
+          "p02": 22,
+          "p05": 35,
+          "p50": 190,
+          "p95": 210,
+          "p99": 213,
+          "max_luma": 226,
+          "shannon_entropy_bits": 6.892,
+          "crushed_dark_pct": 0.664,
+          "warm_cool_separation": 20.1,
+          "strong_edge_count": 38844
+        }
+      },
+      "after": {
+        "width": 1600,
+        "height": 900,
+        "hot_edge_clip_ratio": 0.0,
+        "hot_edge_clip_ratio_pct": 0.0,
+        "hot_rim_grazing_ratio_pct": 0.023,
+        "specular_clip_245_ratio": 0.0,
+        "specular_clip_245_ratio_pct": 0.0,
+        "edge_contrast_spike_p99": 163.63,
+        "midtone_edge_sharpness": 37.45,
+        "atmospheric_depth_score": 100.0,
+        "ar_optics_score_0_100": 94.81,
+        "flags": [],
+        "ap_r17_pass": true,
+        "histogram_stats": {
+          "p02": 26,
+          "p05": 38,
+          "p50": 183,
+          "p95": 207,
+          "p99": 209,
+          "max_luma": 212,
+          "shannon_entropy_bits": 6.92,
+          "crushed_dark_pct": 0.0,
+          "warm_cool_separation": 15.06,
+          "strong_edge_count": 34984
+        }
+      },
+      "deltas": {
+        "hot_edge_clip_ratio_pct_delta": 0.0,
+        "hot_rim_grazing_ratio_pct_delta": -4.091,
+        "specular_clip_245_ratio_pct_delta": 0.0,
+        "edge_contrast_spike_p99_delta": -36.35,
+        "atmospheric_depth_score_delta": 0.0,
+        "ar_optics_score_delta": 10.52,
+        "midtone_sharpness_retention_pct": 95.95
+      }
+    },
+    {
+      "id": "plate_03_crystal_lattice",
+      "title": "Plate 3: Crystal Lattice Thermal",
+      "subtitle": "Metallic Sphere Specular Fireflies & Crushed Void",
+      "preset": "cinema_velvet",
+      "portable_source": "../wave29-physical-ai-and-sr71-missions/renders/pai_02_crystal_lattice_thermal.png",
+      "before_render": "renders/plate_03_crystal_lattice_before.png",
+      "after_render": "renders/plate_03_crystal_lattice_after.png",
+      "before": {
+        "width": 1280,
+        "height": 720,
+        "hot_edge_clip_ratio": 0.053079,
+        "hot_edge_clip_ratio_pct": 5.308,
+        "hot_rim_grazing_ratio_pct": 6.23,
+        "specular_clip_245_ratio": 0.008205,
+        "specular_clip_245_ratio_pct": 0.821,
+        "edge_contrast_spike_p99": 196.96,
+        "midtone_edge_sharpness": 44.3,
+        "atmospheric_depth_score": 49.61,
+        "ar_optics_score_0_100": 24.32,
+        "flags": [
+          "HOT_WHITE_EDGE_BLOWOUT",
+          "HARSH_SPECULAR_CLIP",
+          "FLAT_AIRLESS_CONTRAST"
+        ],
+        "ap_r17_pass": false,
+        "histogram_stats": {
+          "p02": 0,
+          "p05": 2,
+          "p50": 51,
+          "p95": 144,
+          "p99": 228,
+          "max_luma": 255,
+          "shannon_entropy_bits": 7.208,
+          "crushed_dark_pct": 10.489,
+          "warm_cool_separation": 38.6,
+          "strong_edge_count": 240980
+        }
+      },
+      "after": {
+        "width": 1280,
+        "height": 720,
+        "hot_edge_clip_ratio": 0.0,
+        "hot_edge_clip_ratio_pct": 0.0,
+        "hot_rim_grazing_ratio_pct": 0.25,
+        "specular_clip_245_ratio": 0.0,
+        "specular_clip_245_ratio_pct": 0.0,
+        "edge_contrast_spike_p99": 124.53,
+        "midtone_edge_sharpness": 39.04,
+        "atmospheric_depth_score": 92.93,
+        "ar_optics_score_0_100": 98.23,
+        "flags": [],
+        "ap_r17_pass": true,
+        "histogram_stats": {
+          "p02": 13,
+          "p05": 16,
+          "p50": 59,
+          "p95": 149,
+          "p99": 195,
+          "max_luma": 220,
+          "shannon_entropy_bits": 7.146,
+          "crushed_dark_pct": 0.0,
+          "warm_cool_separation": 36.68,
+          "strong_edge_count": 230007
+        }
+      },
+      "deltas": {
+        "hot_edge_clip_ratio_pct_delta": -5.308,
+        "hot_rim_grazing_ratio_pct_delta": -5.98,
+        "specular_clip_245_ratio_pct_delta": -0.821,
+        "edge_contrast_spike_p99_delta": -72.43,
+        "atmospheric_depth_score_delta": 43.32,
+        "ar_optics_score_delta": 73.91,
+        "midtone_sharpness_retention_pct": 88.13
+      }
+    },
+    {
+      "id": "plate_04_blood_cathedral",
+      "title": "Plate 4: Blood SSVDAG Cathedral",
+      "subtitle": "Clipped Vault Arches & Monolith Rim Blowout",
+      "preset": "golden_mie_haze",
+      "portable_source": "../wave25-blood-voxel-council-forge/blood-forge/renders/blood_voxtrace_cathedral_640x360.png",
+      "before_render": "renders/plate_04_blood_cathedral_before.png",
+      "after_render": "renders/plate_04_blood_cathedral_after.png",
+      "before": {
+        "width": 640,
+        "height": 360,
+        "hot_edge_clip_ratio": 0.019553,
+        "hot_edge_clip_ratio_pct": 1.955,
+        "hot_rim_grazing_ratio_pct": 7.074,
+        "specular_clip_245_ratio": 0.003759,
+        "specular_clip_245_ratio_pct": 0.376,
+        "edge_contrast_spike_p99": 179.0,
+        "midtone_edge_sharpness": 42.27,
+        "atmospheric_depth_score": 82.38,
+        "ar_optics_score_0_100": 57.98,
+        "flags": [
+          "HOT_WHITE_EDGE_BLOWOUT",
+          "HARSH_SPECULAR_CLIP",
+          "FLAT_AIRLESS_CONTRAST"
+        ],
+        "ap_r17_pass": false,
+        "histogram_stats": {
+          "p02": 60,
+          "p05": 70,
+          "p50": 101,
+          "p95": 199,
+          "p99": 214,
+          "max_luma": 246,
+          "shannon_entropy_bits": 6.959,
+          "crushed_dark_pct": 0.0,
+          "warm_cool_separation": 40.44,
+          "strong_edge_count": 30788
+        }
+      },
+      "after": {
+        "width": 640,
+        "height": 360,
+        "hot_edge_clip_ratio": 0.0,
+        "hot_edge_clip_ratio_pct": 0.0,
+        "hot_rim_grazing_ratio_pct": 1.031,
+        "specular_clip_245_ratio": 0.0,
+        "specular_clip_245_ratio_pct": 0.0,
+        "edge_contrast_spike_p99": 128.25,
+        "midtone_edge_sharpness": 40.52,
+        "atmospheric_depth_score": 95.94,
+        "ar_optics_score_0_100": 98.99,
+        "flags": [],
+        "ap_r17_pass": true,
+        "histogram_stats": {
+          "p02": 52,
+          "p05": 61,
+          "p50": 102,
+          "p95": 196,
+          "p99": 206,
+          "max_luma": 218,
+          "shannon_entropy_bits": 7.136,
+          "crushed_dark_pct": 0.0,
+          "warm_cool_separation": 37.33,
+          "strong_edge_count": 30452
+        }
+      },
+      "deltas": {
+        "hot_edge_clip_ratio_pct_delta": -1.955,
+        "hot_rim_grazing_ratio_pct_delta": -6.043,
+        "specular_clip_245_ratio_pct_delta": -0.376,
+        "edge_contrast_spike_p99_delta": -50.75,
+        "atmospheric_depth_score_delta": 13.56,
+        "ar_optics_score_delta": 41.01,
+        "midtone_sharpness_retention_pct": 95.86
+      }
+    }
+  ]
+}

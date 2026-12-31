@@ -1,0 +1,291 @@
+// Wave 30A — TeleionBloodEngine Clean-Room Unity-Compatible Core Math (Vec3, Quat, TRS 4x4, RaycastHit)
+namespace blood_unity_engine
+
+/// 3D Vector (24 bytes, C ABI).
+@derive(Copy)
+@repr(C)
+pub struct Vec3 {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    z: f64 = 0.0
+}
+
+/// Unit Quaternion (32 bytes, C ABI).
+@derive(Copy)
+@repr(C)
+pub struct Quat {
+    x: f64 = 0.0
+    y: f64 = 0.0
+    z: f64 = 0.0
+    w: f64 = 1.0
+}
+
+/// Physics.Raycast Hit Result (64 bytes exact, C ABI).
+@derive(Copy)
+@repr(C)
+pub struct RaycastHit {
+    hit: i32 = 0
+    entity_id: i32 = -1
+    distance: f64 = 0.0
+    px: f64 = 0.0
+    py: f64 = 0.0
+    pz: f64 = 0.0
+    nx: f64 = 0.0
+    ny: f64 = 1.0
+    nz: f64 = 0.0
+}
+
+pub fn quat_normalize(q: Quat) -> Quat {
+    let n = std.f64.sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w)
+    if n <= 1.0e-15 {
+        return Quat { x: 0.0, y: 0.0, z: 0.0, w: 1.0 }
+    }
+    let inv = 1.0 / n
+    Quat { x: q.x * inv, y: q.y * inv, z: q.z * inv, w: q.w * inv }
+}
+
+pub fn quat_mul(a: Quat, b: Quat) -> Quat {
+    Quat {
+        x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,
+        y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
+        z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w,
+        w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z,
+    }
+}
+
+pub fn quat_conj(q: Quat) -> Quat {
+    Quat { x: -q.x, y: -q.y, z: -q.z, w: q.w }
+}
+
+pub fn quat_rotate_vec(q: Quat, vx: f64, vy: f64, vz: f64) -> Vec3 {
+    // v' = v + 2 * cross(q.xyz, cross(q.xyz, v) + q.w * v)
+    let tx = 2.0 * (q.y * vz - q.z * vy)
+    let ty = 2.0 * (q.z * vx - q.x * vz)
+    let tz = 2.0 * (q.x * vy - q.y * vx)
+    Vec3 {
+        x: vx + q.w * tx + (q.y * tz - q.z * ty),
+        y: vy + q.w * ty + (q.z * tx - q.x * tz),
+        z: vz + q.w * tz + (q.x * ty - q.y * tx),
+    }
+}
+
+/// Unity-compatible Euler (degrees, intrinsic Z-then-X-then-Y: q = qY * qX * qZ) to Quaternion.
+pub fn euler_to_quat_val(rx_deg: f64, ry_deg: f64, rz_deg: f64) -> Quat {
+    let half_d2r = std.f64.PI / 360.0
+    let hx = rx_deg * half_d2r
+    let hy = ry_deg * half_d2r
+    let hz = rz_deg * half_d2r
+    let cx = std.f64.cos(hx)
+    let sx = std.f64.sin(hx)
+    let cy = std.f64.cos(hy)
+    let sy = std.f64.sin(hy)
+    let cz = std.f64.cos(hz)
+    let sz = std.f64.sin(hz)
+    quat_normalize(Quat {
+        x: cy * sx * cz + sy * cx * sz,
+        y: sy * cx * cz - cy * sx * sz,
+        z: cy * cx * sz - sy * sx * cz,
+        w: cy * cx * cz + sy * sx * sz,
+    })
+}
+
+/// Quaternion to Unity-compatible Euler angles (degrees, Y-X-Z order).
+pub fn quat_to_euler_val(q_in: Quat) -> Vec3 {
+    let q = quat_normalize(q_in)
+    let r2d = 180.0 / std.f64.PI
+    // Rotation matrix entries needed for Y-X-Z decomposition (M = Ry * Rx * Rz):
+    // m12 = 2(yz - wx) = -sin(x)
+    let sin_x = std.f64.clamp(-2.0 * (q.y * q.z - q.w * q.x), -1.0, 1.0)
+    let rx = std.f64.asin(sin_x)
+    let cos_x = std.f64.cos(rx)
+    let ry: f64 = 0.0
+    let rz: f64 = 0.0
+    if std.f64.abs(cos_x) > 1.0e-6 {
+        let m02 = 2.0 * (q.x * q.z + q.w * q.y)
+        let m22 = 1.0 - 2.0 * (q.x * q.x + q.y * q.y)
+        let m10 = 2.0 * (q.x * q.y + q.w * q.z)
+        let m11 = 1.0 - 2.0 * (q.x * q.x + q.z * q.z)
+        ry = std.f64.atan2(m02, m22)
+        rz = std.f64.atan2(m10, m11)
+    } else {
+        let m20 = 2.0 * (q.x * q.z - q.w * q.y)
+        let m00 = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+        ry = std.f64.atan2(-m20, m00)
+        rz = 0.0
+    }
+    Vec3 { x: rx * r2d, y: ry * r2d, z: rz * r2d }
+}
+
+/// Write column-major 4x4 TRS matrix (T * R * S) into `buf[off..off+16]`.
+pub fn write_trs_mat4(
+    mut buf: [f64],
+    off: u64,
+    tx: f64, ty: f64, tz: f64,
+    q_in: Quat,
+    sx: f64, sy: f64, sz: f64
+) {
+    let q = quat_normalize(q_in)
+    let xx = q.x * q.x
+    let yy = q.y * q.y
+    let zz = q.z * q.z
+    let xy = q.x * q.y
+    let xz = q.x * q.z
+    let yz = q.y * q.z
+    let wx = q.w * q.x
+    let wy = q.w * q.y
+    let wz = q.w * q.z
+
+    // Column 0
+    buf[off + 0u64]  = (1.0 - 2.0 * (yy + zz)) * sx
+    buf[off + 1u64]  = (2.0 * (xy + wz)) * sx
+    buf[off + 2u64]  = (2.0 * (xz - wy)) * sx
+    buf[off + 3u64]  = 0.0
+    // Column 1
+    buf[off + 4u64]  = (2.0 * (xy - wz)) * sy
+    buf[off + 5u64]  = (1.0 - 2.0 * (xx + zz)) * sy
+    buf[off + 6u64]  = (2.0 * (yz + wx)) * sy
+    buf[off + 7u64]  = 0.0
+    // Column 2
+    buf[off + 8u64]  = (2.0 * (xz + wy)) * sz
+    buf[off + 9u64]  = (2.0 * (yz - wx)) * sz
+    buf[off + 10u64] = (1.0 - 2.0 * (xx + yy)) * sz
+    buf[off + 11u64] = 0.0
+    // Column 3
+    buf[off + 12u64] = tx
+    buf[off + 13u64] = ty
+    buf[off + 14u64] = tz
+    buf[off + 15u64] = 1.0
+}
+
+/// Multiply two column-major 4x4 matrices stored inside `buf`: dst = A * B.
+/// Safe when `dst_off` differs from `a_off` and `b_off`; writes to `dst_off`.
+pub fn mat4_mul_in_buf(mut buf: [f64], a_off: u64, b_off: u64, dst_off: u64) {
+    let a0 = buf[a_off + 0u64]
+    let a1 = buf[a_off + 1u64]
+    let a2 = buf[a_off + 2u64]
+    let a3 = buf[a_off + 3u64]
+    let a4 = buf[a_off + 4u64]
+    let a5 = buf[a_off + 5u64]
+    let a6 = buf[a_off + 6u64]
+    let a7 = buf[a_off + 7u64]
+    let a8 = buf[a_off + 8u64]
+    let a9 = buf[a_off + 9u64]
+    let a10 = buf[a_off + 10u64]
+    let a11 = buf[a_off + 11u64]
+    let a12 = buf[a_off + 12u64]
+    let a13 = buf[a_off + 13u64]
+    let a14 = buf[a_off + 14u64]
+    let a15 = buf[a_off + 15u64]
+
+    for col in 0u64..4u64 {
+        let bo = b_off + col * 4u64
+        let b0 = buf[bo + 0u64]
+        let b1 = buf[bo + 1u64]
+        let b2 = buf[bo + 2u64]
+        let b3 = buf[bo + 3u64]
+        let doff = dst_off + col * 4u64
+        buf[doff + 0u64] = a0 * b0 + a4 * b1 + a8  * b2 + a12 * b3
+        buf[doff + 1u64] = a1 * b0 + a5 * b1 + a9  * b2 + a13 * b3
+        buf[doff + 2u64] = a2 * b0 + a6 * b1 + a10 * b2 + a14 * b3
+        buf[doff + 3u64] = a3 * b0 + a7 * b1 + a11 * b2 + a15 * b3
+    }
+}
+
+/// Invert a column-major affine 4x4 matrix (row 3 = [0, 0, 0, 1]) from `src_off` into `dst_off`.
+pub fn mat4_invert_affine(mut buf: [f64], src_off: u64, dst_off: u64) {
+    let m00 = buf[src_off + 0u64]
+    let m10 = buf[src_off + 1u64]
+    let m20 = buf[src_off + 2u64]
+    let m01 = buf[src_off + 4u64]
+    let m11 = buf[src_off + 5u64]
+    let m21 = buf[src_off + 6u64]
+    let m02 = buf[src_off + 8u64]
+    let m12 = buf[src_off + 9u64]
+    let m22 = buf[src_off + 10u64]
+    let tx  = buf[src_off + 12u64]
+    let ty  = buf[src_off + 13u64]
+    let tz  = buf[src_off + 14u64]
+
+    let c00 = m11 * m22 - m12 * m21
+    let c01 = m12 * m20 - m10 * m22
+    let c02 = m10 * m21 - m11 * m20
+    let det = m00 * c00 + m01 * c01 + m02 * c02
+
+    if std.f64.abs(det) <= 1.0e-15 {
+        // Fallback identity
+        for i in 0u64..16u64 { buf[dst_off + i] = 0.0 }
+        buf[dst_off + 0u64] = 1.0
+        buf[dst_off + 5u64] = 1.0
+        buf[dst_off + 10u64] = 1.0
+        buf[dst_off + 15u64] = 1.0
+        return
+    }
+    let inv_det = 1.0 / det
+    let i00 = c00 * inv_det
+    let i10 = c01 * inv_det
+    let i20 = c02 * inv_det
+    let i01 = (m02 * m21 - m01 * m22) * inv_det
+    let i11 = (m00 * m22 - m02 * m20) * inv_det
+    let i21 = (m01 * m20 - m00 * m21) * inv_det
+    let i02 = (m01 * m12 - m02 * m11) * inv_det
+    let i12 = (m02 * m10 - m00 * m12) * inv_det
+    let i22 = (m00 * m11 - m01 * m10) * inv_det
+
+    buf[dst_off + 0u64]  = i00
+    buf[dst_off + 1u64]  = i10
+    buf[dst_off + 2u64]  = i20
+    buf[dst_off + 3u64]  = 0.0
+    buf[dst_off + 4u64]  = i01
+    buf[dst_off + 5u64]  = i11
+    buf[dst_off + 6u64]  = i21
+    buf[dst_off + 7u64]  = 0.0
+    buf[dst_off + 8u64]  = i02
+    buf[dst_off + 9u64]  = i12
+    buf[dst_off + 10u64] = i22
+    buf[dst_off + 11u64] = 0.0
+    buf[dst_off + 12u64] = -(i00 * tx + i01 * ty + i02 * tz)
+    buf[dst_off + 13u64] = -(i10 * tx + i11 * ty + i12 * tz)
+    buf[dst_off + 14u64] = -(i20 * tx + i21 * ty + i22 * tz)
+    buf[dst_off + 15u64] = 1.0
+}
+
+pub fn mat4_transform_point(buf: [f64], off: u64, x: f64, y: f64, z: f64) -> Vec3 {
+    Vec3 {
+        x: buf[off + 0u64] * x + buf[off + 4u64] * y + buf[off + 8u64]  * z + buf[off + 12u64],
+        y: buf[off + 1u64] * x + buf[off + 5u64] * y + buf[off + 9u64]  * z + buf[off + 13u64],
+        z: buf[off + 2u64] * x + buf[off + 6u64] * y + buf[off + 10u64] * z + buf[off + 14u64],
+    }
+}
+
+@export("bue_euler_to_quat")
+pub fn bue_euler_to_quat(rx_deg: f64, ry_deg: f64, rz_deg: f64, mut out_q: Quat) -> i32 {
+    let q = euler_to_quat_val(rx_deg, ry_deg, rz_deg)
+    out_q.x = q.x
+    out_q.y = q.y
+    out_q.z = q.z
+    out_q.w = q.w
+    0
+}
+
+@export("bue_quat_to_euler")
+pub fn bue_quat_to_euler(qx: f64, qy: f64, qz: f64, qw: f64, mut out_e: Vec3) -> i32 {
+    let e = quat_to_euler_val(Quat { x: qx, y: qy, z: qz, w: qw })
+    out_e.x = e.x
+    out_e.y = e.y
+    out_e.z = e.z
+    0
+}
+
+test "euler quaternion roundtrip and vector rotation are exact" {
+    let q = euler_to_quat_val(25.0, 90.0, -15.0)
+    let e = quat_to_euler_val(q)
+    assert std.f64.abs(e.x - 25.0) < 1.0e-9
+    assert std.f64.abs(e.y - 90.0) < 1.0e-9
+    assert std.f64.abs(e.z - (-15.0)) < 1.0e-9
+
+    let qy90 = euler_to_quat_val(0.0, 90.0, 0.0)
+    let v = quat_rotate_vec(qy90, 0.0, 0.0, 1.0)
+    assert std.f64.abs(v.x - 1.0) < 1.0e-12
+    assert std.f64.abs(v.y) < 1.0e-12
+    assert std.f64.abs(v.z) < 1.0e-12
+}

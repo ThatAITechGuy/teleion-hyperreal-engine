@@ -1,0 +1,145 @@
+{
+  "schema_version": "teleion.blood_wasm_selftest.v1",
+  "self_test_ok": true,
+  "elapsed_ms": 63.77,
+  "wasm_bytes": 52805,
+  "wasm_sha256": "7e196878c086dbc19f67e28035d77dcb8796703e2d1510454fc3ae7a3a37cd50",
+  "wasm_imports": 0,
+  "exported_symbols": [
+    "tf_analyze_audio",
+    "tf_analyze_frame_rgba",
+    "tf_dsp_beat_energy",
+    "tf_dsp_render_f32",
+    "tf_dsp_render_i16",
+    "tf_dsp_sample",
+    "tf_factory_closed_loop_tick",
+    "tf_factory_eval_frame",
+    "tf_factory_plan_shots",
+    "tf_learner_predict_guard_score",
+    "tf_learner_step",
+    "tf_style_clamp_chroma_rgb",
+    "tf_style_oklab_to_rgb",
+    "tf_style_process_rgba",
+    "tf_style_rgb_to_oklab",
+    "tf_world_generate_arch_mesh",
+    "tf_world_project",
+    "tf_world_road_x",
+    "tf_world_road_y",
+    "tf_world_wet_specular"
+  ],
+  "checks": [
+    {
+      "name": "wasm_zero_imports_and_20_exports",
+      "ok": true,
+      "detail": {
+        "importCount": 0,
+        "exportCount": 20,
+        "wasmBytes": 52805
+      }
+    },
+    {
+      "name": "phonk_dsp_waveform_and_f32_i16_parity",
+      "ok": true,
+      "detail": {
+        "rms": 0.5427,
+        "peakDbfs": -0.61,
+        "estLufs": -6,
+        "spectralFlux": 0.02523,
+        "maxParityErr": 0.0000153,
+        "beat0": 1,
+        "beatMid": 0.064
+      }
+    },
+    {
+      "name": "phonk_3d_world_spline_mesh_projection_specular",
+      "ok": true,
+      "detail": {
+        "roadX0": 0,
+        "roadXFar": -18.609,
+        "projDepth": 13.977,
+        "archVertCount": 272,
+        "maxNormalErr": 2.88e-8,
+        "wetLowR": 0.2026,
+        "wetHighR": 0.306
+      }
+    },
+    {
+      "name": "stylizer_oklab_roundtrip_and_chroma_clamp",
+      "ok": true,
+      "detail": {
+        "roundTripErr": 7.6e-8,
+        "neonMagentaClampedC": 0.145,
+        "frameBeforeP90": 0.3075,
+        "frameAfterKodakP90": 0.1375,
+        "frameAfterCelP90": 0.1425,
+        "guardProxyBefore": 37.09,
+        "guardProxyAfter": 46.49
+      }
+    },
+    {
+      "name": "analyzer_learner_online_gd_convergence",
+      "ok": true,
+      "detail": {
+        "initialLoss": 0.32548,
+        "finalLoss": 0.000729,
+        "lossReductionPct": 99.78,
+        "finalChromaCap": 0.12,
+        "steps": 50
+      }
+    },
+    {
+      "name": "content_factory_timeline_and_closed_loop",
+      "ok": true,
+      "detail": {
+        "shotCount": 4,
+        "shots": [
+          {
+            "shotId": 0,
+            "startFrame": 0,
+            "endFrame": 87,
+            "styleMode": 0,
+            "camPreset": 0
+          },
+          {
+            "shotId": 1,
+            "startFrame": 87,
+            "endFrame": 174,
+            "styleMode": 0,
+            "camPreset": 1
+          },
+          {
+            "shotId": 2,
+            "startFrame": 174,
+            "endFrame": 261,
+            "styleMode": 0,
+            "camPreset": 2
+          },
+          {
+            "shotId": 3,
+            "startFrame": 261,
+            "endFrame": 288,
+            "styleMode": 0,
+            "camPreset": 0
+          }
+        ],
+        "sampleFrame12": {
+          "shotId": 0,
+          "beatIdx": 1,
+          "captionCueId": 0,
+          "captionWindowMs": [
+            300,
+            3050
+          ],
+          "beatEnergy": 0.663
+        },
+        "closedLoopLossBefore": 0.1365,
+        "closedLoopLossAfter": 0.00046,
+        "sampleRgbPreview": [
+          0.46,
+          0.3981,
+          0.3198
+        ]
+      }
+    }
+  ]
+}

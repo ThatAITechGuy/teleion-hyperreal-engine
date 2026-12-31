@@ -1,0 +1,11 @@
+[package]
+name = "teleion-guard"
+version = "0.24.0"
+edition = "2021"
+description = "Zero-dependency multi-threaded Rust Directed Anti-Cartoon Guarding Loop (6-node DAG + 2D Radix-2 FFT + OKLab + HumanLang contracts)."
+
+[[bin]]
+name = "teleion-guard-rs"
+path = "src/main.rs"
+
+[dependencies]

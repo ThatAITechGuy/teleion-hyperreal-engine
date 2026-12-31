@@ -1,0 +1,7 @@
+[package]
+name = "teleion-audio"
+version = "0.24.0"
+edition = "2021"
+description = "Zero-dependency Rust procedural cinema audio node graph, ITU-R BS.1770-4 LUFS normalizer, and true-peak limiter."
+
+[dependencies]

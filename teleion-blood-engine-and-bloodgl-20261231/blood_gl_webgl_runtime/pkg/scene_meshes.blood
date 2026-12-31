@@ -1,0 +1,278 @@
+// Wave 30B — Smooth Parametric Showcase Mesh Generators inside Pure Blood v0.0.28
+// Emits standard WebGL2 interleaved VBOs (stride 8 f32: px,py,pz, nx,ny,nz, u,v) + u32 indices.
+namespace blood_gl
+
+pub fn write_v8(mut verts: [f32], idx: u64, px: f64, py: f64, pz: f64, nx: f64, ny: f64, nz: f64, u: f64, v: f64) {
+    let o = idx * 8u64
+    if o + 7u64 >= verts.len() { return }
+    let l = std.f64.sqrt(nx * nx + ny * ny + nz * nz)
+    let unx = if l > 1e-9 { nx / l } else { 0.0 }
+    let uny = if l > 1e-9 { ny / l } else { 1.0 }
+    let unz = if l > 1e-9 { nz / l } else { 0.0 }
+    verts[o + 0u64] = px.to_f32()
+    verts[o + 1u64] = py.to_f32()
+    verts[o + 2u64] = pz.to_f32()
+    verts[o + 3u64] = unx.to_f32()
+    verts[o + 4u64] = uny.to_f32()
+    verts[o + 5u64] = unz.to_f32()
+    verts[o + 6u64] = u.to_f32()
+    verts[o + 7u64] = v.to_f32()
+}
+
+/// Evaluate classic twist-free (p=2, q=3) Torus Knot center point lying on major torus radius `R=rad`.
+pub fn knot_x(t: f64, rad: f64) -> f64 {
+    let r_ring = rad * (1.0 + 0.42 * std.f64.cos(3.0 * t))
+    r_ring * std.f64.cos(2.0 * t)
+}
+
+pub fn knot_y(t: f64, rad: f64) -> f64 {
+    rad * 0.48 * std.f64.sin(3.0 * t)
+}
+
+pub fn knot_z(t: f64, rad: f64) -> f64 {
+    let r_ring = rad * (1.0 + 0.42 * std.f64.cos(3.0 * t))
+    r_ring * std.f64.sin(2.0 * t)
+}
+
+/// Generate smooth sculpted (2,3) Torus Knot centerpiece (`segs_u=112`, `segs_v=28` -> 6,272 tris, twist-free!).
+/// Writes [v_count, i_count] into out_counts[2].
+pub fn gen_torus_knot_impl(mut verts: [f32], mut indices: [u32], mut out_counts: [u32], rad: f64, tube: f64) -> i32 {
+    if out_counts.len() < 2u64 { return -1 }
+    let su: u32 = 112u32
+    let sv: u32 = 28u32
+    let vc = su * sv
+    let ic = su * sv * 6u32
+    out_counts[0u64] = vc
+    out_counts[1u64] = ic
+    if verts.len() < vc.to_u64() * 8u64 || indices.len() < ic.to_u64() { return 0 }
+
+    let eps = 0.0015
+    for iu in 0u32..su {
+        let tu = (iu.to_f64() / su.to_f64()) * std.f64.TAU
+        let cx = knot_x(tu, rad)
+        let cy = knot_y(tu, rad)
+        let cz = knot_z(tu, rad)
+        let tx_r = knot_x(tu + eps, rad) - knot_x(tu - eps, rad)
+        let ty_r = knot_y(tu + eps, rad) - knot_y(tu - eps, rad)
+        let tz_r = knot_z(tu + eps, rad) - knot_z(tu - eps, rad)
+        let tl = std.f64.sqrt(tx_r * tx_r + ty_r * ty_r + tz_r * tz_r)
+        let tx = tx_r / tl
+        let ty = ty_r / tl
+        let tz = tz_r / tl
+
+        // Twist-free radial reference vector from inner torus centerline (rad*cos(2t), 0, rad*sin(2t))
+        let rx_r = cx - rad * 0.55 * std.f64.cos(2.0 * tu)
+        let ry_r = cy
+        let rz_r = cz - rad * 0.55 * std.f64.sin(2.0 * tu)
+        // Binormal = normalize(T x R)
+        let bx_r = ty * rz_r - tz * ry_r
+        let by_r = tz * rx_r - tx * rz_r
+        let bz_r = tx * ry_r - ty * rx_r
+        let bl = std.f64.sqrt(bx_r * bx_r + by_r * by_r + bz_r * bz_r)
+        let bx = if bl > 1e-6 { bx_r / bl } else { 0.0 }
+        let by = if bl > 1e-6 { by_r / bl } else { 1.0 }
+        let bz = if bl > 1e-6 { bz_r / bl } else { 0.0 }
+        // Normal = B x T
+        let nx_f = by * tz - bz * ty
+        let ny_f = bz * tx - bx * tz
+        let nz_f = bx * ty - by * tx
+
+        for iv in 0u32..sv {
+            let tv = (iv.to_f64() / sv.to_f64()) * std.f64.TAU
+            // Sculpted 8-flute horological turbine ridge profile around tube
+            let flute = 1.0 + 0.11 * std.f64.cos(tv * 8.0)
+            let cv = std.f64.cos(tv)
+            let sv_s = std.f64.sin(tv)
+            let dnx = nx_f * cv + bx * sv_s
+            let dny = ny_f * cv + by * sv_s
+            let dnz = nz_f * cv + bz * sv_s
+            let px = cx + dnx * tube * flute
+            let py = cy + dny * tube * flute
+            let pz = cz + dnz * tube * flute
+            let vi = (iu * sv + iv).to_u64()
+            write_v8(mut verts, vi, px, py, pz, dnx, dny, dnz, iu.to_f64() / su.to_f64() * 8.0, iv.to_f64() / sv.to_f64() * 2.0)
+        }
+    }
+
+    let io: u64 = 0u64
+    for iu in 0u32..su {
+        let iu_n = if iu + 1u32 < su { iu + 1u32 } else { 0u32 }
+        for iv in 0u32..sv {
+            let iv_n = if iv + 1u32 < sv { iv + 1u32 } else { 0u32 }
+            let a = iu * sv + iv
+            let b = iu_n * sv + iv
+            let c = iu_n * sv + iv_n
+            let d = iu * sv + iv_n
+            // Outward CCW winding
+            indices[io + 0u64] = a
+            indices[io + 1u64] = c
+            indices[io + 2u64] = b
+            indices[io + 3u64] = a
+            indices[io + 4u64] = d
+            indices[io + 5u64] = c
+            io += 6u64
+        }
+    }
+    0
+}
+
+/// Generate smooth sculpted ribbed planetary orb (`segs_lon=48`, `segs_lat=24` -> 2,304 tris).
+pub fn gen_ribbed_sphere_impl(mut verts: [f32], mut indices: [u32], mut out_counts: [u32], rad: f64) -> i32 {
+    if out_counts.len() < 2u64 { return -1 }
+    let slon: u32 = 48u32
+    let slat: u32 = 24u32
+    let vc = (slat + 1u32) * slon
+    let ic = slat * slon * 6u32
+    out_counts[0u64] = vc
+    out_counts[1u64] = ic
+    if verts.len() < vc.to_u64() * 8u64 || indices.len() < ic.to_u64() { return 0 }
+
+    for ilat in 0u32..(slat + 1u32) {
+        let v_f = ilat.to_f64() / slat.to_f64()
+        let phi = v_f * std.f64.PI
+        let sp = std.f64.sin(phi)
+        let cp = std.f64.cos(phi)
+        // Sculpted equatorial latitude band + subtle geodesic ribs
+        let band = 1.0 + 0.055 * std.f64.exp(-((v_f - 0.5) * 14.0) * ((v_f - 0.5) * 14.0))
+        for ilon in 0u32..slon {
+            let u_f = ilon.to_f64() / slon.to_f64()
+            let th = u_f * std.f64.TAU
+            let rib = 1.0 + 0.025 * std.f64.cos(th * 12.0) * sp
+            let r = rad * band * rib
+            let nx = sp * std.f64.cos(th)
+            let ny = cp
+            let nz = sp * std.f64.sin(th)
+            let vi = (ilat * slon + ilon).to_u64()
+            write_v8(mut verts, vi, r * nx, r * ny, r * nz, nx, ny, nz, u_f * 2.0, v_f)
+        }
+    }
+
+    let io: u64 = 0u64
+    for ilat in 0u32..slat {
+        for ilon in 0u32..slon {
+            let ilon_n = if ilon + 1u32 < slon { ilon + 1u32 } else { 0u32 }
+            let a = ilat * slon + ilon
+            let b = ilat * slon + ilon_n
+            let c = (ilat + 1u32) * slon + ilon_n
+            let d = (ilat + 1u32) * slon + ilon
+            indices[io + 0u64] = a
+            indices[io + 1u64] = b
+            indices[io + 2u64] = c
+            indices[io + 3u64] = a
+            indices[io + 4u64] = c
+            indices[io + 5u64] = d
+            io += 6u64
+        }
+    }
+    0
+}
+
+/// Generate stepped beveled circular architectural plinth/floor (`n_seg=64`, `n_rings=10` -> 1,280 tris).
+pub fn gen_pedestal_disc_impl(mut verts: [f32], mut indices: [u32], mut out_counts: [u32], outer_r: f64, height: f64) -> i32 {
+    if out_counts.len() < 2u64 { return -1 }
+    let nseg: u32 = 64u32
+    let nring: u32 = 8u32
+    let vc = 1u32 + nring * nseg
+    let ic = (nring - 1u32) * nseg * 6u32 + nseg * 3u32
+    out_counts[0u64] = vc
+    out_counts[1u64] = ic
+    if verts.len() < vc.to_u64() * 8u64 || indices.len() < ic.to_u64() { return 0 }
+
+    // Center top vertex (idx 0)
+    write_v8(mut verts, 0u64, 0.0, height, 0.0, 0.0, 1.0, 0.0, 0.5, 0.5)
+
+    for ir in 0u32..nring {
+        let r: f64 = outer_r
+        let y: f64 = height
+        let ny_b: f64 = 1.0
+        let nr_b: f64 = 0.0
+        if ir == 0u32 { r = outer_r * 0.25; y = height; ny_b = 1.0; nr_b = 0.0 }
+        else if ir == 1u32 { r = outer_r * 0.52; y = height; ny_b = 1.0; nr_b = 0.0 }
+        else if ir == 2u32 { r = outer_r * 0.76; y = height - 0.04; ny_b = 0.96; nr_b = 0.28 }
+        else if ir == 3u32 { r = outer_r * 0.88; y = height - 0.10; ny_b = 0.98; nr_b = 0.18 }
+        else if ir == 4u32 { r = outer_r * 0.96; y = height - 0.12; ny_b = 0.72; nr_b = 0.70 }
+        else if ir == 5u32 { r = outer_r; y = height - 0.22; ny_b = 0.0; nr_b = 1.0 }
+        else if ir == 6u32 { r = outer_r * 1.02; y = height - 0.55; ny_b = 0.0; nr_b = 1.0 }
+        else { r = outer_r * 1.06; y = height - 0.82; ny_b = -0.35; nr_b = 0.94 }
+
+        for iseg in 0u32..nseg {
+            let u = iseg.to_f64() / nseg.to_f64()
+            let th = u * std.f64.TAU
+            let ct = std.f64.cos(th)
+            let st = std.f64.sin(th)
+            let vi = (1u32 + ir * nseg + iseg).to_u64()
+            write_v8(mut verts, vi, r * ct, y, r * st, nr_b * ct, ny_b, nr_b * st, u * 4.0, ir.to_f64() / nring.to_f64())
+        }
+    }
+
+    let io: u64 = 0u64
+    // Center fan (CCW looking from +Y -> (0, iseg_next, iseg) because theta increases from +X toward +Z which is CW from +Y!)
+    for iseg in 0u32..nseg {
+        let is_n = if iseg + 1u32 < nseg { iseg + 1u32 } else { 0u32 }
+        indices[io + 0u64] = 0u32
+        indices[io + 1u64] = 1u32 + is_n
+        indices[io + 2u64] = 1u32 + iseg
+        io += 3u64
+    }
+    for ir in 0u32..(nring - 1u32) {
+        let r0 = 1u32 + ir * nseg
+        let r1 = 1u32 + (ir + 1u32) * nseg
+        for iseg in 0u32..nseg {
+            let is_n = if iseg + 1u32 < nseg { iseg + 1u32 } else { 0u32 }
+            let a = r0 + iseg
+            let b = r0 + is_n
+            let c = r1 + is_n
+            let d = r1 + iseg
+            indices[io + 0u64] = a
+            indices[io + 1u64] = b
+            indices[io + 2u64] = c
+            indices[io + 3u64] = a
+            indices[io + 4u64] = c
+            indices[io + 5u64] = d
+            io += 6u64
+        }
+    }
+    0
+}
+
+@export("bgl_gen_torus_knot")
+pub fn bgl_gen_torus_knot(mut verts: [f32], mut indices: [u32], mut out_counts: [u32], rad: f64, tube: f64) -> i32 {
+    gen_torus_knot_impl(mut verts, mut indices, mut out_counts, rad, tube)
+}
+
+@export("bgl_gen_ribbed_sphere")
+pub fn bgl_gen_ribbed_sphere(mut verts: [f32], mut indices: [u32], mut out_counts: [u32], rad: f64) -> i32 {
+    gen_ribbed_sphere_impl(mut verts, mut indices, mut out_counts, rad)
+}
+
+@export("bgl_gen_pedestal_disc")
+pub fn bgl_gen_pedestal_disc(mut verts: [f32], mut indices: [u32], mut out_counts: [u32], outer_r: f64, height: f64) -> i32 {
+    gen_pedestal_disc_impl(mut verts, mut indices, mut out_counts, outer_r, height)
+}
+
+test "blood_gl tonemap enforces AP-R14 OKLab ceiling and mesh generators emit valid counts" {
+    // Pure neon magenta linear HDR (4.0, 0.0, 4.0) MUST clamp cleanly without overflow
+    let p_mag = tonemap_oklab_pack_rgba(4.0, 0.0, 4.0, 0.145, 0.0)
+    let r8 = (p_mag & 255u32)
+    let g8 = ((p_mag >> 8u32) & 255u32)
+    let b8 = ((p_mag >> 16u32) & 255u32)
+    assert r8 > g8 && b8 > g8 && g8 > 40u32
+
+    // Command stream push + deterministic checksum
+    let cb: Vec<u32> = [0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32, 0u32]
+    let cur: Vec<u32> = [0u32]
+    assert cmd_push_impl(mut cb, mut cur, 1u32, 0u32, 0u32, 640u32, 360u32) == 6
+    assert cmd_push_impl(mut cb, mut cur, 3u32, 16640u32, 0u32, 0u32, 0u32) == 12
+    assert cmd_checksum_impl(cb, 12u32) != 0u32
+
+    // Mesh count measurement
+    let ev: Vec<f32> = []
+    let ei: Vec<u32> = []
+    let oc: Vec<u32> = [0u32, 0u32]
+    assert gen_torus_knot_impl(mut ev, mut ei, mut oc, 1.2, 0.28) == 0
+    assert oc[0u64] == 3136u32 && oc[1u64] == 18816u32
+    assert gen_ribbed_sphere_impl(mut ev, mut ei, mut oc, 0.72) == 0
+    assert oc[0u64] == 1200u32 && oc[1u64] == 6912u32
+    assert gen_pedestal_disc_impl(mut ev, mut ei, mut oc, 4.2, -1.1) == 0
+    assert oc[0u64] == 513u32 && oc[1u64] == 2880u32
+}

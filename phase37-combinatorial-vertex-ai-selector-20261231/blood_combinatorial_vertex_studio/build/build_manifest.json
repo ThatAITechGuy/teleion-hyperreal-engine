@@ -1,0 +1,18 @@
+{
+  "schema_version": "teleion.blood_vertex_ai_selector_build.v1",
+  "license": "MIT",
+  "engine_index": 20,
+  "compiler": "blood 0.0.28 (#43475fb3, store vintage #b6a0044a)",
+  "target": "wasm32-unknown-unknown",
+  "modules": [
+    "ai_selector_and_mesh.blood",
+    "blueprint_and_supergraph.blood"
+  ],
+  "wasm_file": "build/blood_vertex_ai_selector.wasm",
+  "header_file": "build/blood_vertex_ai_selector.h",
+  "wasm_bytes": 44590,
+  "wasm_sha256": "b297fb883f0d8f1566721146b3eb39807c27c149c4b2a3c67e92f48e529188cc",
+  "check_summary": "ok: check",
+  "test_summary": "ok listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0",
+  "lint_summary": "ok: 0 lint findings"
+}

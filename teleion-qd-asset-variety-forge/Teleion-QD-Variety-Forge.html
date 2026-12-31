@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teleion QD Asset Variety Forge — MAP-Elites + Repulsive-DPP Studio</title>
+  <style>
+    :root {
+      --bg: #0b0e13;
+      --panel: #121720;
+      --card: #161d28;
+      --card-hi: #1d2635;
+      --border: #2a3648;
+      --border-hi: #41546e;
+      --text: #e6ebf2;
+      --muted: #93a2b7;
+      --amber: #d89b48;
+      --teal: #74b2c2;
+      --sage: #8ac298;
+      --violet: #b698ce;
+      --warn: #d87466;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.42;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Studio Header */
+    .studio-header {
+      background: linear-gradient(180deg, #151c27 0%, #11161f 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--amber);
+      margin-top: 3px;
+    }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .kpi-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      min-width: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .kpi-pill.ok { border-color: rgba(138, 194, 152, 0.55); }
+    .kpi-pill.warn { border-color: rgba(216, 116, 102, 0.7); }
+    .kpi-pill.teal { border-color: rgba(116, 178, 194, 0.55); }
+    .kpi-pill.amber { border-color: rgba(216, 155, 72, 0.55); }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .kpi-val.sage { color: var(--sage); }
+    .kpi-val.teal { color: var(--teal); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.warn { color: var(--warn); }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr 410px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1340px) {
+      .workspace-grid {
+        grid-template-columns: 350px 1fr;
+      }
+      .inspector-panel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .panel-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid var(--border-hi);
+      color: var(--teal);
+      background: rgba(116, 178, 194, 0.08);
+    }
+
+    .badge.sage {
+      border-color: rgba(138, 194, 152, 0.55);
+      color: var(--sage);
+      background: rgba(138, 194, 152, 0.1);
+    }
+
+    .badge.amber {
+      border-color: rgba(216, 155, 72, 0.55);
+      color: var(--amber);
+      background: rgba(216, 155, 72, 0.1);
+    }
+
+    /* Form Controls */
+    .control-group {
+      margin-bottom: 11px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .control-label strong {
+      color: var(--text);
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-family: var(--sans);
+      font-size: 12px;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--teal);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .ref-preview-chip {
+      margin-top: 5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ref-preview-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ref-preview-path {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .swatch-box {
+      height: 11px;
+      flex: 1;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .slider-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .seed-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--card-hi);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--teal);
+      background: #233044;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(180deg, #c68b3d 0%, #9c6a27 100%);
+      border-color: #e0a758;
+      color: #0d1117;
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #d89b48 0%, #b17a30 100%);
+      border-color: #f0bc70;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    .status-line {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--sage);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* 8x8 MAP-Elites Interactive Grid */
+    .map-grid-wrap {
+      overflow-x: auto;
+    }
+
+    .map-grid-table {
+      display: grid;
+      grid-template-columns: 112px repeat(8, minmax(56px, 1fr));
+      gap: 5px;
+      align-items: center;
+    }
+
+    .map-col-hdr {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--teal);
+      text-align: center;
+      padding: 3px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-row-hdr {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      padding-right: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-cell {
+      aspect-ratio: 1 / 0.92;
+      min-height: 52px;
+      border-radius: 6px;
+      border: 1px solid #202a38;
+      background: #0f141c;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3px;
+      font-family: var(--mono);
+      transition: transform 0.1s ease, border-color 0.12s ease;
+      position: relative;
+    }
+
+    .map-cell.occupied {
+      cursor: pointer;
+      border-color: rgba(216, 155, 72, 0.72);
+    }
+
+    .map-cell.occupied:hover {
+      transform: translateY(-1px);
+      border-color: var(--text);
+    }
+
+    .map-cell.selected {
+      border: 2px solid var(--teal);
+      box-shadow: 0 0 0 2px rgba(116, 178, 194, 0.25);
+    }
+
+    .cell-id {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cell-qu {
+      font-size: 9px;
+      color: var(--sage);
+      margin-top: 2px;
+    }
+
+    .cell-dot {
+      font-size: 9px;
+      color: #293547;
+    }
+
+    .grid-legend {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Blueprint Inspector */
+    .inspector-hero {
+      display: grid;
+      grid-template-columns: 126px 1fr;
+      gap: 12px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .insp-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .insp-sub {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--amber);
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 10px 0 12px;
+    }
+
+    .bar-item-top {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .bar-track {
+      height: 7px;
+      background: #0e131b;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #222d3c;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .spec-kv {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .spec-k {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .spec-v {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .pass-ladder {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin: 8px 0 10px;
+    }
+
+    .pass-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 4px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      color: var(--muted);
+    }
+
+    .pass-step.active {
+      border-color: var(--amber);
+      background: rgba(216, 155, 72, 0.14);
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .prompt-box {
+      background: #0d1118;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #c8d4e3;
+      line-height: 1.45;
+    }
+
+    /* Blueprint Deck */
+    .deck-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .deck-controls select, .deck-controls input {
+      width: auto;
+      min-width: 150px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+
+    .blueprint-deck {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+      gap: 10px;
+    }
+
+    .bp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bp-card:hover {
+      border-color: var(--border-hi);
+      background: var(--card-hi);
+    }
+
+    .bp-card.selected {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px rgba(116, 178, 194, 0.4);
+      background: #1b2535;
+    }
+
+    .bp-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .bp-card-mid {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .bp-card-meta {
+      font-size: 11.5px;
+      min-width: 0;
+    }
+
+    .bp-card-name {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bp-card-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--amber);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .bp-card-foot {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 9.8px;
+      color: var(--muted);
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Atlas Drawer */
+    .atlas-drawer {
+      display: none;
+      margin-top: 4px;
+    }
+
+    .atlas-drawer.open {
+      display: block;
+    }
+
+    .atlas-drawer img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-hi);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Live Anti-Collapse KPIs -->
+    <header class="studio-header">
+      <div>
+        <h1 class="brand-title">TELEION QD ASSET VARIETY FORGE</h1>
+        <div class="brand-sub" id="headerSub">
+          12-AXIS VISUAL SPINTAX + MAP-ELITES + REPULSIVE-DPP MULTI-REFERENCE CROSSBREEDER
+        </div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-pill amber">
+          <span class="kpi-label">Spintax Space</span>
+          <span class="kpi-val amber" id="kpiSpace">--</span>
+        </div>
+        <div class="kpi-pill ok" id="kpiGatePill">
+          <span class="kpi-label">Anti-Collapse Gate</span>
+          <span class="kpi-val sage" id="kpiGate">--</span>
+        </div>
+        <div class="kpi-pill teal">
+          <span class="kpi-label">MAP-Elites Grid</span>
+          <span class="kpi-val teal" id="kpiGrid">--</span>
+        </div>
+        <div class="kpi-pill ok">
+          <span class="kpi-label">Max Cosine &lt;=0.68</span>
+          <span class="kpi-val sage" id="kpiCos">--</span>
+        </div>
+        <div class="kpi-pill amber">
+          <span class="kpi-label">Mean Div &gt;=0.62</span>
+          <span class="kpi-val amber" id="kpiDiv">--</span>
+        </div>
+        <div class="kpi-pill teal">
+          <span class="kpi-label">Min Hamm &gt;=0.45</span>
+          <span class="kpi-val teal" id="kpiHam">--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Studio Workspace -->
+    <section class="workspace-grid">
+      <!-- Left: Multi-Source Reference DNA Crossbreeder Controls -->
+      <aside class="panel">
+        <div class="panel-hdr">
+          <h2 class="panel-title">Reference DNA Crossbreeder</h2>
+          <span class="badge" id="bankCountBadge">Loading...</span>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selSilhouette">
+            <span>REF A · Silhouette / Contour</span>
+            <strong id="modSil">--</strong>
+          </label>
+          <select id="selSilhouette"></select>
+          <div class="ref-preview-chip" id="prevSilhouette"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selMaterial">
+            <span>REF B · Surface / Material Render</span>
+            <strong id="modMat">--</strong>
+          </label>
+          <select id="selMaterial"></select>
+          <div class="ref-preview-chip" id="prevMaterial"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selMotion">
+            <span>REF C · Motion / Atmosphere</span>
+            <strong id="modMot">--</strong>
+          </label>
+          <select id="selMotion"></select>
+          <div class="ref-preview-chip" id="prevMotion"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selDimension">
+            <span>REF D · OmniGraph v2 Anchor</span>
+            <strong id="modDim">--</strong>
+          </label>
+          <select id="selDimension"></select>
+          <div class="ref-preview-chip" id="prevDimension"></div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="selDimDriver">
+            <span>Dynamic Dimension Driver (D25-D36 / Latent)</span>
+            <strong>OmniGraph v2</strong>
+          </label>
+          <select id="selDimDriver"></select>
+        </div>
+
+        <div class="slider-grid">
+          <div class="control-group">
+            <label class="control-label" for="rngRepulsion">
+              <span>Novelty Repulsion</span>
+              <strong id="valRepulsion">0.75</strong>
+            </label>
+            <input id="rngRepulsion" type="range" min="0.00" max="1.00" step="0.05" value="0.75" />
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="rngTemp">
+              <span>Temperature</span>
+              <strong id="valTemp">0.65</strong>
+            </label>
+            <input id="rngTemp" type="range" min="0.15" max="1.50" step="0.05" value="0.65" />
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="rngCount">
+              <span>Batch Size</span>
+              <strong id="valCount">24</strong>
+            </label>
+            <input id="rngCount" type="range" min="8" max="36" step="4" value="24" />
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="inpSeed">
+              <span>Deterministic Seed</span>
+              <strong>RNG</strong>
+            </label>
+            <div class="seed-row">
+              <input id="inpSeed" type="number" value="42" min="1" max="999999" />
+              <button class="btn" id="btnRandSeed" type="button" title="Randomize Seed">Dice</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btnMint" type="button">
+          MINT UNIQUE ARCHIVE (POST /api/qd/mint)
+        </button>
+
+        <div class="btn-row">
+          <button class="btn" id="btnToggleAtlas" type="button">Proof Atlas PNG</button>
+          <button class="btn" id="btnExportJson" type="button">Export JSON</button>
+        </div>
+
+        <div class="status-line" id="mintStatus">Initializing multi-modal DNA bank...</div>
+      </aside>
+
+      <!-- Center: Live Interactive 8x8 MAP-Elites Coverage Grid -->
+      <main class="panel">
+        <div class="panel-hdr">
+          <h2 class="panel-title">8×8 MAP-Elites Coverage Grid (Silhouette × Atmosphere/PBR)</h2>
+          <span class="badge sage" id="gridBadge">Collision-Free Archive</span>
+        </div>
+
+        <div class="map-grid-wrap">
+          <div class="map-grid-table" id="mapElitesGrid"></div>
+        </div>
+
+        <div class="grid-legend">
+          <span>Click any illuminated cell to inspect Reference DNA grounding, Pass 1→5 budget &amp; AP-R17 optics.</span>
+          <span id="gridMetaRight">OKLab P90 Cap &lt;= 0.145 · Zero Neon Plastic</span>
+        </div>
+
+        <!-- Proof Atlas Drawer (offline local PNG) -->
+        <div class="atlas-drawer" id="atlasDrawer">
+          <div class="panel-hdr" style="margin-top:12px;">
+            <h3 class="panel-title">Rendered MAP-Elites Variety &amp; Reference-DNA Proof Atlas</h3>
+            <span class="badge amber">renders/qd_map_elites_variety_atlas.png</span>
+          </div>
+          <img src="renders/qd_map_elites_variety_atlas.png" alt="MAP-Elites Diversity Proof Atlas" />
+        </div>
+      </main>
+
+      <!-- Right: Selected Blueprint Deep Inspector -->
+      <aside class="panel inspector-panel">
+        <div class="panel-hdr">
+          <h2 class="panel-title">Blueprint DNA &amp; Optics Inspector</h2>
+          <span class="badge amber" id="inspIdBadge">QD-01</span>
+        </div>
+        <div id="inspectorBody"></div>
+      </aside>
+    </section>
+
+    <!-- Bottom: Clickable 24-Blueprint Archive Deck -->
+    <section class="panel">
+      <div class="panel-hdr">
+        <h2 class="panel-title" id="deckHeading">Unique Crossbred Blueprint Archive</h2>
+        <div class="deck-controls">
+          <select id="selSort">
+            <option value="dpp">Sort: DPP Selection Order</option>
+            <option value="uniqueness">Sort: Highest Uniqueness</option>
+            <option value="quality">Sort: Highest Quality</option>
+            <option value="pass">Sort: Highest Pass Tier</option>
+          </select>
+          <input id="inpFilter" type="text" placeholder="Filter archetype, material, AR, dim..." />
+        </div>
+      </div>
+      <div class="blueprint-deck" id="blueprintDeck"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const state = {
+        bank: null,
+        archive: null,
+        selectedId: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatLargeSpace(n) {
+        if (!n) return "--";
+        if (n >= 1e9) return (n / 1e9).toFixed(2) + "B+";
+        if (n >= 1e6) return (n / 1e6).toFixed(1) + "M+";
+        return String(n);
+      }
+
+      function contourToPoints(contour, cx, cy, radius) {
+        const pts = [];
+        const len = contour.length || 1;
+        for (let i = 0; i < len; i++) {
+          const th = (2 * Math.PI * i) / len;
+          const r = radius * Number(contour[i] || 0.5);
+          pts.push((cx + Math.cos(th) * r).toFixed(1) + "," + (cy + Math.sin(th) * r).toFixed(1));
+        }
+        return pts.join(" ");
+      }
+
+      function buildContourSvg(contour, size, strokeHex, fillHex, refContour) {
+        const half = size / 2;
+        const rad = size * 0.44;
+        const mainPts = contourToPoints(contour || [], half, half, rad);
+        let refPoly = "";
+        if (refContour && refContour.length) {
+          const refPts = contourToPoints(refContour, half, half, rad);
+          refPoly = '<polygon points="' + refPts + '" fill="none" stroke="#d89b48" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 2" />';
+        }
+        return (
+          '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+          '<circle cx="' + half + '" cy="' + half + '" r="' + (rad * 0.78).toFixed(1) + '" fill="none" stroke="#253042" stroke-width="1" />' +
+          '<line x1="' + (half - rad).toFixed(1) + '" y1="' + half + '" x2="' + (half + rad).toFixed(1) + '" y2="' + half + '" stroke="#253042" stroke-width="1" />' +
+          '<line x1="' + half + '" y1="' + (half - rad).toFixed(1) + '" x2="' + half + '" y2="' + (half + rad).toFixed(1) + '" stroke="#253042" stroke-width="1" />' +
+          refPoly +
+          '<polygon points="' + mainPts + '" fill="' + escapeHtml(fillHex || "#74b2c2") + '" fill-opacity="0.28" stroke="' + escapeHtml(strokeHex || "#74b2c2") + '" stroke-width="1.8" />' +
+          "</svg>"
+        );
+      }
+
+      function buildSwatchRow(palette) {
+        const items = (palette || []).map(
+          (hx) => '<span class="swatch-box" style="background:' + escapeHtml(hx) + '" title="' + escapeHtml(hx) + '"></span>'
+        );
+        return '<div class="swatch-row">' + items.join("") + "</div>";
+      }
+
+      function findRefById(id) {
+        if (!state.bank || !state.bank.references) return null;
+        return state.bank.references.find((r) => r.id === id) || null;
+      }
+
+      function renderRefPreview(selectId, previewId, modId, accentHex) {
+        const ref = findRefById(el(selectId).value);
+        if (!ref) return;
+        el(modId).textContent = String(ref.modality || "").toUpperCase();
+        el(previewId).innerHTML =
+          buildContourSvg(ref.contour_polyline, 42, accentHex, accentHex, null) +
+          '<div class="ref-preview-meta">' +
+          '<div class="ref-preview-path" title="' + escapeHtml(ref.source_rel_path) + '">' + escapeHtml(ref.source_rel_path) + "</div>" +
+          buildSwatchRow(ref.palette_hex) +
+          "</div>";
+      }
+
+      function populateReferencePickers() {
+        const refs = (state.bank && state.bank.references) || [];
+        const pickers = [
+          { sel: "selSilhouette", prev: "prevSilhouette", mod: "modSil", accent: "#74b2c2", preferred: "contour_drawing" },
+          { sel: "selMaterial", prev: "prevMaterial", mod: "modMat", accent: "#d89b48", preferred: "render" },
+          { sel: "selMotion", prev: "prevMotion", mod: "modMot", accent: "#8ac298", preferred: "video" },
+          { sel: "selDimension", prev: "prevDimension", mod: "modDim", accent: "#b698ce", preferred: "omnigraph_dim" },
+        ];
+
+        const active = (state.archive && state.archive.active_references) || {};
+        const roleDefaults = {
+          selSilhouette: active.silhouette && active.silhouette.id,
+          selMaterial: active.material && active.material.id,
+          selMotion: active.motion && active.motion.id,
+          selDimension: active.dimension && active.dimension.id,
+        };
+
+        for (const p of pickers) {
+          const selectEl = el(p.sel);
+          const sorted = refs.slice().sort((a, b) => {
+            const am = a.modality === p.preferred ? 0 : 1;
+            const bm = b.modality === p.preferred ? 0 : 1;
+            return am - bm;
+          });
+          selectEl.innerHTML = sorted
+            .map(
+              (r) =>
+                '<option value="' + escapeHtml(r.id) + '">[' +
+                escapeHtml(String(r.modality).toUpperCase().slice(0, 7)) + "] " +
+                escapeHtml(r.label) + "</option>"
+            )
+            .join("");
+          if (roleDefaults[p.sel] && refs.some((r) => r.id === roleDefaults[p.sel])) {
+            selectEl.value = roleDefaults[p.sel];
+          }
+          selectEl.addEventListener("change", () => renderRefPreview(p.sel, p.prev, p.mod, p.accent));
+          renderRefPreview(p.sel, p.prev, p.mod, p.accent);
+        }
+
+        // Dynamic Dimension Driver picker
+        const drivers = (state.bank && state.bank.genome_axes_meta && state.bank.genome_axes_meta.dimensional_drivers) || [];
+        const drvSel = el("selDimDriver");
+        const opts = ['<option value="auto">Auto (Balanced OmniGraph v2 Targets)</option>'];
+        for (const d of drivers) {
+          opts.push('<option value="' + escapeHtml(d.id) + '">' + escapeHtml(d.label) + "</option>");
+        }
+        drvSel.innerHTML = opts.join("");
+
+        el("bankCountBadge").textContent = refs.length + " Real Refs";
+      }
+
+      function renderHeaderKpis() {
+        const arch = state.archive;
+        if (!arch) return;
+        const m = arch.anti_collapse_metrics;
+        el("kpiSpace").textContent = formatLargeSpace(arch.combinatorial_space);
+        el("kpiGate").textContent = m.gate_passed ? "PASS (" + m.unique_genomes + "/" + m.requested_count + ")" : "REVIEW";
+        el("kpiGate").className = "kpi-val " + (m.gate_passed ? "sage" : "warn");
+        el("kpiGatePill").className = "kpi-pill " + (m.gate_passed ? "ok" : "warn");
+        el("kpiGrid").textContent = m.map_elites_cells_filled + " / " + m.map_elites_total_cells;
+        el("kpiCos").textContent = Number(m.max_pairwise_cosine_sim).toFixed(3);
+        el("kpiDiv").textContent = Number(m.mean_genome_diversity).toFixed(3);
+        el("kpiHam").textContent = Number(m.min_hamming_genome_distance).toFixed(3);
+
+        el("headerSub").textContent =
+          "12-AXIS SPINTAX (" + Number(arch.combinatorial_space).toLocaleString() + " COMBOS) · " +
+          "SEED " + arch.synthesis_params.seed + " · REPULSION " + Number(arch.synthesis_params.repulsion).toFixed(2) +
+          " · TEMP " + Number(arch.synthesis_params.temp).toFixed(2) +
+          " · MAX OKLAB P90 " + Number(m.max_oklab_chroma_p90).toFixed(3);
+      }
+
+      function renderMapElitesGrid() {
+        const arch = state.archive;
+        if (!arch || !arch.map_elites) return;
+        const me = arch.map_elites;
+        const gridEl = el("mapElitesGrid");
+        const parts = ['<div class="map-col-hdr">SILHOUETTE \\ ATMO</div>'];
+
+        for (let c = 0; c < me.cols; c++) {
+          const lbl = (me.col_labels[c] || ("A" + c)).replace(/^A\d:\s*/, "A" + c + " ");
+          parts.push('<div class="map-col-hdr" title="' + escapeHtml(me.col_labels[c]) + '">' + escapeHtml(lbl) + "</div>");
+        }
+
+        for (let r = 0; r < me.rows; r++) {
+          parts.push('<div class="map-row-hdr" title="' + escapeHtml(me.row_labels[r]) + '">' + escapeHtml(me.row_labels[r]) + "</div>");
+          for (let c = 0; c < me.cols; c++) {
+            const cell = me.grid[r][c];
+            if (!cell) {
+              parts.push('<div class="map-cell"><span class="cell-dot">·</span></div>');
+            } else {
+              const isSel = cell.id === state.selectedId;
+              const style = 'style="background:linear-gradient(155deg, rgba(22,29,40,0.88), ' + escapeHtml(cell.primary_hex) + '55)"';
+              parts.push(
+                '<div class="map-cell occupied' + (isSel ? " selected" : "") + '" data-bp-id="' + escapeHtml(cell.id) + '" ' +
+                style + ' title="' + escapeHtml(cell.id + " · " + cell.title + " (Q" + cell.quality_score + " / U" + cell.uniqueness_score + ")") + '">' +
+                '<span class="cell-id">' + escapeHtml(cell.id) + "</span>" +
+                '<span class="cell-qu">Q' + Math.round(cell.quality_score) + " U" + Math.round(cell.uniqueness_score) + "</span>" +
+                "</div>"
+              );
+            }
+          }
+        }
+        gridEl.innerHTML = parts.join("");
+        el("gridBadge").textContent =
+          arch.anti_collapse_metrics.map_elites_cells_filled + "/64 Occupied · 0 Collisions";
+
+        gridEl.querySelectorAll(".map-cell.occupied").forEach((node) => {
+          node.addEventListener("click", () => {
+            selectBlueprint(node.getAttribute("data-bp-id"));
+          });
+        });
+      }
+
+      function renderInspector() {
+        const arch = state.archive;
+        if (!arch || !arch.blueprints || !arch.blueprints.length) return;
+        const bp = arch.blueprints.find((b) => b.id === state.selectedId) || arch.blueprints[0];
+        state.selectedId = bp.id;
+        el("inspIdBadge").textContent = bp.id + " · " + bp.map_cell.cell_key;
+
+        const refContour = arch.active_references && arch.active_references.silhouette
+          ? arch.active_references.silhouette.contour_polyline
+          : null;
+        const gr = bp.reference_lineage.grounding_scores;
+        const pe = bp.pass_escalation;
+        const ar = bp.ar_optics;
+        const sc = bp.scores;
+        const g = bp.genome;
+
+        const bars = [
+          { label: "Silhouette DNA Grounding (Ref A)", val: gr.silhouette_grounding, color: "#74b2c2" },
+          { label: "Surface & Material Grounding (Ref B)", val: gr.material_grounding, color: "#d89b48" },
+          { label: "Atmosphere & Motion Grounding (Ref C)", val: gr.atmosphere_motion_grounding, color: "#8ac298" },
+          { label: "OmniGraph v2 Dim Alignment (Ref D)", val: gr.omnigraph_dim_alignment, color: "#b698ce" },
+          { label: "Archive Uniqueness vs All Peers", val: sc.uniqueness_score, color: "#8ac298" },
+        ];
+
+        const barsHtml = bars
+          .map(
+            (b) =>
+              '<div><div class="bar-item-top"><span>' + escapeHtml(b.label) + "</span><span>" + Number(b.val).toFixed(1) + "%</span></div>" +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, Number(b.val))) + '%;background:' + b.color + '"></div></div></div>'
+          )
+          .join("");
+
+        const passSteps = [1, 2, 3, 4, 5]
+          .map(
+            (tier) =>
+              '<div class="pass-step' + (tier === pe.pass_tier ? " active" : "") + '">P' + tier +
+              (tier === pe.pass_tier ? "<br>" + Math.round(pe.triangles / 1000) + "K" : "") + "</div>"
+          )
+          .join("");
+
+        el("inspectorBody").innerHTML =
+          '<div class="inspector-hero">' +
+          buildContourSvg(bp.synthesized_contour_32, 114, "#74b2c2", bp.blended_palette_hex[3], refContour) +
+          "<div>" +
+          '<h3 class="insp-title">' + escapeHtml(bp.title) + "</h3>" +
+          '<div class="insp-sub">Quality ' + sc.quality_score + " · Uniqueness " + sc.uniqueness_score + " · Hash " + escapeHtml(bp.genome_hash) + "</div>" +
+          '<div style="font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:4px;">Dashed amber = Ref A contour · Solid teal = Synthesized</div>' +
+          buildSwatchRow(bp.blended_palette_hex) +
+          "</div></div>" +
+          '<div class="bar-list">' + barsHtml + "</div>" +
+          '<div class="control-label"><span>Pass 1 → 5 Escalation Target</span><strong>' +
+          Number(pe.triangles).toLocaleString() + " tris · " + pe.sub_assemblies + " sub · " +
+          Number(pe.instanced_fasteners).toLocaleString() + " rivets</strong></div>" +
+          '<div class="pass-ladder">' + passSteps + "</div>" +
+          '<div class="spec-grid">' +
+          '<div class="spec-kv"><div class="spec-k">AR Fresnel Preset (AP-R17)</div><div class="spec-v">' + escapeHtml(ar.preset_label) + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">Optics Guardrails</div><div class="spec-v">F90&lt;=' + ar.f90_max + " · SpecAA " + ar.spec_aa_variance + " · Feather " + ar.feather_edge + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">Nearest Neighbor Cosine</div><div class="spec-v">' + escapeHtml(sc.nearest_neighbor_id || "-") + " (" + sc.nearest_neighbor_cosine + ") · Hamm " + sc.min_hamming_distance + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">OKLab P90 &amp; Optics</div><div class="spec-v">' + ar.oklab_chroma_p90 + " (&lt;=0.145) · " + pe.pbr_channels + "-Ch LEADR " + escapeHtml(pe.micro_detail_tiling) + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">Symmetry &amp; Break</div><div class="spec-v">' + escapeHtml(g.symmetry_and_break.label) + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">OmniGraph v2 Driver</div><div class="spec-v">' + escapeHtml(g.dimensional_driver.label) + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">Weathering Story</div><div class="spec-v">' + escapeHtml(g.weathering_story.label) + "</div></div>" +
+          '<div class="spec-kv"><div class="spec-k">Cross-Domain Accent</div><div class="spec-v">' + escapeHtml(g.cross_domain_accent.label) + "</div></div>" +
+          "</div>" +
+          '<div class="control-label"><span>Synthesized Physics-Grounded Spec Prompt</span><strong>AP-R01..R17</strong></div>' +
+          '<div class="prompt-box">' + escapeHtml(bp.spec_prompt) + "</div>";
+      }
+
+      function renderBlueprintDeck() {
+        const arch = state.archive;
+        if (!arch || !arch.blueprints) return;
+        const sortBy = el("selSort").value;
+        const query = (el("inpFilter").value || "").trim().toLowerCase();
+
+        let list = arch.blueprints.slice();
+        if (query) {
+          list = list.filter((bp) => {
+            const hay = (
+              bp.id + " " + bp.title + " " + bp.spec_prompt + " " +
+              bp.map_cell.cell_key + " " + bp.ar_optics.preset_label
+            ).toLowerCase();
+            return hay.includes(query);
+          });
+        }
+
+        if (sortBy === "uniqueness") {
+          list.sort((a, b) => b.scores.uniqueness_score - a.scores.uniqueness_score);
+        } else if (sortBy === "quality") {
+          list.sort((a, b) => b.scores.quality_score - a.scores.quality_score);
+        } else if (sortBy === "pass") {
+          list.sort((a, b) => b.pass_escalation.pass_tier - a.pass_escalation.pass_tier);
+        }
+
+        el("deckHeading").textContent = "Unique Crossbred Blueprint Archive (" + list.length + " / " + arch.blueprints.length + ")";
+
+        const deckEl = el("blueprintDeck");
+        deckEl.innerHTML = list
+          .map((bp) => {
+            const selCls = bp.id === state.selectedId ? " selected" : "";
+            const sc = bp.scores;
+            const pe = bp.pass_escalation;
+            const ar = bp.ar_optics;
+            const g = bp.genome;
+            return (
+              '<article class="bp-card' + selCls + '" data-bp-id="' + escapeHtml(bp.id) + '">' +
+              '<div class="bp-card-top">' +
+              '<strong style="color:var(--amber)">' + escapeHtml(bp.id) + " · " + escapeHtml(bp.map_cell.cell_key) + "</strong>" +
+              '<span style="color:var(--sage)">Q' + Math.round(sc.quality_score) + " · U" + Math.round(sc.uniqueness_score) + "</span>" +
+              "</div>" +
+              '<div class="bp-card-mid">' +
+              buildContourSvg(bp.synthesized_contour_32, 72, "#74b2c2", bp.blended_palette_hex[3], null) +
+              '<div class="bp-card-meta">' +
+              '<div class="bp-card-name" title="' + escapeHtml(bp.title) + '">' + escapeHtml(g.silhouette_archetype.short) + "</div>" +
+              '<div class="bp-card-sub">' + escapeHtml(g.material_patina_family.short) + "</div>" +
+              '<div style="font-family:var(--mono);font-size:9.8px;color:var(--teal);margin-top:2px;">' +
+              escapeHtml(g.atmosphere_lighting_regime.short) + " · " + escapeHtml(g.ar_edge_optics_preset.short) + "</div>" +
+              buildSwatchRow(bp.blended_palette_hex) +
+              "</div></div>" +
+              '<div class="bp-card-foot">' +
+              "<span>P" + pe.pass_tier + " " + Math.round(pe.triangles / 1000) + "K · " + escapeHtml(g.dimensional_driver.short) + "</span>" +
+              "<span>cos " + sc.nearest_neighbor_cosine + " · H " + sc.min_hamming_distance + "</span>" +
+              "</div></article>"
+            );
+          })
+          .join("");
+
+        deckEl.querySelectorAll(".bp-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            selectBlueprint(card.getAttribute("data-bp-id"));
+          });
+        });
+      }
+
+      function selectBlueprint(bpId) {
+        state.selectedId = bpId;
+        renderMapElitesGrid();
+        renderInspector();
+        renderBlueprintDeck();
+      }
+
+      function renderAll() {
+        if (!state.archive) return;
+        if (!state.selectedId || !state.archive.blueprints.some((b) => b.id === state.selectedId)) {
+          state.selectedId = state.archive.blueprints[0] ? state.archive.blueprints[0].id : null;
+        }
+        renderHeaderKpis();
+        renderMapElitesGrid();
+        renderInspector();
+        renderBlueprintDeck();
+      }
+
+      async function mintLiveArchive() {
+        const statusEl = el("mintStatus");
+        const btn = el("btnMint");
+        btn.disabled = true;
+        statusEl.textContent = "Running Repulsive-DPP + MAP-Elites synthesis...";
+        statusEl.style.color = "var(--amber)";
+
+        const payload = {
+          silhouette_ref: el("selSilhouette").value,
+          material_ref: el("selMaterial").value,
+          motion_ref: el("selMotion").value,
+          dimension_ref: el("selDimension").value,
+          dim_driver: el("selDimDriver").value,
+          repulsion: parseFloat(el("rngRepulsion").value),
+          temp: parseFloat(el("rngTemp").value),
+          count: parseInt(el("rngCount").value, 10),
+          seed: parseInt(el("inpSeed").value, 10) || 42,
+        };
+
+        try {
+          const resp = await fetch("/api/qd/mint", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!resp.ok) {
+            throw new Error("HTTP " + resp.status);
+          }
+          state.archive = await resp.json();
+          state.selectedId = state.archive.blueprints[0] ? state.archive.blueprints[0].id : null;
+          renderAll();
+          const m = state.archive.anti_collapse_metrics;
+          statusEl.textContent =
+            "Minted " + m.unique_genomes + "/" + m.requested_count + " unique specs (" +
+            m.map_elites_cells_filled + "/64 cells, max cos " + m.max_pairwise_cosine_sim +
+            ") in " + state.archive.synthesis_params.elapsed_ms + " ms.";
+          statusEl.style.color = "var(--sage)";
+        } catch (err) {
+          statusEl.textContent = "Mint requires serve_qd_forge.py live API (" + err.message + ").";
+          statusEl.style.color = "var(--warn)";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function exportArchiveJson() {
+        if (!state.archive) return;
+        const blob = new Blob([JSON.stringify(state.archive, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "qd_variety_archive_seed_" + state.archive.synthesis_params.seed + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      async function fetchJsonWithFallback(primaryUrl, fallbackUrl) {
+        try {
+          const r = await fetch(primaryUrl);
+          if (r.ok) return await r.json();
+        } catch (_err) {
+          // fallback below
+        }
+        const r2 = await fetch(fallbackUrl);
+        if (!r2.ok) throw new Error("Failed loading " + fallbackUrl);
+        return await r2.json();
+      }
+
+      function bindControls() {
+        el("rngRepulsion").addEventListener("input", () => {
+          el("valRepulsion").textContent = parseFloat(el("rngRepulsion").value).toFixed(2);
+        });
+        el("rngTemp").addEventListener("input", () => {
+          el("valTemp").textContent = parseFloat(el("rngTemp").value).toFixed(2);
+        });
+        el("rngCount").addEventListener("input", () => {
+          el("valCount").textContent = el("rngCount").value;
+        });
+        el("btnRandSeed").addEventListener("click", () => {
+          el("inpSeed").value = String(Math.floor(1 + Math.random() * 99999));
+        });
+        el("btnMint").addEventListener("click", mintLiveArchive);
+        el("btnExportJson").addEventListener("click", exportArchiveJson);
+        el("btnToggleAtlas").addEventListener("click", () => {
+          el("atlasDrawer").classList.toggle("open");
+        });
+        el("selSort").addEventListener("change", renderBlueprintDeck);
+        el("inpFilter").addEventListener("input", renderBlueprintDeck);
+      }
+
+      async function bootstrap() {
+        bindControls();
+        try {
+          const [bank, archive] = await Promise.all([
+            fetchJsonWithFallback("/api/qd/bank", "data/reference_dna_bank.json"),
+            fetchJsonWithFallback("/api/qd/archive", "exports/qd_variety_archive.json"),
+          ]);
+          state.bank = bank;
+          state.archive = archive;
+          populateReferencePickers();
+          renderAll();
+          el("mintStatus").textContent =
+            "Loaded " + bank.reference_count + " multi-modal Teleion references & " +
+            archive.blueprints.length + " MAP-Elites blueprints.";
+        } catch (err) {
+          el("mintStatus").textContent = "Bootstrap error: " + err.message;
+          el("mintStatus").style.color = "var(--warn)";
+        }
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

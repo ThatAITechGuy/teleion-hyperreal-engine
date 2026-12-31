@@ -1,0 +1,53 @@
+{
+  "self_test_ok": true,
+  "phase": "30B",
+  "wasm_imports": 0,
+  "bgl_export_count": 10,
+  "bgl_exports": [
+    "bgl_clear",
+    "bgl_cmd_push",
+    "bgl_read_pixels",
+    "bgl_cmd_checksum",
+    "bgl_default_material",
+    "bgl_draw_arrays",
+    "bgl_draw_elements",
+    "bgl_gen_torus_knot",
+    "bgl_gen_pedestal_disc",
+    "bgl_gen_ribbed_sphere"
+  ],
+  "unit_checks": {
+    "depth_occlusion_pass": true,
+    "depth_on_center_rgba": [
+      228,
+      220,
+      198,
+      255
+    ],
+    "depth_disable_overwrite_pass": true,
+    "depth_off_center_rgba": [
+      192,
+      196,
+      212,
+      255
+    ],
+    "backface_culling_pass": true,
+    "command_stream_replay_parity_pass": true,
+    "command_stream_words": 186,
+    "command_stream_count": 31,
+    "command_stream_checksum_hex": "e90e1793"
+  },
+  "software_render": {
+    "file": "renders/blood_gl_pure_software_render.png",
+    "resolution": [
+      640,
+      360
+    ],
+    "png_bytes": 477585,
+    "render_ms": 180.07,
+    "draw_calls": 4,
+    "drawn_triangles": 5813,
+    "culled_triangles": 5835,
+    "pixels_shaded": 175525
+  },
+  "elapsed_ms": 223.17
+}

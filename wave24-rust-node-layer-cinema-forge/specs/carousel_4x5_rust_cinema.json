@@ -1,0 +1,71 @@
+{
+  "title": "TELEION RUST FORGE · 35MM OPTICAL LAB",
+  "width": 1080,
+  "height": 1350,
+  "graph_path": "../graphs/05_editorial_4x5_carousel_film.json",
+  "accent_rgb": [0.85, 0.71, 0.45],
+  "social_caption": "Zero-dependency Rust 22-node cinema engine: AgX tone mapping, Kodak 2383 print film LUT, guided edge-preserving micro-detail, physical halation, and hard OKLab anti-cartoon guard (P90 <= 0.145) running natively on Apple Silicon.",
+  "hashtags": ["#RustLang", "#ColorScience", "#ComputerGraphics", "#Kodak2383", "#3DArt", "#TechDesign"],
+  "slides": [
+    {
+      "filename": "slide_01_brutalist_cathedral.png",
+      "image_path": "../../wave23-cross-agent-expansion-20261231/wave23a_kinetic_architectural_atrium/renders/p0_hero_cathedral_sunbeam.png",
+      "graph_path": "../graphs/05_editorial_4x5_carousel_film.json",
+      "focus_x": 0.50,
+      "focus_y": 0.48,
+      "zoom": 1.04,
+      "eyebrow": "01 / 05 · PURE RUST CINEMA",
+      "headline": "22 NODES ZERO CRATES",
+      "subline": "AGX + KODAK 2383 · 101MS FRAME EVAL",
+      "split_wipe": false
+    },
+    {
+      "filename": "slide_02_before_after_optics.png",
+      "image_path": "../../wave23-cross-agent-expansion-20261231/wave23c_blender_cycles_brutalist_pavilion/renders/pavilion_01_hero_dusk.png",
+      "graph_path": "../graphs/05_editorial_4x5_carousel_film.json",
+      "focus_x": 0.50,
+      "focus_y": 0.50,
+      "zoom": 1.02,
+      "eyebrow": "02 / 05 · LIVE OPTICAL SPLIT",
+      "headline": "RAW RENDER VS RUST 2383",
+      "subline": "GUIDED DETAIL + FILM HALATION + OKLAB CAP",
+      "split_wipe": true
+    },
+    {
+      "filename": "slide_03_murano_caustics.png",
+      "image_path": "../../wave23-cross-agent-expansion-20261231/wave23b_glass_optics_caustic_forge/renders/p0_murano_gyroid_lens.png",
+      "graph_path": "../graphs/05_editorial_4x5_carousel_film.json",
+      "focus_x": 0.50,
+      "focus_y": 0.50,
+      "zoom": 1.05,
+      "eyebrow": "03 / 05 · REFRACTIVE OPTICS",
+      "headline": "HOW GLASS BENDS LIGHT",
+      "subline": "ZERO-HALO GUIDED FILTER + 35MM GRAIN",
+      "split_wipe": false
+    },
+    {
+      "filename": "slide_04_cycles_travertine.png",
+      "image_path": "../../wave23-cross-agent-expansion-20261231/wave23c_blender_cycles_brutalist_pavilion/renders/pavilion_02_pool_reflection.png",
+      "graph_path": "../graphs/05_editorial_4x5_carousel_film.json",
+      "focus_x": 0.50,
+      "focus_y": 0.50,
+      "zoom": 1.03,
+      "eyebrow": "04 / 05 · CYCLES + RUST",
+      "headline": "CURVED ACOUSTIC STONE",
+      "subline": "GUARD V2 93+ · OKLAB P90 BELOW 0.06",
+      "split_wipe": false
+    },
+    {
+      "filename": "slide_05_midnight_touge.png",
+      "image_path": "../../wave23-cross-agent-expansion-20261231/wave23e_aaa_drift_and_streamer_sanctuary/renders/touge_p1_dusk_viaduct.png",
+      "graph_path": "../graphs/05_editorial_4x5_carousel_film.json",
+      "focus_x": 0.52,
+      "focus_y": 0.52,
+      "zoom": 1.04,
+      "eyebrow": "05 / 05 · REALTIME TO FILM",
+      "headline": "MIDNIGHT TOUGE DRIFT",
+      "subline": "6.95X FASTER RUST GUARD + WAL KANBAN",
+      "split_wipe": false
+    }
+  ]
+}

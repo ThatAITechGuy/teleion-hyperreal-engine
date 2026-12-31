@@ -1,0 +1,11 @@
+{
+  "schema_version": "wave36c_four_styles_selftest_v1",
+  "self_test_ok": true,
+  "chrome_launched": false,
+  "ffmpeg_launched": false,
+  "required_controls_ok": 9,
+  "guard_v3_ready": true,
+  "cleared_audio_ready": true,
+  "math_selftest": "[SELF-TEST PASS] four_styles_math.js: 5/5 PASS | 4 distinct styles (3 non-obsidian bright/editorial) | AR edge glare 0.783->0.372 | soft-knee(4.0)=0.9000<=0.90 | soda-lime 40mm T=[0.845,0.946,0.883]",
+  "server_selftest": "[SELF-TEST PASS] serve_four_styles.py: q=128, /api/health 200, /favicon.ico 204, / 200 (0 CDNs, 0 backdrop-filter), 6/6 zero-copy HTTP 206 mounts OK"
+}

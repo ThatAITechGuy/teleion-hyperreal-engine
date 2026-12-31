@@ -1,0 +1,40 @@
+{
+  "schema_version": "teleion.blood_photon_materials_selftest.v1",
+  "phase": "31B",
+  "ok": true,
+  "wasm_imports": 0,
+  "wasm_exports_count": 12,
+  "physics_verified": {
+    "au_fresnel_650nm": 0.91992,
+    "au_fresnel_450nm": 0.41062,
+    "au_fresnel_grazing": 0.85645,
+    "cu_fresnel_660nm": 0.93167,
+    "cu_fresnel_510nm": 0.58427,
+    "ag_fresnel_550nm": 0.98249,
+    "ti_fresnel_550nm": 0.56031,
+    "heat_blued_steel_delta_460_580": 0.21716,
+    "airy_ar_mgf2_sapphire_550nm": 0.00134,
+    "bare_sapphire_550nm": 0.07727,
+    "airy_tio2_shift_110_to_165nm": 0.29389,
+    "sellmeier_nd_bk7": 1.5168,
+    "sellmeier_nd_quartz": 1.45846,
+    "sellmeier_nd_ruby": 1.76817,
+    "sellmeier_nd_diamond": 2.41748,
+    "diamond_dispersion_430_680nm": 0.04418,
+    "leadr_alpha_eff": 0.18028,
+    "cie1931_y_555nm": 0.99793
+  },
+  "pathtrace_render": {
+    "png_file": "renders/blood_photon_materials_pathtrace.png",
+    "width": 512,
+    "height": 288,
+    "wavelengths": 8,
+    "passes_per_wl": 6,
+    "total_spp": 48,
+    "elapsed_ms": 3257.6,
+    "png_bytes": 362042,
+    "mean_luma": 64.17,
+    "non_dark_ratio": 0.9481,
+    "rgba_sha256_prefix": "051896c9e585ddc1"
+  }
+}

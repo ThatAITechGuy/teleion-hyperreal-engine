@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Teleion Wave 35B — Atmosphere, AR Grazing &amp; Edge-Feathering Optics Studio</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --panel: rgba(11, 14, 20, 0.90);
+    --border: rgba(232, 198, 134, 0.24);
+    --gold: #e6c27e;
+    --mint: #89d1b6;
+    --ink: #eef1f5;
+    --muted: #9aa6b8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink); font-family: var(--sans);
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  .hud-hidden .hud-el { opacity: 0; pointer-events: none; visibility: hidden; }
+
+  /* Top Command Bar — solid translucent scrim, zero GPU blur filters */
+  .topbar {
+    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 14px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pill {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 5px; text-transform: uppercase;
+    background: rgba(230, 194, 126, 0.16); color: var(--gold); border: 1px solid rgba(230, 194, 126, 0.35);
+    white-space: nowrap;
+  }
+  .pill-mint {
+    background: rgba(137, 209, 182, 0.14); color: var(--mint); border-color: rgba(137, 209, 182, 0.32);
+  }
+  .title { font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+  .btn-row { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+  .btn {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink);
+    background: rgba(26, 31, 42, 0.92); border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn.active {
+    background: rgba(230, 194, 126, 0.22); color: #fff6e2;
+    border-color: var(--gold); font-weight: 600;
+  }
+
+  /* Split-Wipe Floating Corner Labels (HUD mode only) */
+  .wipe-tag {
+    position: fixed; top: 64px; z-index: 16;
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+    padding: 4px 10px; border-radius: 5px; background: var(--panel);
+    border: 1px solid var(--border); text-transform: uppercase;
+  }
+  .wipe-tag-left { left: 16px; color: #f2b494; border-color: rgba(242, 180, 148, 0.35); }
+  .wipe-tag-right { right: 16px; color: var(--mint); border-color: rgba(137, 209, 182, 0.35); }
+
+  /* Left Optical Controls Dock */
+  .dock-left {
+    position: fixed; left: 16px; bottom: 16px; z-index: 20; width: 296px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+  }
+  .dock-hdr {
+    display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;
+  }
+  .dock-title {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.10em;
+    color: var(--gold); text-transform: uppercase;
+  }
+  .dock-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ctrl { margin-bottom: 7px; }
+  .ctrl-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; color: var(--ink); margin-bottom: 2px;
+  }
+  .ctrl-val { font-family: var(--mono); font-size: 11px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; height: 4px; accent-color: var(--gold); cursor: pointer;
+    background: rgba(255, 255, 255, 0.16); border-radius: 2px;
+  }
+  .dock-actions { display: flex; gap: 6px; margin-top: 9px; }
+  .dock-actions .btn { flex: 1; text-align: center; padding: 6px 8px; }
+
+  /* Bottom-Right World Telemetry Card */
+  .dock-right {
+    position: fixed; right: 16px; bottom: 16px; z-index: 20; width: 320px;
+    padding: 12px 14px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+  }
+  .world-name { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--gold); }
+  .world-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.38; }
+  .kpis {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.10);
+  }
+  .kpi-lbl { font-family: var(--mono); font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi-val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 1px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<!-- Top Bar -->
+<header class="topbar hud-el">
+  <div class="brand">
+    <span class="pill">WAVE 35B</span>
+    <span class="pill pill-mint">AP-R17 OPTICS v3</span>
+    <span class="title">AR &amp; Atmosphere Optics Studio</span>
+  </div>
+  <div class="btn-row">
+    <button id="btn-p1" class="btn active" title="Key 1">[1] O1 Cybertron GT</button>
+    <button id="btn-p2" class="btn" title="Key 2">[2] O2 Blood Basilica</button>
+    <button id="btn-p3" class="btn" title="Key 3">[3] O3 Orbital Hangar</button>
+    <button id="btn-wipe-toggle" class="btn" title="Key W">[W] 50/50 Wipe</button>
+    <button id="btn-audio" class="btn" title="Space">[Space] Audio</button>
+    <button id="btn-hud" class="btn" title="Key H">[H] HUD</button>
+  </div>
+</header>
+
+<div id="tag-before" class="wipe-tag wipe-tag-left hud-el">BEFORE &middot; STANDARD PBR (UNFEATHERED GRAZING)</div>
+<div id="tag-after" class="wipe-tag wipe-tag-right hud-el">AFTER &middot; AP-R17 ATMOSPHERE + AR + EDGE FEATHERING</div>
+
+<!-- Left 8-Slider Optics Control Panel -->
+<aside class="dock-left hud-el">
+  <div class="dock-hdr">
+    <span class="dock-title">AP-R17 Live Optical Controls</span>
+    <span id="lbl-mode" class="dock-sub">WIPE 50%</span>
+  </div>
+
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Split-Wipe (Before &lt;|&gt; After)</span><span id="val-wipe" class="ctrl-val">50%</span></div>
+    <input id="sl-wipe" type="range" min="0" max="100" step="1" value="50" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Atmosphere Height Fog</span><span id="val-fog" class="ctrl-val">0.026</span></div>
+    <input id="sl-fog" type="range" min="0" max="0.060" step="0.001" value="0.026" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Mie God-Rays &amp; Shafts</span><span id="val-mie" class="ctrl-val">0.58</span></div>
+    <input id="sl-mie" type="range" min="0" max="1.20" step="0.02" value="0.58" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>AR Grazing Dampening</span><span id="val-ar" class="ctrl-val">0.84</span></div>
+    <input id="sl-ar" type="range" min="0" max="1.00" step="0.02" value="0.84" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Optical Edge Feathering (px)</span><span id="val-feather" class="ctrl-val">1.30 px</span></div>
+    <input id="sl-feather" type="range" min="0" max="1.80" step="0.05" value="1.30" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Soft-Knee Highlight Threshold</span><span id="val-knee" class="ctrl-val">0.73</span></div>
+    <input id="sl-knee" type="range" min="0.62" max="0.86" step="0.01" value="0.73" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Warm 35mm Film Halation</span><span id="val-halation" class="ctrl-val">0.20</span></div>
+    <input id="sl-halation" type="range" min="0" max="0.40" step="0.01" value="0.20" />
+  </div>
+  <div class="ctrl">
+    <div class="ctrl-row"><span>Cinema Lens Focal Length</span><span id="val-focal" class="ctrl-val">38 mm</span></div>
+    <input id="sl-focal" type="range" min="24" max="85" step="1" value="38" />
+  </div>
+
+  <div class="dock-actions">
+    <button id="btn-export-json" class="btn">Export Optics JSON</button>
+    <button id="btn-reset" class="btn">Reset Defaults</button>
+  </div>
+</aside>
+
+<!-- Bottom-Right World Telemetry -->
+<section class="dock-right hud-el">
+  <div id="world-name" class="world-name">O1 &middot; RAIN-SLICK CYBERTRON GT COUPE &amp; VIADUCT</div>
+  <div id="world-desc" class="world-desc">Real CAD Coupe + Poly Haven 2K Wet Asphalt + Viaduct Gantry &middot; Kaplanyan-Tokuyoshi Specular AA + Mie Mist</div>
+  <div class="kpis">
+    <div><div class="kpi-lbl">Scene Tris</div><div id="kpi-tris" class="kpi-val">—</div></div>
+    <div><div class="kpi-lbl">Draw Calls</div><div id="kpi-calls" class="kpi-val">—</div></div>
+    <div><div class="kpi-lbl">Cinema FOV</div><div id="kpi-fov" class="kpi-val">35.0&deg;</div></div>
+    <div><div class="kpi-lbl">AR Grazing</div><div id="kpi-ar" class="kpi-val">84% AR</div></div>
+    <div><div class="kpi-lbl">Edge Ceil</div><div id="kpi-ceil" class="kpi-val">&lt;= 0.87</div></div>
+    <div><div class="kpi-lbl">OKLab Cap</div><div id="kpi-oklab" class="kpi-val">0.140</div></div>
+  </div>
+</section>
+
+<audio id="bg-audio" loop preload="none" src="/daw_audio/03_3AM_Obsidian_Ambient_Wave_86bpm_56s.m4a"></audio>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import {
+  HardwareGTAOPass,
+  Kodak2383AgXFinishShader,
+  attachWinningPbrStack,
+  createMicroNormalTexture,
+  configureTexture,
+} from '/core/cinema_core_v2.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import {
+  applyAntiReflectionGrazingPatch,
+  createAtmosphereArPostProcessing,
+} from '/optics/cinema_core_v3_optics.js';
+import { compileSyntheticHDRI, LIGHTING_RIGS } from '/tl/lighting_dsl.js';
+import { loadBloodArchWasm } from '/blood_arch/blood_arch_bridge.mjs';
+
+// =========================================================================
+// 1. State, Query Parameters & World Optical Recipes
+// =========================================================================
+const qs = new URLSearchParams(window.location.search);
+
+const WORLD_RECIPES = {
+  1: {
+    code: 'O1',
+    name: 'O1 · RAIN-SLICK CYBERTRON GT COUPE & VIADUCT',
+    desc: 'Real CAD M4 Coupe + Poly Haven 2K Wet Asphalt + Viaduct Gantry · Melts grazing fender/chrome glare into humid mist',
+    camPos: new THREE.Vector3(3.65, 1.24, 4.35),
+    camTarget: new THREE.Vector3(-0.18, 0.72, -0.35),
+    driftX: 0.40, driftY: 0.05,
+    fogDensity: 0.006, heightFalloff: 0.38, fogBaseY: -2.0, fogColor: 0x020408,
+    mieStrength: 0.16, mieG: 0.62, mieColor: 0x52341c,
+    lightDir: new THREE.Vector3(-0.30, 0.72, -0.62).normalize(),
+    shaftOrigin: new THREE.Vector3(-3.8, 9.2, -16.5),
+    shaftStrength: 0.12,
+    arGrazingDamp: 0.88, edgeFeather: 1.35, highlightKnee: 0.72, highlightCeiling: 0.86,
+    halation: 0.15, focalMm: 38, envIntensity: 0.46, exposure: 0.84,
+  },
+  2: {
+    code: 'O2',
+    name: 'O2 · BRUTALIST CONCRETE & BRONZE LIGHT BASILICA',
+    desc: 'Compiled Blood v0.0.28 Zero-Import Wasm Vault Ribs & Bronze Knot · Clerestory Mie god-rays + feathered bronze bevels',
+    camPos: new THREE.Vector3(2.15, 2.12, 6.74),
+    camTarget: new THREE.Vector3(-0.22, 2.22, -2.35),
+    driftX: 0.36, driftY: 0.07,
+    fogDensity: 0.010, heightFalloff: 0.28, fogBaseY: 0.95, fogColor: 0x030306,
+    mieStrength: 0.28, mieG: 0.72, mieColor: 0x624426,
+    lightDir: new THREE.Vector3(-0.55, 0.52, -0.65).normalize(),
+    shaftOrigin: new THREE.Vector3(-1.2, 8.8, -11.5),
+    shaftStrength: 0.19,
+    arGrazingDamp: 0.86, edgeFeather: 1.30, highlightKnee: 0.73, highlightCeiling: 0.86,
+    halation: 0.16, focalMm: 36, envIntensity: 0.44, exposure: 0.91,
+  },
+  3: {
+    code: 'O3',
+    name: 'O3 · ORBITAL BATTLESTAR HANGAR & SCULPTED ALLOYS',
+    desc: 'Real NASA Space Shuttle Orbiter + Multi-Bay Titanium Gantry & Alloy Bevels · Velvety AR tungsten reflections + hangar haze',
+    camPos: new THREE.Vector3(4.45, 2.22, 6.45),
+    camTarget: new THREE.Vector3(-0.20, 1.62, -1.25),
+    driftX: 0.42, driftY: 0.06,
+    fogDensity: 0.011, heightFalloff: 0.28, fogBaseY: 0.85, fogColor: 0x03060c,
+    mieStrength: 0.28, mieG: 0.72, mieColor: 0x644428,
+    lightDir: new THREE.Vector3(0.28, 0.48, -0.83).normalize(),
+    shaftOrigin: new THREE.Vector3(2.4, 7.8, -14.5),
+    shaftStrength: 0.20,
+    arGrazingDamp: 0.88, edgeFeather: 1.35, highlightKnee: 0.72, highlightCeiling: 0.86,
+    halation: 0.17, focalMm: 40, envIntensity: 0.62, exposure: 1.00,
+  },
+};
+
+const state = {
+  preset: Math.max(1, Math.min(3, Number(qs.get('preset') || 1))),
+  splitWipe: qs.has('wipe') ? Math.max(0, Math.min(100, Number(qs.get('wipe')))) : 50,
+  fogDensity: WORLD_RECIPES[1].fogDensity,
+  mieStrength: WORLD_RECIPES[1].mieStrength,
+  arGrazingDamp: WORLD_RECIPES[1].arGrazingDamp,
+  edgeFeather: WORLD_RECIPES[1].edgeFeather,
+  highlightKnee: WORLD_RECIPES[1].highlightKnee,
+  halation: WORLD_RECIPES[1].halation,
+  focalMm: WORLD_RECIPES[1].focalMm,
+  hudVisible: qs.get('hud') !== '0',
+  tSec: Number(qs.get('t') || 1.5),
+  manualShot: qs.has('t') || qs.has('wipe') || qs.get('hud') === '0',
+  opticsCoreV3Active: true,
+  bloodWasmImports: 0,
+  worldsReady: { o1: false, o2: false, o3: false },
+};
+
+// =========================================================================
+// 2. Renderer, Scene, Camera & Procedural Micro-Detail Maps
+// =========================================================================
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true,
+});
+// Keep DPR=1 so gl_FragCoord.x/uApViewportWidth aligns to exact 0.0px with post-pass vUv.x!
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0f17);
+
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.12, 140);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2.0;
+controls.maxDistance = 26.0;
+
+const texLoader = new THREE.TextureLoader();
+const gltfLoader = new GLTFLoader();
+const dracoLoader = new DRACOLoader();
+dracoLoader.setDecoderPath('/three/examples/jsm/libs/draco/gltf/');
+gltfLoader.setDRACOLoader(dracoLoader);
+const hdrLoader = new HDRLoader();
+const pmrem = new THREE.PMREMGenerator(renderer);
+
+const microMetal = createMicroNormalTexture(512, 18, 'brushed');
+const microStone = createMicroNormalTexture(512, 16, 'concrete');
+const microAsphalt = createMicroNormalTexture(512, 20, 'basalt');
+
+const patchedMaterials = [];
+const patchedSet = new WeakSet();
+function registerArMaterial(mat, opts = {}) {
+  // GLB materials are frequently shared across many meshes: patch each material exactly once
+  // (double onBeforeCompile chaining would redeclare AP-R17 uniforms and break GLSL compilation).
+  if (!mat || patchedSet.has(mat)) return mat;
+  patchedSet.add(mat);
+  applyAntiReflectionGrazingPatch(mat, {
+    arGrazingDamp: state.arGrazingDamp,
+    specularAaStrength: opts.specularAaStrength ?? 0.92,
+    maxGrazingF0: opts.maxGrazingF0 ?? 0.24,
+    edgeRoughnessFloor: opts.edgeRoughnessFloor ?? 0.28,
+    specularSoftCap: opts.specularSoftCap ?? 1.45,
+    splitWipeX: state.splitWipe / 100.0,
+    viewportWidth: window.innerWidth,
+    cacheTag: opts.cacheTag || `ar_${patchedMaterials.length}`,
+  });
+  patchedMaterials.push(mat);
+  return mat;
+}
+
+// =========================================================================
+// 3. Atmospheric Twilight Sky Dome (Zero Flat Pure-Black Backdrops!)
+// =========================================================================
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(92, 48, 32),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uSunDir: { value: new THREE.Vector3(-0.35, 0.42, -0.84).normalize() },
+      uZenith: { value: new THREE.Color(0x090f1d) },
+      uMid: { value: new THREE.Color(0x162235) },
+      uHorizon: { value: new THREE.Color(0x4b3324) },
+    },
+    vertexShader: `
+      varying vec3 vDir;
+      void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: `
+      precision highp float;
+      uniform vec3 uSunDir, uZenith, uMid, uHorizon;
+      varying vec3 vDir;
+      float h21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float s = 0.0, a = 0.5;
+        for (int i = 0; i < 5; i++) { s += a * vnoise(p); p *= 2.09; a *= 0.52; }
+        return s;
+      }
+      void main() {
+        vec3 d = normalize(vDir);
+        float h = clamp(d.y, 0.0, 1.0);
+        vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.24, h));
+        col = mix(col, uZenith, smoothstep(0.22, 0.78, h));
+        vec2 cuv = d.xz / (max(d.y, 0.04) + 0.16) * 2.2;
+        float cl = fbm(cuv) * 0.6 + fbm(cuv * 3.4 + vec2(3.1, 1.9)) * 0.4;
+        float cm = smoothstep(0.30, 0.76, cl) * smoothstep(0.01, 0.16, h);
+        float sa = pow(max(dot(d, normalize(uSunDir)), 0.0), 5.0);
+        col = mix(col, mix(uMid * 1.45, vec3(0.76, 0.52, 0.34), 0.25 + 0.75 * sa), cm * 0.68);
+        col += vec3(0.62, 0.38, 0.22) * pow(max(dot(d, normalize(uSunDir)), 0.0), 14.0) * 0.38;
+        float fine = (h21(floor(gl_FragCoord.xy * 0.5)) - 0.5) * 0.030;
+        gl_FragColor = vec4(max(col + vec3(fine), vec3(0.0)), 1.0);
+      }
+    `,
+  })
+);
+scene.add(skyDome);
+
+// =========================================================================
+// 4. Shared Lighting Rig (Dynamic Per World)
+// =========================================================================
+const keyLight = new THREE.DirectionalLight(0xffe1b8, 4.8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.8;
+keyLight.shadow.camera.far = 42.0;
+keyLight.shadow.camera.left = -12;
+keyLight.shadow.camera.right = 12;
+keyLight.shadow.camera.top = 12;
+keyLight.shadow.camera.bottom = -10;
+keyLight.shadow.bias = -0.00045;
+keyLight.shadow.normalBias = 0.022;
+scene.add(keyLight);
+scene.add(keyLight.target);
+
+// Crisp high-angle grazing rim light (creates realistic edge-specular stress test on Before!)
+const rimLight = new THREE.DirectionalLight(0xdbeaff, 3.6);
+scene.add(rimLight);
+scene.add(rimLight.target);
+
+const hemiLight = new THREE.HemisphereLight(0x7d9bbd, 0x161210, 0.26);
+scene.add(hemiLight);
+
+const accentSpotA = new THREE.SpotLight(0xffcb88, 34.0, 26.0, Math.PI * 0.30, 0.65, 1.35);
+scene.add(accentSpotA);
+scene.add(accentSpotA.target);
+
+const accentSpotB = new THREE.SpotLight(0xc2ddff, 26.0, 22.0, Math.PI * 0.26, 0.62, 1.35);
+scene.add(accentSpotB);
+scene.add(accentSpotB.target);
+
+const fillPoint = new THREE.PointLight(0xffbd78, 12.0, 18.0, 1.5);
+scene.add(fillPoint);
+
+// =========================================================================
+// 5. Three High-Specular World Groups (`O1`, `O2`, `O3`)
+// =========================================================================
+const worldGroups = {
+  1: new THREE.Group(),
+  2: new THREE.Group(),
+  3: new THREE.Group(),
+};
+scene.add(worldGroups[1], worldGroups[2], worldGroups[3]);
+const depthExcluded = [skyDome];
+const worldEnvs = { 1: null, 2: null, 3: null };
+
+function loadTex(url, isColor, repX = 1, repY = 1) {
+  return new Promise((resolve, reject) => {
+    texLoader.load(
+      url,
+      (t) => {
+        configureTexture(t, { isColor, repeatX: repX, repeatY: repY, anisotropy: 8 });
+        resolve(t);
+      },
+      undefined,
+      reject
+    );
+  });
+}
+
+function loadHdrEnv(url) {
+  return new Promise((resolve, reject) => {
+    hdrLoader.load(
+      url,
+      (hdr) => {
+        hdr.mapping = THREE.EquirectangularReflectionMapping;
+        const rt = pmrem.fromEquirectangular(hdr);
+        hdr.dispose();
+        resolve(rt.texture);
+      },
+      undefined,
+      reject
+    );
+  });
+}
+
+function loadGlb(url) {
+  return new Promise((resolve, reject) => {
+    gltfLoader.load(url, resolve, undefined, reject);
+  });
+}
+
+function makeProceduralPbrMaps(kind, size = 512) {
+  const albedo = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const hgt = new Float32Array(size * size);
+  const h2 = (x, y) => {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const vnoise = (x, y, f) => {
+    const u = x * f, v = y * f;
+    const ix = Math.floor(u), iy = Math.floor(v);
+    const fx = u - ix, fy = v - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = h2(ix % f, iy % f);
+    const b = h2((ix + 1) % f, iy % f);
+    const c = h2(ix % f, (iy + 1) % f);
+    const d = h2((ix + 1) % f, (iy + 1) % f);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+  for (let y = 0; y < size; y++) {
+    const ny = y / size;
+    for (let x = 0; x < size; x++) {
+      const nx = x / size;
+      const n1 = vnoise(nx, ny, 8);
+      const n2 = vnoise(nx, ny, 24);
+      const n3 = vnoise(nx, ny, 64);
+      const f = n1 * 0.50 + n2 * 0.32 + n3 * 0.18;
+      let r = 128, g = 128, b = 128, ro = 0.55, hh = f;
+      if (kind === 'concrete') {
+        const seam = Math.abs((ny * 8) - Math.round(ny * 8)) < 0.025 ? -0.18 : 0.0;
+        const base = 0.34 + 0.18 * f + seam;
+        r = base * 246; g = base * 238; b = base * 224;
+        ro = 0.62 + 0.24 * (1.0 - f);
+        hh = f + seam;
+      } else if (kind === 'travertine') {
+        const vein = Math.sin(ny * 26.0 + n1 * 4.2) * 0.5 + 0.5;
+        const base = 0.46 + 0.16 * vein + 0.12 * n2;
+        r = base * 255; g = base * 235; b = base * 204;
+        ro = 0.42 + 0.24 * (1.0 - vein);
+        hh = vein * 0.65 + n3 * 0.35;
+      } else if (kind === 'bronze') {
+        const brush = vnoise(nx, ny, 48) * 0.4 + vnoise(nx * 0.2, ny, 96) * 0.6;
+        const base = 0.58 + 0.22 * brush;
+        r = base * 242; g = base * 172; b = base * 104;
+        ro = 0.18 + 0.16 * (1.0 - brush);
+        hh = brush;
+      } else if (kind === 'titanium') {
+        const grain = vnoise(nx * 0.35, ny, 64) * 0.55 + n2 * 0.45;
+        const panel = (Math.abs(nx * 4 - Math.round(nx * 4)) < 0.018 || Math.abs(ny * 4 - Math.round(ny * 4)) < 0.018) ? -0.22 : 0.0;
+        const base = 0.42 + 0.18 * grain + panel;
+        r = base * 218; g = base * 226; b = base * 238;
+        ro = 0.20 + 0.22 * (1.0 - grain);
+        hh = grain + panel;
+      } else {
+        // dark basalt
+        const base = 0.13 + 0.08 * f;
+        r = base * 220; g = base * 222; b = base * 228;
+        ro = 0.40 + 0.26 * f;
+        hh = f;
+      }
+      const idx = (y * size + x) * 4;
+      albedo[idx] = Math.max(0, Math.min(255, r));
+      albedo[idx + 1] = Math.max(0, Math.min(255, g));
+      albedo[idx + 2] = Math.max(0, Math.min(255, b));
+      albedo[idx + 3] = 255;
+      const rv = Math.max(24, Math.min(245, Math.round(ro * 255)));
+      rough[idx] = rv; rough[idx + 1] = rv; rough[idx + 2] = rv; rough[idx + 3] = 255;
+      hgt[y * size + x] = hh;
+    }
+  }
+  const nor = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const yp = (y + 1) % size, ym = (y + size - 1) % size;
+    for (let x = 0; x < size; x++) {
+      const xp = (x + 1) % size, xm = (x + size - 1) % size;
+      const dx = (hgt[y * size + xm] - hgt[y * size + xp]) * 2.4;
+      const dy = (hgt[ym * size + x] - hgt[yp * size + x]) * 2.4;
+      const nz = Math.sqrt(Math.max(0.1, 1 - dx * dx - dy * dy));
+      const idx = (y * size + x) * 4;
+      nor[idx] = Math.round((dx * 0.5 + 0.5) * 255);
+      nor[idx + 1] = Math.round((dy * 0.5 + 0.5) * 255);
+      nor[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      nor[idx + 3] = 255;
+    }
+  }
+  const map = new THREE.DataTexture(albedo, size, size, THREE.RGBAFormat);
+  const normalMap = new THREE.DataTexture(nor, size, size, THREE.RGBAFormat);
+  const roughnessMap = new THREE.DataTexture(rough, size, size, THREE.RGBAFormat);
+  configureTexture(map, { isColor: true, repeatX: 3, repeatY: 3 });
+  configureTexture(normalMap, { isColor: false, repeatX: 3, repeatY: 3 });
+  configureTexture(roughnessMap, { isColor: false, repeatX: 3, repeatY: 3 });
+  map.needsUpdate = true; normalMap.needsUpdate = true; roughnessMap.needsUpdate = true;
+  return { map, normalMap, roughnessMap };
+}
+
+const pbrConcrete = makeProceduralPbrMaps('concrete');
+const pbrTravertine = makeProceduralPbrMaps('travertine');
+const pbrBronze = makeProceduralPbrMaps('bronze');
+const pbrTitanium = makeProceduralPbrMaps('titanium');
+const pbrBasalt = makeProceduralPbrMaps('basalt');
+
+// --- BUILD WORLD O1: Rain-Slick Cybertron GT Coupe & Viaduct ---
+async function buildWorldO1() {
+  const g = worldGroups[1];
+  const [asphDiff, asphNor, asphRough, concDiff, concNor, concRough, hdrEnv, carGltf] = await Promise.all([
+    loadTex('/assets/asphalt_02_diff_2k.jpg', true, 10, 22),
+    loadTex('/assets/asphalt_02_nor_gl_2k.jpg', false, 10, 22),
+    loadTex('/assets/asphalt_02_rough_2k.jpg', false, 10, 22),
+    loadTex('/assets/concrete_slab_wall_02_diff_1k.jpg', true, 3, 2),
+    loadTex('/assets/concrete_slab_wall_02_nor_gl_1k.jpg', false, 3, 2),
+    loadTex('/assets/concrete_slab_wall_02_rough_1k.jpg', false, 3, 2),
+    loadHdrEnv('/assets/modern_buildings_night_1k.hdr'),
+    loadGlb('/assets/m4.glb'),
+  ]);
+  worldEnvs[1] = hdrEnv;
+
+  // Wet rain-slick dark asphalt roadway (Poly Haven 2K PBR + grazing specular AR)
+  const roadMat = registerArMaterial(
+    attachWinningPbrStack(new THREE.MeshStandardMaterial({
+      color: 0x151820,
+      map: asphDiff, normalMap: asphNor, roughnessMap: asphRough,
+      normalScale: new THREE.Vector2(1.60, 1.60),
+      roughness: 0.56, metalness: 0.10, envMapIntensity: 0.85,
+    }), { leadrStrength: 0.28, microNormal: microAsphalt, microScale: 0.38, cacheTag: 'o1_road' }),
+    { cacheTag: 'o1_road', maxGrazingF0: 0.20, edgeRoughnessFloor: 0.38 }
+  );
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(18, 68, 48, 96), roadMat);
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, -0.004, -14);
+  road.receiveShadow = true;
+  g.add(road);
+
+  // Dark nocturnal planar wet-mirror puddle strip (excluded from GTAO!)
+  const wetMirror = new Reflector(new THREE.PlaneGeometry(7.2, 32), {
+    clipBias: 0.003,
+    textureWidth: 640,
+    textureHeight: 360,
+    color: 0x0d1118,
+  });
+  wetMirror.rotation.x = -Math.PI / 2;
+  wetMirror.position.set(0.0, 0.002, -4.0);
+  g.add(wetMirror);
+  depthExcluded.push(wetMirror);
+
+  // Dark semi-transparent asphalt micro-grain veil over reflector so road texture reads crisply!
+  const rainVeil = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.3, 32.2),
+    registerArMaterial(new THREE.MeshStandardMaterial({
+      color: 0x10131a,
+      map: asphDiff, normalMap: asphNor, roughnessMap: asphRough,
+      normalScale: new THREE.Vector2(1.45, 1.45),
+      transparent: true, opacity: 0.78, roughness: 0.58, metalness: 0.06,
+      depthWrite: false,
+    }), { cacheTag: 'o1_veil', maxGrazingF0: 0.20, edgeRoughnessFloor: 0.38 })
+  );
+  rainVeil.rotation.x = -Math.PI / 2;
+  rainVeil.position.set(0.0, 0.006, -4.0);
+  g.add(rainVeil);
+  depthExcluded.push(rainVeil);
+
+  // Concrete Viaduct Deck Overpass & Chamfered Piers
+  const concMat = registerArMaterial(
+    attachWinningPbrStack(new THREE.MeshStandardMaterial({
+      map: concDiff, normalMap: concNor, roughnessMap: concRough,
+      normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.78, metalness: 0.05,
+    }), { leadrStrength: 0.24, microNormal: microStone, microScale: 0.22, cacheTag: 'o1_conc' }),
+    { cacheTag: 'o1_conc' }
+  );
+  const chromeSteelMat = registerArMaterial(
+    attachWinningPbrStack(new THREE.MeshPhysicalMaterial({
+      color: 0xc2cedc, map: pbrTitanium.map, normalMap: pbrTitanium.normalMap,
+      roughness: 0.14, metalness: 0.94, clearcoat: 0.65, clearcoatRoughness: 0.10,
+      envMapIntensity: 1.55,
+    }), { leadrStrength: 0.10, microNormal: microMetal, microScale: 0.16, cacheTag: 'o1_steel' }),
+    { cacheTag: 'o1_steel', maxGrazingF0: 0.22, edgeRoughnessFloor: 0.30, specularSoftCap: 1.35 }
+  );
+  const sodiumLampMat = new THREE.MeshStandardMaterial({
+    color: 0xffd79e, emissive: 0xffae52, emissiveIntensity: 3.4, roughness: 0.2,
+  });
+
+  // Sculpted cylindrical/fluted highway viaduct piers & overhead gantry frames
+  for (let i = 0; i < 6; i++) {
+    const z = 5.0 - i * 8.2;
+    for (const sx of [-5.8, 5.8]) {
+      // Smooth cylindrical concrete viaduct pier (>= 32 radial segments)
+      const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.72, 7.6, 32, 4), concMat);
+      pier.position.set(sx, 3.8, z);
+      pier.castShadow = true; pier.receiveShadow = true;
+      g.add(pier);
+
+      // Brushed steel structural collar & chamfered cable bracket
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.42, 24), chromeSteelMat);
+      collar.position.set(sx, 1.85, z);
+      g.add(collar);
+    }
+    // Overhead steel gantry arch beam + luminaire housing
+    const archSpan = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 12.4, 24), chromeSteelMat);
+    archSpan.rotation.z = Math.PI / 2;
+    archSpan.position.set(0, 6.9, z);
+    archSpan.castShadow = true;
+    g.add(archSpan);
+
+    const lampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 2.8, 16), sodiumLampMat);
+    lampBar.rotation.z = Math.PI / 2;
+    lampBar.position.set(0, 6.62, z);
+    g.add(lampBar);
+
+    // Diagonal structural steel viaduct cross-braces (organic architectural triangulation!)
+    if (i < 5) {
+      for (const sx of [-5.8, 5.8]) {
+        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 9.4, 20), chromeSteelMat);
+        strut.position.set(sx, 3.9, z - 4.1);
+        strut.rotation.x = (i % 2 === 0 ? 0.52 : -0.52);
+        g.add(strut);
+      }
+    }
+  }
+
+  // Dual high-specular brushed steel highway guardrails (classic grazing edge blowout test!)
+  for (const sx of [-4.45, 4.45]) {
+    for (const ry of [0.48, 0.82]) {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 58, 24), chromeSteelMat);
+      rail.rotation.x = Math.PI / 2;
+      rail.position.set(sx, ry, -14);
+      rail.castShadow = true;
+      g.add(rail);
+    }
+    for (let p = 0; p < 16; p++) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 1.05, 16), chromeSteelMat);
+      post.position.set(sx, 0.52, 7.0 - p * 3.4);
+      g.add(post);
+    }
+  }
+
+  // Hero Vehicle: Real CAD M4 GT Coupe normalized cleanly onto wet road at 3/4 diagonal!
+  const carRoot = carGltf.scene;
+  const rawBox = new THREE.Box3().setFromObject(carRoot);
+  const rawSize = rawBox.getSize(new THREE.Vector3());
+  const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z, 0.01);
+  const sc = 4.65 / maxDim;
+  carRoot.scale.setScalar(sc);
+  carRoot.updateMatrixWorld(true);
+  const scaledBox = new THREE.Box3().setFromObject(carRoot);
+  const center = scaledBox.getCenter(new THREE.Vector3());
+  carRoot.position.set(-center.x, -scaledBox.min.y + 0.008, -center.z);
+
+  const carPivot = new THREE.Group();
+  carPivot.add(carRoot);
+  carPivot.position.set(-0.28, 0.0, -0.35);
+  carPivot.rotation.y = -0.32; // True 45-deg 3/4 diagonal automotive hero angle showing hood, side profile, wheels & headlights!
+
+  // Grounded physical chassis/tire contact occlusion shadow pad (eliminates floating under-chassis look!)
+  const aoCvs = document.createElement('canvas');
+  aoCvs.width = 256; aoCvs.height = 256;
+  const aoCtx = aoCvs.getContext('2d');
+  const grd = aoCtx.createRadialGradient(128, 128, 14, 128, 128, 122);
+  grd.addColorStop(0.0, 'rgba(0,0,0,0.92)');
+  grd.addColorStop(0.55, 'rgba(0,0,0,0.72)');
+  grd.addColorStop(0.85, 'rgba(0,0,0,0.22)');
+  grd.addColorStop(1.0, 'rgba(0,0,0,0.0)');
+  aoCtx.fillStyle = grd; aoCtx.fillRect(0, 0, 256, 256);
+  const aoTex = new THREE.CanvasTexture(aoCvs);
+  const carContactAo = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.65, 5.15),
+    new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, opacity: 0.94 })
+  );
+  carContactAo.rotation.x = -Math.PI / 2;
+  carContactAo.position.set(0, 0.010, 0);
+  carPivot.add(carContactAo);
+  depthExcluded.push(carContactAo);
+
+  // Enhance every car mesh with deep metallic clearcoat + AP-R17 Anti-Reflection Grazing patch!
+  let carMeshIdx = 0;
+  carRoot.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;
+      m.envMapIntensity = 1.15;
+      // Tone down chalk-white basecoat into rich metallic charcoal-silver so grazing chrome/paint edges pop cleanly!
+      if (m.color && !m.map && m.color.r > 0.72 && m.color.g > 0.72 && m.color.b > 0.72) {
+        m.color.setRGB(0.26, 0.29, 0.34);
+        m.metalness = Math.max(m.metalness ?? 0.4, 0.78);
+        m.roughness = Math.min(m.roughness ?? 0.25, 0.14);
+      } else if (m.roughness < 0.35) {
+        m.roughness = Math.max(0.08, m.roughness * 0.9);
+      }
+      registerArMaterial(m, {
+        cacheTag: `m4_${carMeshIdx++}`,
+        specularAaStrength: 0.94,
+        maxGrazingF0: 0.22,
+        edgeRoughnessFloor: 0.30,
+        specularSoftCap: 1.28,
+      });
+    });
+  });
+  g.add(carPivot);
+  state.worldsReady.o1 = true;
+}
+
+// --- BUILD WORLD O2: Brutalist Concrete & Bronze Light Basilica (Blood v0.0.28 Wasm!) ---
+async function buildWorldO2() {
+  const g = worldGroups[2];
+  const hdriTex = compileSyntheticHDRI(LIGHTING_RIGS.l3_golden_grazing, {
+    sky: {
+      zenithKelvin: 9000, zenithRadiance: 0.55,
+      horizonKelvin: 3500, horizonRadiance: 1.85,
+      groundTint: [0.05, 0.045, 0.04],
+      sunAzimuthDeg: -48, sunElevationDeg: 26, sunKelvin: 3400, sunRadiance: 32.0, mieStrength: 1.25,
+    },
+    softboxes: [
+      { azDeg: -46, elDeg: 28, wRad: 0.40, hRad: 0.22, kelvin: 3400, radiance: 18.0, sharpness: 3.4 },
+      { azDeg: 68, elDeg: 52, wRad: 0.65, hRad: 0.32, kelvin: 7600, radiance: 7.5, sharpness: 2.6 },
+      { azDeg: 148, elDeg: 22, wRad: 0.28, hRad: 0.38, kelvin: 4800, radiance: 6.2, sharpness: 3.0 },
+    ],
+  }, 384, 192);
+  worldEnvs[2] = pmrem.fromEquirectangular(hdriTex).texture;
+  hdriTex.dispose();
+
+  const wasmResp = await fetch('/blood_arch/build/blood_arch_mesh.wasm');
+  if (!wasmResp.ok) throw new Error(`blood_arch_mesh.wasm HTTP ${wasmResp.status}`);
+  const bloodWasm = await loadBloodArchWasm(new Uint8Array(await wasmResp.arrayBuffer()));
+  state.bloodWasmImports = bloodWasm.importCount;
+  const built = bloodWasm.buildPresetMeshes({ presetId: 0, bayCount: 6, vaultSpan: 7.8 });
+
+  const mats = [
+    registerArMaterial(
+      attachWinningPbrStack(new THREE.MeshStandardMaterial({
+        map: pbrConcrete.map, normalMap: pbrConcrete.normalMap, roughnessMap: pbrConcrete.roughnessMap,
+        roughness: 0.72, metalness: 0.06, envMapIntensity: 1.0,
+      }), { leadrStrength: 0.20, microNormal: microStone, microScale: 0.26, cacheTag: 'o2_conc' }),
+      { cacheTag: 'o2_conc', maxGrazingF0: 0.28 }
+    ),
+    registerArMaterial(
+      attachWinningPbrStack(new THREE.MeshStandardMaterial({
+        map: pbrTravertine.map, normalMap: pbrTravertine.normalMap, roughnessMap: pbrTravertine.roughnessMap,
+        roughness: 0.44, metalness: 0.08, envMapIntensity: 1.15,
+      }), { leadrStrength: 0.16, microNormal: microStone, microScale: 0.22, cacheTag: 'o2_trav' }),
+      { cacheTag: 'o2_trav', maxGrazingF0: 0.25 }
+    ),
+    registerArMaterial(
+      attachWinningPbrStack(new THREE.MeshPhysicalMaterial({
+        map: pbrBronze.map, normalMap: pbrBronze.normalMap, roughnessMap: pbrBronze.roughnessMap,
+        roughness: 0.14, metalness: 0.94, clearcoat: 0.65, clearcoatRoughness: 0.09, envMapIntensity: 1.75,
+      }), { leadrStrength: 0.08, microNormal: microMetal, microScale: 0.15, cacheTag: 'o2_bronze' }),
+      { cacheTag: 'o2_bronze', maxGrazingF0: 0.22, edgeRoughnessFloor: 0.30, specularSoftCap: 1.32 }
+    ),
+    registerArMaterial(
+      attachWinningPbrStack(new THREE.MeshStandardMaterial({
+        map: pbrBasalt.map, normalMap: pbrBasalt.normalMap, roughnessMap: pbrBasalt.roughnessMap,
+        roughness: 0.36, metalness: 0.14, envMapIntensity: 1.2,
+      }), { leadrStrength: 0.16, microNormal: microAsphalt, microScale: 0.22, cacheTag: 'o2_basalt' }),
+      { cacheTag: 'o2_basalt', maxGrazingF0: 0.26 }
+    ),
+  ];
+
+  for (const slot of built.meshes) {
+    const m = slot.matSlot;
+    if (!slot.iCount) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(slot.positions, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(slot.normals, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(slot.uvs, 2));
+    geo.setIndex(new THREE.BufferAttribute(slot.indices, 1));
+    const mesh = new THREE.Mesh(geo, mats[m]);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+
+  // Planar dark reflecting water basin (excluded from GTAO!)
+  const pool = new Reflector(new THREE.PlaneGeometry(24, 28), {
+    clipBias: 0.003, textureWidth: 640, textureHeight: 360, color: 0x30343d,
+  });
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.set(0, 0.02, -1.5);
+  g.add(pool);
+  depthExcluded.push(pool);
+
+  // Glowing cruciform clerestory light slit backing the nave
+  const slitGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.1, 6.4),
+    new THREE.MeshBasicMaterial({ color: 0xfff0d4 })
+  );
+  slitGlow.position.set(0, 3.2, -9.85);
+  g.add(slitGlow);
+
+  state.worldsReady.o2 = true;
+}
+
+// --- BUILD WORLD O3: Orbital Battlestar Hangar & Sculpted Alloys ---
+async function buildWorldO3() {
+  const g = worldGroups[3];
+  const [hdrEnv, shuttleGltf] = await Promise.all([
+    loadHdrEnv('/assets/metro_noord_1k.hdr'),
+    loadGlb('/scifi/02_nasa_space_shuttle.glb'),
+  ]);
+  worldEnvs[3] = hdrEnv;
+
+  const titaniumMat = registerArMaterial(
+    attachWinningPbrStack(new THREE.MeshPhysicalMaterial({
+      map: pbrTitanium.map, normalMap: pbrTitanium.normalMap, roughnessMap: pbrTitanium.roughnessMap,
+      roughness: 0.16, metalness: 0.92, clearcoat: 0.55, clearcoatRoughness: 0.10, envMapIntensity: 1.65,
+    }), { leadrStrength: 0.08, microNormal: microMetal, microScale: 0.16, cacheTag: 'o3_ti' }),
+    { cacheTag: 'o3_ti', maxGrazingF0: 0.22, edgeRoughnessFloor: 0.30, specularSoftCap: 1.32 }
+  );
+  const brassAlloyMat = registerArMaterial(
+    attachWinningPbrStack(new THREE.MeshPhysicalMaterial({
+      map: pbrBronze.map, normalMap: pbrBronze.normalMap, roughnessMap: pbrBronze.roughnessMap,
+      roughness: 0.15, metalness: 0.95, clearcoat: 0.60, clearcoatRoughness: 0.08, envMapIntensity: 1.70,
+    }), { leadrStrength: 0.08, microNormal: microMetal, microScale: 0.16, cacheTag: 'o3_brass' }),
+    { cacheTag: 'o3_brass', maxGrazingF0: 0.22, edgeRoughnessFloor: 0.30, specularSoftCap: 1.30 }
+  );
+  const deckBasaltMat = registerArMaterial(
+    attachWinningPbrStack(new THREE.MeshStandardMaterial({
+      map: pbrBasalt.map, normalMap: pbrBasalt.normalMap, roughnessMap: pbrBasalt.roughnessMap,
+      roughness: 0.30, metalness: 0.28, envMapIntensity: 1.25,
+    }), { leadrStrength: 0.16, microNormal: microAsphalt, microScale: 0.20, cacheTag: 'o3_deck' }),
+    { cacheTag: 'o3_deck', maxGrazingF0: 0.24 }
+  );
+  const tungstenStripMat = new THREE.MeshStandardMaterial({
+    color: 0xffdfa8, emissive: 0xffb85c, emissiveIntensity: 3.6, roughness: 0.2,
+  });
+
+  // Hangar epoxy-basalt deck + central reflective launch mirror bay
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(34, 42, 32, 32), deckBasaltMat);
+  deck.rotation.x = -Math.PI / 2;
+  deck.position.set(0, -0.004, -5);
+  deck.receiveShadow = true;
+  g.add(deck);
+
+  const bayMirror = new Reflector(new THREE.PlaneGeometry(8.2, 18.0), {
+    clipBias: 0.003, textureWidth: 640, textureHeight: 360, color: 0x353c48,
+  });
+  bayMirror.rotation.x = -Math.PI / 2;
+  bayMirror.position.set(0, 0.004, -2.5);
+  g.add(bayMirror);
+  depthExcluded.push(bayMirror);
+
+  // Monumental curved Battlestar octagonal titanium hangar bulkhead rib arches
+  for (let i = 0; i < 6; i++) {
+    const z = 4.2 - i * 3.6;
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.32, 20, 48, Math.PI), titaniumMat);
+    rib.position.set(0, 0.0, z);
+    rib.castShadow = true; rib.receiveShadow = true;
+    g.add(rib);
+
+    // Inner chamfered brass conduit ring
+    const conduit = new THREE.Mesh(new THREE.TorusGeometry(5.96, 0.085, 16, 48, Math.PI), brassAlloyMat);
+    conduit.position.set(0, 0.0, z);
+    g.add(conduit);
+
+    // Overhead tungsten hangar work-light strips
+    const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.4, 16), tungstenStripMat);
+    strip.rotation.z = Math.PI / 2;
+    strip.position.set(0, 5.75, z);
+    g.add(strip);
+  }
+
+  // Sculpted orbital launch cradle + foreground high-specular alloy manifold tubes & test rings
+  const cradleBase = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.75, 0.42, 32), deckBasaltMat);
+  cradleBase.position.set(-0.2, 0.21, -1.2);
+  cradleBase.receiveShadow = true;
+  g.add(cradleBase);
+
+  const cradleRing = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.095, 20, 64), brassAlloyMat);
+  cradleRing.rotation.x = Math.PI / 2;
+  cradleRing.position.set(-0.2, 0.44, -1.2);
+  g.add(cradleRing);
+
+  // Foreground sculpted machined titanium & brass alloy cylinders/knots cleanly framing edges (zero orbiter occlusion!)
+  for (const [ax, az, r, mat] of [
+    [-3.55, 2.05, 0.44, titaniumMat],
+    [3.95, 0.95, 0.42, brassAlloyMat],
+  ]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62, r * 0.82, 1.25, 32), mat);
+    col.position.set(ax, 0.62, az);
+    col.castShadow = true;
+    g.add(col);
+    const orb = new THREE.Mesh(new THREE.TorusKnotGeometry(r * 0.54, r * 0.14, 84, 24, 2, 3), mat);
+    orb.position.set(ax, 1.62, az);
+    orb.castShadow = true;
+    g.add(orb);
+  }
+
+  // Real NASA Space Shuttle Orbiter oriented flat belly-down onto the orbital launch cradle!
+  const orbiter = shuttleGltf.scene;
+  // NASA Space Shuttle GLB is exported nose-up / belly-facing; pitch flat belly-down (-PI/2 around X)
+  orbiter.rotation.set(-Math.PI / 2, 0, 0);
+  orbiter.updateMatrixWorld(true);
+  const ob = new THREE.Box3().setFromObject(orbiter);
+  const osz = ob.getSize(new THREE.Vector3());
+  const osc = 6.2 / Math.max(osz.x, osz.y, osz.z, 0.01);
+  orbiter.scale.setScalar(osc);
+  orbiter.updateMatrixWorld(true);
+  const ob2 = new THREE.Box3().setFromObject(orbiter);
+  const oc = ob2.getCenter(new THREE.Vector3());
+  orbiter.position.set(-oc.x, -ob2.min.y + 0.50, -oc.z);
+
+  const orbPivot = new THREE.Group();
+  orbPivot.add(orbiter);
+  orbPivot.position.set(-0.25, 0.0, -1.25);
+  orbPivot.rotation.y = -0.58;
+  let oIdx = 0;
+  orbiter.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true; obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (!m || !(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) return;
+      m.roughness = Math.min(m.roughness ?? 0.4, 0.24);
+      m.metalness = Math.max(m.metalness ?? 0.2, 0.52);
+      m.envMapIntensity = 1.55;
+      registerArMaterial(m, {
+        cacheTag: `orb_${oIdx++}`,
+        specularAaStrength: 0.94,
+        maxGrazingF0: 0.22,
+        edgeRoughnessFloor: 0.30,
+        specularSoftCap: 1.32,
+      });
+    });
+  });
+  g.add(orbPivot);
+  state.worldsReady.o3 = true;
+}
+
+// =========================================================================
+// 6. Post-Processing Pipeline (`cinema_core_v3_optics.js` AP-R17 Stack!)
+// =========================================================================
+const gtaoPass = new HardwareGTAOPass(scene, camera, window.innerWidth, window.innerHeight, {
+  excludeDuringDepthPass: depthExcluded,
+  radius: 0.72,
+  intensity: 1.24,
+  fadeEnd: 44.0,
+});
+
+const postV3 = createAtmosphereArPostProcessing(renderer, scene, camera, window.innerWidth, window.innerHeight, {
+  gtaoPass,
+  atmosphere: {
+    fogDensity: state.fogDensity,
+    heightFalloff: 0.30,
+    fogBaseY: 0.80,
+    fogColor: 0x020408,
+    mieStrength: state.mieStrength,
+    mieG: 0.74,
+    mieColor: 0x5c3c22,
+    shaftStrength: 0.18,
+    distanceSpecSoften: 0.42,
+    splitWipeX: state.splitWipe / 100.0,
+  },
+  edgeFeather: {
+    edgeThreshold: 0.66,
+    featherStrength: 0.92,
+    featherRadius: state.edgeFeather,
+    highlightKnee: state.highlightKnee,
+    highlightCeiling: 0.86,
+    halationStrength: state.halation,
+    grainStrength: 0.032,
+    vignetteStrength: 0.12,
+    oklabChromaCap: 0.140,
+    splitWipeX: state.splitWipe / 100.0,
+    showSplitDivider: true,
+  },
+  bloomStrength: 0.11,
+  bloomRadius: 0.24,
+  bloomThreshold: 1.55,
+  patchedMaterials,
+});
+
+// Insert Kodak 2383 AgX Print LUT (deep Notan shadow toe + tactile micro-contrast) right before AntiGlareEdgeFeatherPass!
+const kodakPrintPass = new ShaderPass(Kodak2383AgXFinishShader);
+kodakPrintPass.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+kodakPrintPass.uniforms.uContrast.value = 1.22;
+kodakPrintPass.uniforms.uShadowToePower.value = 1.38;
+kodakPrintPass.uniforms.uHighlightGain.value = 1.15;
+kodakPrintPass.uniforms.uMicroContrast.value = 0.72;
+kodakPrintPass.uniforms.uGrain.value = 0.064;
+kodakPrintPass.uniforms.uVignette.value = 0.16;
+kodakPrintPass.uniforms.uHalation.value = 0.045;
+kodakPrintPass.uniforms.uSaturation.value = 0.88;
+postV3.composer.passes.splice(postV3.composer.passes.length - 1, 0, kodakPrintPass);
+
+// Track draw calls & triangles cleanly on each render
+const renderStats = { triangles: 0, calls: 0 };
+const origRenderPass = postV3.renderPass.render.bind(postV3.renderPass);
+postV3.renderPass.render = (r, wb, rb, dt, ma) => {
+  const prev = r.info.autoReset;
+  r.info.autoReset = false;
+  r.info.reset();
+  origRenderPass(r, wb, rb, dt, ma);
+  renderStats.triangles = r.info.render.triangles;
+  renderStats.calls = r.info.render.calls;
+  r.info.autoReset = prev;
+};
+
+// =========================================================================
+// 7. World Switching, Live Optical Uniform Application & Camera Drift
+// =========================================================================
+function applyWorldRig(presetNum, resetSliders = true) {
+  const w = WORLD_RECIPES[presetNum] || WORLD_RECIPES[1];
+  state.preset = presetNum;
+  for (const k of [1, 2, 3]) {
+    worldGroups[k].visible = (k === presetNum);
+    document.getElementById(`btn-p${k}`).classList.toggle('active', k === presetNum);
+  }
+  if (worldEnvs[presetNum]) {
+    scene.environment = worldEnvs[presetNum];
+    scene.environmentIntensity = w.envIntensity;
+  }
+  renderer.toneMappingExposure = w.exposure ?? 0.90;
+
+  // World-specific high-specular lighting geometry (balanced dark-rich shadow floor + crisp grazing specular rims!)
+  if (presetNum === 1) {
+    keyLight.color.setHex(0xffd29a); keyLight.intensity = 3.0;
+    keyLight.position.set(-9.5, 11.2, 2.5); keyLight.target.position.set(-0.2, 0.7, -0.4);
+    rimLight.color.setHex(0xd8ecff); rimLight.intensity = 3.0;
+    rimLight.position.set(5.8, 5.2, -6.8); rimLight.target.position.set(0, 0.8, 0);
+    accentSpotA.color.setHex(0xffbd72); accentSpotA.intensity = 14.0;
+    accentSpotA.position.set(-3.2, 6.2, 3.8); accentSpotA.target.position.set(0, 0.8, -0.4);
+    accentSpotB.color.setHex(0xd2e6ff); accentSpotB.intensity = 11.0;
+    accentSpotB.position.set(4.8, 4.2, 4.6); accentSpotB.target.position.set(-0.2, 0.9, -0.2);
+    fillPoint.position.set(0.2, 2.2, 3.4); fillPoint.intensity = 3.8;
+  } else if (presetNum === 2) {
+    keyLight.color.setHex(0xffdeb0); keyLight.intensity = 3.6;
+    keyLight.position.set(-8.8, 10.2, -6.5); keyLight.target.position.set(0, 2.0, -1.5);
+    rimLight.color.setHex(0xffe9c8); rimLight.intensity = 2.8;
+    rimLight.position.set(7.2, 6.5, -8.5); rimLight.target.position.set(0, 2.2, -1.0);
+    accentSpotA.color.setHex(0xffe1b5); accentSpotA.intensity = 18.0;
+    accentSpotA.position.set(3.0, 6.2, 3.8); accentSpotA.target.position.set(0, 2.0, -1.0);
+    accentSpotB.color.setHex(0xd9e8ff); accentSpotB.intensity = 12.0;
+    accentSpotB.position.set(-4.2, 5.0, 4.2); accentSpotB.target.position.set(0, 2.0, -1.0);
+    fillPoint.position.set(0.0, 3.2, -9.0); fillPoint.intensity = 8.5;
+  } else {
+    keyLight.color.setHex(0xffd6a2); keyLight.intensity = 3.3;
+    keyLight.position.set(6.5, 9.8, -10.5); keyLight.target.position.set(-0.2, 1.5, -1.2);
+    rimLight.color.setHex(0xd2e8ff); rimLight.intensity = 3.2;
+    rimLight.position.set(-7.4, 5.2, -8.0); rimLight.target.position.set(0, 1.8, -1.0);
+    accentSpotA.color.setHex(0xffc785); accentSpotA.intensity = 18.0;
+    accentSpotA.position.set(4.5, 5.6, 3.5); accentSpotA.target.position.set(-0.2, 1.6, -1.2);
+    accentSpotB.color.setHex(0xd2e6ff); accentSpotB.intensity = 15.0;
+    accentSpotB.position.set(-4.2, 4.2, 4.2); accentSpotB.target.position.set(0.0, 1.6, -0.8);
+    fillPoint.position.set(0.0, 2.8, -9.5); fillPoint.intensity = 8.0;
+  }
+
+  skyDome.material.uniforms.uSunDir.value.copy(w.lightDir);
+  postV3.atmospherePass.uniforms.uHeightFalloff.value = w.heightFalloff;
+  postV3.atmospherePass.uniforms.uFogBaseY.value = w.fogBaseY;
+  postV3.atmospherePass.uniforms.uFogColor.value.setHex(w.fogColor);
+  postV3.atmospherePass.uniforms.uMieG.value = w.mieG;
+  postV3.atmospherePass.uniforms.uMieColor.value.setHex(w.mieColor);
+  postV3.atmospherePass.uniforms.uLightDir.value.copy(w.lightDir);
+  postV3.atmospherePass.uniforms.uShaftOrigin.value.copy(w.shaftOrigin);
+  postV3.edgeFeatherPass.uniforms.uHighlightCeiling.value = w.highlightCeiling;
+
+  if (resetSliders) {
+    state.fogDensity = w.fogDensity;
+    state.mieStrength = w.mieStrength;
+    state.arGrazingDamp = w.arGrazingDamp;
+    state.edgeFeather = w.edgeFeather;
+    state.highlightKnee = w.highlightKnee;
+    state.halation = w.halation;
+    state.focalMm = w.focalMm;
+    syncSlidersFromState();
+  }
+
+  document.getElementById('world-name').textContent = w.name;
+  document.getElementById('world-desc').textContent = w.desc;
+  applyOpticsUniforms();
+  applyCameraPose(state.tSec);
+}
+
+function applyOpticsUniforms() {
+  const w = WORLD_RECIPES[state.preset] || WORLD_RECIPES[1];
+  const wipe01 = state.splitWipe / 100.0;
+  const showDiv = wipe01 > 0.005 && wipe01 < 0.995;
+  postV3.setSplitWipe(wipe01, showDiv);
+
+  postV3.atmospherePass.uniforms.uFogDensity.value = state.fogDensity;
+  postV3.atmospherePass.uniforms.uMieStrength.value = state.mieStrength;
+  postV3.atmospherePass.uniforms.uShaftStrength.value = w.shaftStrength * (state.mieStrength / Math.max(w.mieStrength, 0.1));
+
+  postV3.edgeFeatherPass.uniforms.uFeatherRadius.value = Math.max(0.75, state.edgeFeather);
+  postV3.edgeFeatherPass.uniforms.uFeatherStrength.value = state.edgeFeather <= 0.01 ? 0.0 : Math.min(0.95, 0.45 + state.edgeFeather * 0.36);
+  postV3.edgeFeatherPass.uniforms.uHighlightKnee.value = state.highlightKnee;
+  postV3.edgeFeatherPass.uniforms.uHighlightCeiling.value = Math.min(0.89, Math.max(state.highlightKnee + 0.08, 0.86));
+  postV3.edgeFeatherPass.uniforms.uHalationStrength.value = state.halation;
+
+  for (const m of patchedMaterials) {
+    const u = m?.userData?.apR17Uniforms;
+    if (!u) continue;
+    u.uArGrazingDamp.value = state.arGrazingDamp;
+    u.uSpecAaStrength.value = 0.25 + state.arGrazingDamp * 0.72;
+    u.uMaxGrazingF0.value = Math.max(0.18, 0.65 - state.arGrazingDamp * 0.48);
+    u.uEdgeRoughFloor.value = 0.12 + state.arGrazingDamp * 0.22;
+    u.uSpecSoftCap.value = Math.max(1.18, 1.95 - state.arGrazingDamp * 0.68);
+  }
+
+  // Exact 35mm full-frame vertical FOV from focalMm
+  const fovDeg = 2.0 * Math.atan2(12.0, state.focalMm) * 180.0 / Math.PI;
+  camera.fov = fovDeg;
+  camera.updateProjectionMatrix();
+
+  // HUD readouts
+  document.getElementById('val-wipe').textContent = `${Math.round(state.splitWipe)}%`;
+  document.getElementById('lbl-mode').textContent =
+    state.splitWipe <= 0.5 ? 'AFTER 100%' : state.splitWipe >= 99.5 ? 'BEFORE 100%' : `WIPE ${Math.round(state.splitWipe)}%`;
+  document.getElementById('val-fog').textContent = state.fogDensity.toFixed(3);
+  document.getElementById('val-mie').textContent = state.mieStrength.toFixed(2);
+  document.getElementById('val-ar').textContent = state.arGrazingDamp.toFixed(2);
+  document.getElementById('val-feather').textContent = `${state.edgeFeather.toFixed(2)} px`;
+  document.getElementById('val-knee').textContent = state.highlightKnee.toFixed(2);
+  document.getElementById('val-halation').textContent = state.halation.toFixed(2);
+  document.getElementById('val-focal').textContent = `${Math.round(state.focalMm)} mm`;
+  document.getElementById('kpi-fov').textContent = `${fovDeg.toFixed(1)}°`;
+  document.getElementById('kpi-ar').textContent = `${Math.round(state.arGrazingDamp * 100)}% AR`;
+  document.getElementById('kpi-ceil').textContent = `<= ${postV3.edgeFeatherPass.uniforms.uHighlightCeiling.value.toFixed(2)}`;
+
+  document.getElementById('tag-before').style.opacity = state.splitWipe > 8 ? '1' : '0.25';
+  document.getElementById('tag-after').style.opacity = state.splitWipe < 92 ? '1' : '0.25';
+}
+
+function applyCameraPose(tSec) {
+  const w = WORLD_RECIPES[state.preset] || WORLD_RECIPES[1];
+  const ph = (tSec / 5.0) * Math.PI * 2.0;
+  camera.position.set(
+    w.camPos.x + Math.sin(ph * 0.5) * w.driftX,
+    w.camPos.y + Math.sin(ph) * w.driftY,
+    w.camPos.z + (Math.cos(ph * 0.5) - 1.0) * 0.16
+  );
+  controls.target.copy(w.camTarget);
+  camera.lookAt(w.camTarget);
+  camera.updateMatrixWorld(true);
+  postV3.atmospherePass.uniforms.uTime.value = tSec;
+  postV3.edgeFeatherPass.uniforms.uFrame.value = 1.0 + Math.floor(tSec * 24.0);
+  kodakPrintPass.uniforms.uFrame.value = 1.0 + Math.floor(tSec * 24.0);
+}
+
+function syncSlidersFromState() {
+  document.getElementById('sl-wipe').value = String(Math.round(state.splitWipe));
+  document.getElementById('sl-fog').value = state.fogDensity.toFixed(3);
+  document.getElementById('sl-mie').value = state.mieStrength.toFixed(2);
+  document.getElementById('sl-ar').value = state.arGrazingDamp.toFixed(2);
+  document.getElementById('sl-feather').value = state.edgeFeather.toFixed(2);
+  document.getElementById('sl-knee').value = state.highlightKnee.toFixed(2);
+  document.getElementById('sl-halation').value = state.halation.toFixed(2);
+  document.getElementById('sl-focal').value = String(Math.round(state.focalMm));
+}
+
+function setHudVisible(vis) {
+  state.hudVisible = !!vis;
+  document.body.classList.toggle('hud-hidden', !state.hudVisible);
+}
+
+function buildOpticsRecipeJson() {
+  const w = WORLD_RECIPES[state.preset] || WORLD_RECIPES[1];
+  return JSON.stringify({
+    schema: 'teleion.ap_r17_optics_recipe.v1',
+    phase: '35B',
+    world: { preset: state.preset, code: w.code, name: w.name },
+    optics: {
+      splitWipePct: Number(state.splitWipe.toFixed(2)),
+      fogDensity: Number(state.fogDensity.toFixed(4)),
+      mieStrength: Number(state.mieStrength.toFixed(3)),
+      arGrazingDamp: Number(state.arGrazingDamp.toFixed(3)),
+      edgeFeatherPx: Number(state.edgeFeather.toFixed(3)),
+      highlightKnee: Number(state.highlightKnee.toFixed(3)),
+      highlightCeiling: Number(postV3.edgeFeatherPass.uniforms.uHighlightCeiling.value.toFixed(3)),
+      halation: Number(state.halation.toFixed(3)),
+      focalMm: Number(state.focalMm.toFixed(1)),
+      oklabChromaCap: 0.140,
+    },
+    telemetry: {
+      renderTriangles: renderStats.triangles,
+      drawCalls: renderStats.calls,
+      patchedMaterialCount: patchedMaterials.length,
+      bloodWasmImports: state.bloodWasmImports,
+    },
+  }, null, 2);
+}
+
+function renderOnce() {
+  postV3.composer.render();
+  document.getElementById('kpi-tris').textContent = renderStats.triangles.toLocaleString();
+  document.getElementById('kpi-calls').textContent = String(renderStats.calls);
+}
+
+// =========================================================================
+// 8. Wire UI Controls, Keyboard Shortcuts & `window.__AR_OPTICS__` Hook
+// =========================================================================
+function bindControls() {
+  document.getElementById('btn-p1').addEventListener('click', () => { applyWorldRig(1, true); renderOnce(); });
+  document.getElementById('btn-p2').addEventListener('click', () => { applyWorldRig(2, true); renderOnce(); });
+  document.getElementById('btn-p3').addEventListener('click', () => { applyWorldRig(3, true); renderOnce(); });
+  document.getElementById('btn-wipe-toggle').addEventListener('click', () => {
+    state.splitWipe = state.splitWipe < 25 ? 50 : state.splitWipe < 75 ? 100 : 0;
+    syncSlidersFromState();
+    applyOpticsUniforms();
+    renderOnce();
+  });
+  document.getElementById('btn-hud').addEventListener('click', () => setHudVisible(!state.hudVisible));
+
+  const bgAudio = document.getElementById('bg-audio');
+  const btnAudio = document.getElementById('btn-audio');
+  const toggleAudio = () => {
+    if (bgAudio.paused) {
+      bgAudio.play().then(() => btnAudio.classList.add('active')).catch(() => {});
+    } else {
+      bgAudio.pause();
+      btnAudio.classList.remove('active');
+    }
+  };
+  btnAudio.addEventListener('click', toggleAudio);
+
+  const sliderMap = [
+    ['sl-wipe', (v) => { state.splitWipe = v; }],
+    ['sl-fog', (v) => { state.fogDensity = v; }],
+    ['sl-mie', (v) => { state.mieStrength = v; }],
+    ['sl-ar', (v) => { state.arGrazingDamp = v; }],
+    ['sl-feather', (v) => { state.edgeFeather = v; }],
+    ['sl-knee', (v) => { state.highlightKnee = v; }],
+    ['sl-halation', (v) => { state.halation = v; }],
+    ['sl-focal', (v) => { state.focalMm = v; }],
+  ];
+  for (const [id, fn] of sliderMap) {
+    document.getElementById(id).addEventListener('input', (ev) => {
+      fn(Number(ev.target.value));
+      applyOpticsUniforms();
+      renderOnce();
+    });
+  }
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const json = buildOpticsRecipeJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `teleion_ap_r17_o${state.preset}_optics.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 500);
+  });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    state.splitWipe = 50;
+    applyWorldRig(state.preset, true);
+    renderOnce();
+  });
+
+  window.addEventListener('keydown', (ev) => {
+    if (ev.target && ev.target.tagName === 'INPUT') return;
+    if (ev.key === '1') { applyWorldRig(1, true); renderOnce(); }
+    else if (ev.key === '2') { applyWorldRig(2, true); renderOnce(); }
+    else if (ev.key === '3') { applyWorldRig(3, true); renderOnce(); }
+    else if (ev.key.toLowerCase() === 'h') setHudVisible(!state.hudVisible);
+    else if (ev.key.toLowerCase() === 'w') document.getElementById('btn-wipe-toggle').click();
+    else if (ev.code === 'Space') { ev.preventDefault(); toggleAudio(); }
+  });
+
+  window.addEventListener('resize', () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    postV3.setSize(w, h);
+    kodakPrintPass.uniforms.uResolution.value.set(w, h);
+    renderOnce();
+  });
+}
+
+window.__AR_OPTICS__ = {
+  ready: false,
+  initError: null,
+  async renderShot(presetNum, wipePct, tSec, hudVisible) {
+    state.manualShot = true;
+    const changedWorld = state.preset !== presetNum;
+    state.splitWipe = Math.max(0, Math.min(100, Number(wipePct)));
+    state.tSec = Number(tSec);
+    setHudVisible(hudVisible);
+    if (changedWorld) {
+      applyWorldRig(presetNum, true);
+    } else {
+      syncSlidersFromState();
+      applyOpticsUniforms();
+    }
+    applyCameraPose(state.tSec);
+    renderOnce();
+    // Flush one extra frame so Reflector & GTAO depth textures are 100% settled
+    renderOnce();
+    return {
+      presetNum: state.preset,
+      wipePct: state.splitWipe,
+      tSec: state.tSec,
+      hudVisible: state.hudVisible,
+      renderTriangles: renderStats.triangles,
+      calls: renderStats.calls,
+      patchedMaterials: patchedMaterials.length,
+    };
+  },
+  getState() {
+    return { ...state, renderTriangles: renderStats.triangles, calls: renderStats.calls };
+  },
+  buildOpticsRecipeJson,
+};
+
+// =========================================================================
+// 9. Async Boot (All 3 Zero-Copy Worlds in Parallel)
+// =========================================================================
+async function boot() {
+  bindControls();
+  setHudVisible(state.hudVisible);
+  try {
+    await Promise.all([buildWorldO1(), buildWorldO2(), buildWorldO3()]);
+    // Propagate current viewport width to all newly registered AR materials
+    postV3.setSize(window.innerWidth, window.innerHeight);
+    applyWorldRig(state.preset, true);
+    applyCameraPose(state.tSec);
+    renderOnce();
+    renderOnce();
+    window.__AR_OPTICS__.ready = true;
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!state.manualShot) {
+        state.tSec += clock.getDelta();
+        controls.update();
+        postV3.atmospherePass.uniforms.uTime.value = state.tSec;
+        postV3.edgeFeatherPass.uniforms.uFrame.value = (postV3.edgeFeatherPass.uniforms.uFrame.value + 1) % 1024;
+        renderOnce();
+      }
+    }
+    animate();
+  } catch (err) {
+    window.__AR_OPTICS__.initError = err?.stack || String(err);
+    console.error('Studio boot failed:', err);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

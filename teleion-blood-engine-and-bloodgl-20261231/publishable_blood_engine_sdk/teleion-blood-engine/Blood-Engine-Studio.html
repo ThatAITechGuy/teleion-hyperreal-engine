@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teleion Blood Engine Studio — Unity-API + BloodGL Dual-Backend Editor</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --panel: #131821;
+      --panel-alt: #181f2b;
+      --border: #263143;
+      --text: #e6edf7;
+      --muted: #8ea0b8;
+      --accent: #d4a459;
+      --accent-2: #5b9bd5;
+      --ok: #4ec98b;
+      --warn: #e09f4e;
+      --danger: #d96b6b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: 46px 1fr 148px;
+      height: 100vh;
+      width: 100vw;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .sep {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    button, select, input[type="number"], input[type="text"] {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-family: var(--sans);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: #2b2416;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.primary {
+      background: #1c2e40;
+      border-color: var(--accent-2);
+      color: #cfe6ff;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #10151e;
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--ok); border-color: #254d39; }
+    .pill.sw { color: var(--accent); border-color: #4f3d21; }
+    .pill.hw { color: var(--accent-2); border-color: #284969; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 248px 1fr 312px;
+      min-height: 0;
+    }
+    .pane {
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .pane-left { border-right: 1px solid var(--border); }
+    .pane-right { border-left: 1px solid var(--border); }
+    .pane-header {
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pane-body {
+      padding: 8px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+    .hierarchy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 7px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 3px;
+      border: 1px solid transparent;
+    }
+    .hierarchy-item:hover { background: #1a2230; }
+    .hierarchy-item.selected {
+      background: #202a3b;
+      border-color: var(--accent);
+    }
+    .hierarchy-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badges {
+      display: flex;
+      gap: 3px;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+    .badge {
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #10151e;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .viewport-pane {
+      display: flex;
+      flex-direction: column;
+      background: #090c10;
+      min-height: 0;
+      min-width: 0;
+    }
+    .canvas-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 10px;
+      min-height: 0;
+    }
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      max-width: 920px;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #0a0d13;
+    }
+    .canvas-frame canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: auto;
+      cursor: crosshair;
+    }
+    .canvas-frame canvas.hidden { display: none; }
+    .viewport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--panel-alt);
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .section {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .field label {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .field input[type="number"],
+    .field input[type="text"],
+    .field select {
+      width: 100%;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 104px 1fr 48px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .slider-row .val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      color: var(--text);
+    }
+    .console-pane {
+      background: #0a0d12;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+    .console-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--border);
+    }
+    .console-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #c2d0e2;
+    }
+    .console-line .ts { color: #677a94; margin-right: 6px; }
+    .console-line.ok { color: var(--ok); }
+    .console-line.warn { color: var(--warn); }
+    .json-preview {
+      flex: 1;
+      overflow: auto;
+      margin: 0;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #9ec0e6;
+      background: #080b0f;
+    }
+    .row-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <span class="brand">TELEION BLOOD ENGINE STUDIO</span>
+      <span id="wasmBadge" class="pill ok">WASM: LOADING...</span>
+      <div class="sep"></div>
+      <button id="btnPlay" class="active" title="Toggle simulation playback">Pause</button>
+      <button id="btnStep" title="Advance deterministic 1/60s physics step">Step 1/60s</button>
+      <button id="btnReset" title="Reset sandbox scene">Reset</button>
+      <div class="sep"></div>
+      <label for="backendMode" style="font-size:11px;color:var(--muted);">Renderer:</label>
+      <select id="backendMode" title="Switch live between Pure-Blood CPU/Wasm Software Rasterizer and Hardware WebGL2 Command Stream">
+        <option value="blood-software">Pure-Blood CPU/Wasm Software Rasterizer</option>
+        <option value="hardware-webgl2">Hardware WebGL2 Command-Stream</option>
+      </select>
+      <label for="camPreset" style="font-size:11px;color:var(--muted);">Camera:</label>
+      <select id="camPreset">
+        <option value="hero">1: Hero 3/4 Orbit</option>
+        <option value="side">2: Side Physics Drop</option>
+        <option value="top">3: Tactical Overhead</option>
+      </select>
+      <div class="sep"></div>
+      <button id="btnSpawnSphere">+ Sphere</button>
+      <button id="btnSpawnCube">+ Beveled Cube</button>
+      <button id="btnSpawnKnot">+ Torus Knot</button>
+      <button id="btnRaycast" class="primary">Raycast Probe</button>
+      <button id="btnExportJson" class="primary">Export .bloodscene.json</button>
+      <span id="backendPill" class="pill sw">SW-BLOOD</span>
+    </header>
+
+    <main class="workspace">
+      <aside class="pane pane-left">
+        <div class="pane-header">
+          <span>Scene Hierarchy</span>
+          <span id="entityCount" style="font-family:var(--mono);">0 objs</span>
+        </div>
+        <div class="pane-body">
+          <div id="hierarchyList"></div>
+          <div class="section" style="margin-top:10px;">
+            <div class="section-title">Global Simulation &amp; Optics</div>
+            <div class="slider-row">
+              <label for="timeScale">TimeScale</label>
+              <input id="timeScale" type="range" min="0" max="2" step="0.05" value="1.0" />
+              <span id="timeScaleVal" class="val">1.00x</span>
+            </div>
+            <div class="slider-row">
+              <label for="oklabCap">OKLab Cap</label>
+              <input id="oklabCap" type="range" min="0.05" max="0.145" step="0.005" value="0.135" />
+              <span id="oklabCapVal" class="val">0.135</span>
+            </div>
+            <div class="slider-row">
+              <label for="lightAzimuth">Key Azimuth</label>
+              <input id="lightAzimuth" type="range" min="0" max="360" step="2" value="42" />
+              <span id="lightAzimuthVal" class="val">42°</span>
+            </div>
+            <div class="slider-row">
+              <label for="lightIntensity">Key Intensity</label>
+              <input id="lightIntensity" type="range" min="0.5" max="2.4" step="0.05" value="1.55" />
+              <span id="lightIntensityVal" class="val">1.55</span>
+            </div>
+          </div>
+          <div class="section">
+            <div class="section-title">Physics.Raycast Hit</div>
+            <div id="raycastReadout" style="font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.45;">
+              Click viewport or press Raycast Probe
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="viewport-pane">
+        <div class="canvas-stage">
+          <div class="canvas-frame">
+            <canvas id="swCanvas" width="640" height="360"></canvas>
+            <canvas id="hwCanvas" width="640" height="360" class="hidden"></canvas>
+          </div>
+        </div>
+        <div class="viewport-bar">
+          <span id="statBackend">Backend: blood-software</span>
+          <span id="statDraws">Draws: 0 · Tris: 0 · Px: 0</span>
+          <span id="statCmds">CmdStream: 0 ops (00000000)</span>
+          <span id="statSim">t=0.00s · step=0 · hash=0000000000000000</span>
+          <span id="statImports">Wasm Imports: 0 (30A+30B)</span>
+        </div>
+      </section>
+
+      <aside class="pane pane-right">
+        <div class="pane-header">
+          <span>Inspector</span>
+          <span id="selectedIdLabel" style="font-family:var(--mono);">None</span>
+        </div>
+        <div class="pane-body" id="inspectorPanel">
+          <div class="section">
+            <div class="section-title">
+              <span>GameObject</span>
+              <label style="font-size:11px;color:var(--text);text-transform:none;">
+                <input id="inspActive" type="checkbox" checked /> Active
+              </label>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Name</label><input id="inspName" type="text" /></div>
+              <div class="field">
+                <label>Mesh</label>
+                <select id="inspMesh">
+                  <option value="0">None</option>
+                  <option value="1">Beveled Cube</option>
+                  <option value="2">Geodesic Sphere</option>
+                  <option value="3">Blood Torus Knot</option>
+                  <option value="4">Blood Ribbed Sphere</option>
+                  <option value="5">Blood Pedestal</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button id="btnCloneObj">Instantiate Clone</button>
+              <button id="btnDestroyObj" style="border-color:#693030;color:#f0a8a8;">Destroy</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Transform (Blood Wasm TRS)</div>
+            <div class="grid-3">
+              <div class="field"><label>Pos X</label><input id="posX" type="number" step="0.1" /></div>
+              <div class="field"><label>Pos Y</label><input id="posY" type="number" step="0.1" /></div>
+              <div class="field"><label>Pos Z</label><input id="posZ" type="number" step="0.1" /></div>
+            </div>
+            <div class="grid-3">
+              <div class="field"><label>Rot X°</label><input id="rotX" type="number" step="5" /></div>
+              <div class="field"><label>Rot Y°</label><input id="rotY" type="number" step="5" /></div>
+              <div class="field"><label>Rot Z°</label><input id="rotZ" type="number" step="5" /></div>
+            </div>
+            <div class="slider-row">
+              <label for="scaleUniform">Uniform Scale</label>
+              <input id="scaleUniform" type="range" min="0.2" max="2.5" step="0.05" value="1.0" />
+              <span id="scaleUniformVal" class="val">1.00</span>
+            </div>
+          </div>
+
+          <div class="section" id="rbSection">
+            <div class="section-title">
+              <span>Rigidbody Physics</span>
+              <span id="rbVelLabel" style="font-family:var(--mono);font-size:10px;color:var(--muted);">v=0,0,0</span>
+            </div>
+            <div class="slider-row">
+              <label for="rbMass">Mass</label>
+              <input id="rbMass" type="range" min="0.2" max="10" step="0.2" value="1.0" />
+              <span id="rbMassVal" class="val">1.0</span>
+            </div>
+            <div class="slider-row">
+              <label for="rbRestitution">Restitution</label>
+              <input id="rbRestitution" type="range" min="0" max="0.98" step="0.02" value="0.78" />
+              <span id="rbRestitutionVal" class="val">0.78</span>
+            </div>
+            <div class="row-actions">
+              <label style="font-size:11px;display:flex;align-items:center;gap:4px;">
+                <input id="rbGravity" type="checkbox" checked /> Gravity
+              </label>
+              <label style="font-size:11px;display:flex;align-items:center;gap:4px;">
+                <input id="rbKinematic" type="checkbox" /> Kinematic
+              </label>
+              <button id="btnImpulse" class="primary">Apply +Y Impulse</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Material (OKLab AP-R14 Clamped)</div>
+            <div class="slider-row">
+              <label for="matR">Albedo R</label>
+              <input id="matR" type="range" min="0.08" max="0.92" step="0.02" value="0.72" />
+              <span id="matRVal" class="val">0.72</span>
+            </div>
+            <div class="slider-row">
+              <label for="matG">Albedo G</label>
+              <input id="matG" type="range" min="0.08" max="0.92" step="0.02" value="0.58" />
+              <span id="matGVal" class="val">0.58</span>
+            </div>
+            <div class="slider-row">
+              <label for="matB">Albedo B</label>
+              <input id="matB" type="range" min="0.08" max="0.92" step="0.02" value="0.38" />
+              <span id="matBVal" class="val">0.38</span>
+            </div>
+            <div class="slider-row">
+              <label for="matMetal">Metallic</label>
+              <input id="matMetal" type="range" min="0" max="1" step="0.02" value="0.75" />
+              <span id="matMetalVal" class="val">0.75</span>
+            </div>
+            <div class="slider-row">
+              <label for="matRough">Roughness</label>
+              <input id="matRough" type="range" min="0.08" max="0.95" step="0.02" value="0.28" />
+              <span id="matRoughVal" class="val">0.28</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="console-pane">
+      <div class="console-col">
+        <div class="pane-header">
+          <span>Engine Console (Deterministic Blood Lifecycle &amp; Telemetry)</span>
+          <button id="btnClearLog" style="padding:1px 6px;font-size:10px;">Clear</button>
+        </div>
+        <div id="consoleLog" class="console-log"></div>
+      </div>
+      <div class="console-col" style="border-right:none;">
+        <div class="pane-header">
+          <span>Standalone Scene JSON Snapshot</span>
+          <span style="font-family:var(--mono);font-size:10px;">teleion.bloodscene.v1</span>
+        </div>
+        <pre id="jsonPreview" class="json-preview">{ "status": "initializing..." }</pre>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import {
+      loadBloodUnityEngine,
+      SceneManager,
+      GameObject,
+      Rigidbody,
+      SphereCollider,
+      BoxCollider,
+      Camera,
+      Light,
+      LightType,
+      AudioSource,
+      MonoBehaviour,
+      Physics,
+      Time,
+      Vector3,
+      ForceMode,
+    } from "/vendor/30a/blood_unity_shim.mjs";
+    import {
+      GL,
+      createBloodGLContext,
+      mat4Perspective,
+      mat4LookAt,
+      mat4Mul,
+      HARDWARE_VERT_GLSL,
+      HARDWARE_FRAG_GLSL,
+    } from "/vendor/30b/blood_gl_context.mjs";
+    import {
+      buildBeveledCube,
+      buildGeodesicIcosahedron,
+    } from "./geometry_meshes.mjs";
+
+    const WIDTH = 640;
+    const HEIGHT = 360;
+
+    const $ = (id) => document.getElementById(id);
+    const swCanvas = $("swCanvas");
+    const hwCanvas = $("hwCanvas");
+    const swCtx = swCanvas.getContext("2d");
+
+    const state = {
+      ready: false,
+      playing: true,
+      backend: "blood-software",
+      camPreset: "hero",
+      oklabCap: 0.135,
+      lightAzimuthDeg: 42,
+      lightIntensity: 1.55,
+      selectedId: null,
+      unityWasm: null,
+      bloodGl: null,
+      hwGl: null,
+      hwProg: null,
+      hwBufferMap: new Map(),
+      meshes: new Map(),
+      scene: null,
+      camObj: null,
+      lastRaycast: null,
+      lastExportedJson: null,
+      frameCounter: 0,
+      spawnSerial: 1,
+      swFramesRendered: 0,
+      hwFramesRendered: 0,
+    };
+
+    function logMsg(msg, cls = "") {
+      const el = $("consoleLog");
+      const now = new Date().toISOString().slice(11, 19);
+      const line = document.createElement("div");
+      line.className = `console-line ${cls}`;
+      line.innerHTML = `<span class="ts">[${now}]</span>${msg}`;
+      el.appendChild(line);
+      while (el.children.length > 80) el.removeChild(el.firstChild);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function compileHwProgram(hwGl) {
+      const vs = hwGl.createShader(hwGl.VERTEX_SHADER);
+      hwGl.shaderSource(vs, HARDWARE_VERT_GLSL);
+      hwGl.compileShader(vs);
+      if (!hwGl.getShaderParameter(vs, hwGl.COMPILE_STATUS)) {
+        throw new Error(`HW VS error: ${hwGl.getShaderInfoLog(vs)}`);
+      }
+      const fs = hwGl.createShader(hwGl.FRAGMENT_SHADER);
+      hwGl.shaderSource(fs, HARDWARE_FRAG_GLSL);
+      hwGl.compileShader(fs);
+      if (!hwGl.getShaderParameter(fs, hwGl.COMPILE_STATUS)) {
+        throw new Error(`HW FS error: ${hwGl.getShaderInfoLog(fs)}`);
+      }
+      const prog = hwGl.createProgram();
+      hwGl.attachShader(prog, vs);
+      hwGl.attachShader(prog, fs);
+      hwGl.linkProgram(prog);
+      if (!hwGl.getProgramParameter(prog, hwGl.LINK_STATUS)) {
+        throw new Error(`HW link error: ${hwGl.getProgramInfoLog(prog)}`);
+      }
+      return prog;
+    }
+
+    function registerMesh(meshId, name, meshData) {
+      const gl = state.bloodGl;
+      const vb = gl.createBuffer();
+      gl.bindBuffer(GL.ARRAY_BUFFER, vb);
+      gl.bufferData(GL.ARRAY_BUFFER, meshData.vertices, GL.STATIC_DRAW);
+      const ib = gl.createBuffer();
+      gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, ib);
+      gl.bufferData(GL.ELEMENT_ARRAY_BUFFER, meshData.indices, GL.STATIC_DRAW);
+
+      if (state.hwGl) {
+        const hw = state.hwGl;
+        const vao = hw.createVertexArray();
+        hw.bindVertexArray(vao);
+        const hvb = hw.createBuffer();
+        hw.bindBuffer(hw.ARRAY_BUFFER, hvb);
+        hw.bufferData(hw.ARRAY_BUFFER, meshData.vertices, hw.STATIC_DRAW);
+        const hib = hw.createBuffer();
+        hw.bindBuffer(hw.ELEMENT_ARRAY_BUFFER, hib);
+        hw.bufferData(hw.ELEMENT_ARRAY_BUFFER, meshData.indices, hw.STATIC_DRAW);
+        hw.enableVertexAttribArray(0);
+        hw.vertexAttribPointer(0, 3, hw.FLOAT, false, 32, 0);
+        hw.enableVertexAttribArray(1);
+        hw.vertexAttribPointer(1, 3, hw.FLOAT, false, 32, 12);
+        hw.enableVertexAttribArray(2);
+        hw.vertexAttribPointer(2, 2, hw.FLOAT, false, 32, 24);
+        hw.bindVertexArray(null);
+        state.hwBufferMap.set(vb.id, { vao, hvb, hib });
+      }
+      state.meshes.set(meshId, { name, vb, ib, iCount: meshData.iCount, triCount: meshData.triCount });
+    }
+
+    class StudioOrbiter extends MonoBehaviour {
+      constructor(speedDeg = 28) {
+        super();
+        this.speedDeg = speedDeg;
+      }
+      update(dt) {
+        const e = this.transform.localEulerAngles;
+        this.transform.localEulerAngles = new Vector3(e.x, (e.y + this.speedDeg * dt) % 360, e.z);
+      }
+    }
+
+    class CollisionLogger extends MonoBehaviour {
+      onCollisionEnter(col) {
+        if (col.isGround) {
+          logMsg(`Collision: ${this.gameObject.name} bounced on ground (y=${this.transform.position.y.toFixed(2)})`, "ok");
+        }
+      }
+    }
+
+    function buildDefaultScene() {
+      if (state.scene) state.scene.dispose();
+      const scene = SceneManager.createScene(state.unityWasm, "TeleionBloodSandbox");
+      state.scene = scene;
+      Physics.gravity = new Vector3(0, -9.81, 0);
+      Physics.groundY = 0;
+      Physics.groundEnabled = true;
+      Time.fixedDeltaTime = 1 / 60;
+      Time.timeScale = Number($("timeScale").value);
+
+      // Main Camera & Directional Light
+      const camObj = new GameObject("MainCamera", {
+        position: new Vector3(0, 3.0, 7.6),
+        tag: "MainCamera",
+        meshId: 0,
+      });
+      camObj.addComponent(Camera, { fieldOfView: 38, aspect: WIDTH / HEIGHT, nearClipPlane: 0.1, farClipPlane: 80 });
+      state.camObj = camObj;
+
+      const lightObj = new GameObject("KeySunLight", {
+        position: new Vector3(4.5, 6.5, 4.0),
+        meshId: 0,
+      });
+      lightObj.addComponent(Light, { type: LightType.Directional, color: [1.0, 0.96, 0.9], intensity: state.lightIntensity });
+
+      // Floor Pedestal
+      const floor = new GameObject("StudioPedestal", {
+        position: new Vector3(0, 0, 0),
+        tag: "Floor",
+        layer: 1,
+        meshId: 5,
+        color: [0.30, 0.34, 0.39, 1.0],
+        metallic: 0.32,
+        roughness: 0.62,
+      });
+      floor.addComponent(BoxCollider, { center: new Vector3(0, -0.5, 0), size: new Vector3(9.0, 1.0, 9.0) });
+
+      // Rotating Parent Rig + Child Beacon (proving parent/child TRS inheritance live!)
+      const rig = new GameObject("AnodizedTorusRig", {
+        position: new Vector3(-1.45, 1.45, -0.2),
+        eulerAngles: new Vector3(14, 24, 0),
+        layer: 2,
+        meshId: 3,
+        color: [0.72, 0.57, 0.36, 1.0],
+        metallic: 0.80,
+        roughness: 0.28,
+      });
+      rig.addComponent(SphereCollider, { radius: 1.15 });
+      rig.addComponent(new StudioOrbiter(24));
+
+      const childBeacon = new GameObject("OrbitalBeaconChild", {
+        parent: rig,
+        position: new Vector3(0, 1.55, 0),
+        scale: new Vector3(0.45, 0.45, 0.45),
+        layer: 2,
+        meshId: 1,
+        color: [0.62, 0.68, 0.76, 1.0],
+        metallic: 0.65,
+        roughness: 0.32,
+      });
+      childBeacon.addComponent(BoxCollider, { size: new Vector3(0.9, 0.9, 0.9) });
+
+      // Bouncing Dynamic Sphere (Rigidbody + SphereCollider + AudioSource)
+      const ball = new GameObject("HeroPhysicsSphere", {
+        position: new Vector3(1.55, 3.8, 0.35),
+        tag: "Player",
+        layer: 2,
+        meshId: 4,
+        color: [0.54, 0.64, 0.74, 1.0],
+        metallic: 0.68,
+        roughness: 0.24,
+      });
+      ball.addComponent(Rigidbody, { mass: 1.2, restitution: 0.84, drag: 0.01, useGravity: true });
+      ball.addComponent(SphereCollider, { radius: 0.72 });
+      ball.addComponent(AudioSource, { clipId: 1, volume: 0.85, playOnAwake: true, playOnCollision: true });
+      ball.addComponent(new CollisionLogger());
+
+      // Chamfered Beveled Cube
+      const crate = new GameObject("BeveledTitaniumCube", {
+        position: new Vector3(0.15, 0.55, 1.55),
+        eulerAngles: new Vector3(0, 32, 0),
+        layer: 2,
+        meshId: 1,
+        color: [0.58, 0.52, 0.46, 1.0],
+        metallic: 0.55,
+        roughness: 0.38,
+      });
+      crate.addComponent(BoxCollider, { size: new Vector3(1.0, 1.0, 1.0) });
+
+      state.selectedId = ball.id;
+      rebuildHierarchy();
+      syncInspectorFromSelected();
+      updateJsonPreview();
+      logMsg("Scene initialized in blood_unity_engine.wasm (6 GameObjects, parent/child TRS + Rigidbody + Colliders)", "ok");
+    }
+
+    function getCameraEyeTarget() {
+      if (state.camPreset === "side") return { eye: [7.4, 2.2, 1.2], target: [0.2, 1.4, 0.0] };
+      if (state.camPreset === "top") return { eye: [0.0, 9.2, 2.8], target: [0.0, 0.4, 0.0] };
+      return { eye: [0.35, 3.1, 7.2], target: [0.0, 1.15, 0.0] };
+    }
+
+    function renderFrame() {
+      const gl = state.bloodGl;
+      if (!gl || !state.scene) return;
+
+      const { eye, target } = getCameraEyeTarget();
+      const proj = mat4Perspective((38 * Math.PI) / 180, WIDTH / HEIGHT, 0.1, 80.0);
+      const view = mat4LookAt(eye, target);
+      const vp = mat4Mul(proj, view);
+
+      const az = (state.lightAzimuthDeg * Math.PI) / 180;
+      const lx = Math.cos(az) * 0.78;
+      const lz = Math.sin(az) * 0.78;
+      const ly = 0.74;
+
+      gl.resetCommandStream();
+      gl.viewport(0, 0, WIDTH, HEIGHT);
+      gl.clearColor(0.055, 0.072, 0.102, 1.0);
+      gl.clear(GL.COLOR_BUFFER_BIT | GL.DEPTH_BUFFER_BIT);
+      gl.enable(GL.DEPTH_TEST);
+      gl.enable(GL.CULL_FACE);
+      gl.useProgram(state.swProg);
+
+      const uMvp = gl.getUniformLocation(state.swProg, "uMvp");
+      const uModel = gl.getUniformLocation(state.swProg, "uModel");
+      const uAlbedo = gl.getUniformLocation(state.swProg, "uAlbedo");
+      const uMatParams = gl.getUniformLocation(state.swProg, "uMatParams");
+      const uLightDir = gl.getUniformLocation(state.swProg, "uLightDir");
+      const uCamPos = gl.getUniformLocation(state.swProg, "uCamPos");
+
+      gl.uniform4f(uLightDir, lx, ly, lz, state.lightIntensity);
+      gl.uniform4f(uCamPos, eye[0], eye[1], eye[2], 0.0);
+
+      for (const go of state.scene.gameObjects) {
+        if (!go.activeInHierarchy || go.meshId <= 0) continue;
+        const mesh = state.meshes.get(go.meshId);
+        if (!mesh) continue;
+        const modelF32 = new Float32Array(go.transform.localToWorldMatrix);
+        const mvp = mat4Mul(vp, modelF32);
+        const col = go.color;
+        const selectedBoost = go.id === state.selectedId ? 0.16 : 0.0;
+
+        gl.uniformMatrix4fv(uModel, false, modelF32);
+        gl.uniformMatrix4fv(uMvp, false, mvp);
+        gl.uniform4f(uAlbedo, col[0], col[1], col[2], go.metallic);
+        gl.uniform4f(uMatParams, go.roughness, 0.34 + selectedBoost, state.oklabCap, 0.22);
+        gl.bindBuffer(GL.ARRAY_BUFFER, mesh.vb);
+        gl.bindBuffer(GL.ELEMENT_ARRAY_BUFFER, mesh.ib);
+        gl.drawElements(GL.TRIANGLES, mesh.iCount, GL.UNSIGNED_INT, 0);
+      }
+
+      if (state.backend === "blood-software" || !state.hwGl) {
+        const rgba = gl.getFramebufferTopDown();
+        const img = new ImageData(rgba, WIDTH, HEIGHT);
+        swCtx.putImageData(img, 0, 0);
+        state.swFramesRendered++;
+      } else {
+        state.hwGl.useProgram(state.hwProg);
+        gl.replayOnHardwareWebGL2(state.hwGl, state.hwProg, state.hwBufferMap);
+        state.hwFramesRendered++;
+      }
+
+      const fstats = gl.getFrameStats();
+      const cstream = gl.getCommandStreamSummary();
+      $("statBackend").textContent = `Backend: ${state.backend}`;
+      $("statDraws").textContent = `Draws: ${fstats.drawCalls} · Tris: ${fstats.drawnTris} · Px: ${fstats.pixelsShaded}`;
+      $("statCmds").textContent = `CmdStream: ${cstream.commandCount} ops (${cstream.checksumHex})`;
+      $("statSim").textContent = `t=${Time.time.toFixed(2)}s · step=${Time.fixedStepCount} · hash=${state.scene.stateHash()}`;
+
+      // Keep live Inspector position/velocity fresh while playing
+      const sel = state.scene.getById(state.selectedId);
+      if (sel && state.playing && state.frameCounter % 6 === 0) {
+        const p = sel.transform.localPosition;
+        if (document.activeElement?.tagName !== "INPUT") {
+          $("posX").value = p.x.toFixed(2);
+          $("posY").value = p.y.toFixed(2);
+          $("posZ").value = p.z.toFixed(2);
+        }
+        const rb = sel.getComponent(Rigidbody);
+        if (rb) {
+          const v = rb.velocity;
+          $("rbVelLabel").textContent = `v=${v.x.toFixed(1)},${v.y.toFixed(1)},${v.z.toFixed(1)}`;
+        }
+      }
+    }
+
+    function rebuildHierarchy() {
+      const list = $("hierarchyList");
+      list.innerHTML = "";
+      const objs = state.scene ? state.scene.gameObjects : [];
+      $("entityCount").textContent = `${objs.length} objs`;
+
+      for (const go of objs) {
+        const row = document.createElement("div");
+        row.className = "hierarchy-item" + (go.id === state.selectedId ? " selected" : "");
+        const depth = go.transform.parent ? 1 : 0;
+        const badges = [];
+        if (go.getComponent(Rigidbody)) badges.push("RB");
+        if (go.getComponent(SphereCollider) || go.getComponent(BoxCollider)) badges.push("COL");
+        if (go.getComponent(Camera)) badges.push("CAM");
+        if (go.getComponent(Light)) badges.push("LGT");
+        if (go.getComponent(AudioSource)) badges.push("AUD");
+
+        row.innerHTML = `
+          <span class="hierarchy-name" style="padding-left:${depth * 14}px;">
+            <span>${depth ? "↳" : "•"}</span>
+            <span>${go.name}</span>
+          </span>
+          <span class="badges">${badges.map((b) => `<span class="badge">${b}</span>`).join("")}</span>
+        `;
+        row.addEventListener("click", () => {
+          state.selectedId = go.id;
+          rebuildHierarchy();
+          syncInspectorFromSelected();
+        });
+        list.appendChild(row);
+      }
+    }
+
+    function syncInspectorFromSelected() {
+      const go = state.scene?.getById(state.selectedId);
+      $("selectedIdLabel").textContent = go ? `#${go.id} ${go.name}` : "None";
+      if (!go) return;
+
+      $("inspActive").checked = go.activeSelf;
+      $("inspName").value = go.name;
+      $("inspMesh").value = String(go.meshId);
+
+      const p = go.transform.localPosition;
+      const e = go.transform.localEulerAngles;
+      const s = go.transform.localScale;
+      $("posX").value = p.x.toFixed(2);
+      $("posY").value = p.y.toFixed(2);
+      $("posZ").value = p.z.toFixed(2);
+      $("rotX").value = e.x.toFixed(1);
+      $("rotY").value = e.y.toFixed(1);
+      $("rotZ").value = e.z.toFixed(1);
+      $("scaleUniform").value = s.x.toFixed(2);
+      $("scaleUniformVal").textContent = s.x.toFixed(2);
+
+      const rb = go.getComponent(Rigidbody);
+      $("rbSection").style.opacity = rb ? "1.0" : "0.45";
+      if (rb) {
+        $("rbMass").value = rb.mass.toFixed(1);
+        $("rbMassVal").textContent = rb.mass.toFixed(1);
+        $("rbRestitution").value = rb.restitution.toFixed(2);
+        $("rbRestitutionVal").textContent = rb.restitution.toFixed(2);
+        $("rbGravity").checked = rb.useGravity;
+        $("rbKinematic").checked = rb.isKinematic;
+        const v = rb.velocity;
+        $("rbVelLabel").textContent = `v=${v.x.toFixed(1)},${v.y.toFixed(1)},${v.z.toFixed(1)}`;
+      } else {
+        $("rbVelLabel").textContent = "static";
+      }
+
+      const c = go.color;
+      $("matR").value = c[0].toFixed(2); $("matRVal").textContent = c[0].toFixed(2);
+      $("matG").value = c[1].toFixed(2); $("matGVal").textContent = c[1].toFixed(2);
+      $("matB").value = c[2].toFixed(2); $("matBVal").textContent = c[2].toFixed(2);
+      $("matMetal").value = go.metallic.toFixed(2); $("matMetalVal").textContent = go.metallic.toFixed(2);
+      $("matRough").value = go.roughness.toFixed(2); $("matRoughVal").textContent = go.roughness.toFixed(2);
+    }
+
+    function switchBackend(mode) {
+      if (mode === "hardware-webgl2" && !state.hwGl) {
+        logMsg("Hardware WebGL2 context unavailable; staying on Pure-Blood Software Rasterizer", "warn");
+        mode = "blood-software";
+      }
+      state.backend = mode;
+      $("backendMode").value = mode;
+      const isSw = mode === "blood-software";
+      swCanvas.classList.toggle("hidden", !isSw);
+      hwCanvas.classList.toggle("hidden", isSw);
+      const pill = $("backendPill");
+      pill.textContent = isSw ? "SW-BLOOD" : "HW-WEBGL2";
+      pill.className = "pill " + (isSw ? "sw" : "hw");
+      renderFrame();
+      logMsg(`Renderer backend switched live -> ${mode}`, "ok");
+    }
+
+    function runRaycast(origin, dir) {
+      const hit = Physics.Raycast(origin, dir.normalized, 60.0, -1, true);
+      state.lastRaycast = hit;
+      if (hit && hit.hit) {
+        const label = hit.isGround ? "GroundPlane" : (hit.gameObject?.name || `Entity#${hit.entityId}`);
+        $("raycastReadout").textContent =
+          `HIT: ${label}\n` +
+          `dist=${hit.distance.toFixed(4)}m\n` +
+          `pt=(${hit.point.x.toFixed(2)}, ${hit.point.y.toFixed(2)}, ${hit.point.z.toFixed(2)})\n` +
+          `n=(${hit.normal.x.toFixed(2)}, ${hit.normal.y.toFixed(2)}, ${hit.normal.z.toFixed(2)})`;
+        if (hit.gameObject) {
+          state.selectedId = hit.gameObject.id;
+          rebuildHierarchy();
+          syncInspectorFromSelected();
+        }
+        logMsg(`Physics.Raycast HIT ${label} @ d=${hit.distance.toFixed(3)}m`, "ok");
+      } else {
+        $("raycastReadout").textContent = "MISS (no collider intersected)";
+        logMsg("Physics.Raycast -> MISS", "warn");
+      }
+      return hit;
+    }
+
+    function updateJsonPreview() {
+      if (!state.scene) return;
+      const snap = state.scene.toJSON();
+      state.lastExportedJson = JSON.stringify(snap, null, 2);
+      $("jsonPreview").textContent = state.lastExportedJson.slice(0, 2600);
+      return snap;
+    }
+
+    function wireControls() {
+      $("btnPlay").addEventListener("click", () => {
+        state.playing = !state.playing;
+        $("btnPlay").textContent = state.playing ? "Pause" : "Play";
+        $("btnPlay").classList.toggle("active", state.playing);
+        logMsg(state.playing ? "Playback resumed" : "Playback paused");
+      });
+
+      $("btnStep").addEventListener("click", () => {
+        state.playing = false;
+        $("btnPlay").textContent = "Play";
+        $("btnPlay").classList.remove("active");
+        state.scene.step(1 / 60);
+        renderFrame();
+        syncInspectorFromSelected();
+        logMsg(`Stepped +1/60s -> fixedStep=${Time.fixedStepCount}`);
+      });
+
+      $("btnReset").addEventListener("click", () => {
+        buildDefaultScene();
+        renderFrame();
+      });
+
+      $("backendMode").addEventListener("change", (ev) => switchBackend(ev.target.value));
+      $("camPreset").addEventListener("change", (ev) => {
+        state.camPreset = ev.target.value;
+        renderFrame();
+        logMsg(`Camera preset -> ${state.camPreset}`);
+      });
+
+      $("timeScale").addEventListener("input", (ev) => {
+        const v = Number(ev.target.value);
+        Time.timeScale = v;
+        $("timeScaleVal").textContent = `${v.toFixed(2)}x`;
+      });
+      $("oklabCap").addEventListener("input", (ev) => {
+        state.oklabCap = Math.min(0.145, Number(ev.target.value));
+        $("oklabCapVal").textContent = state.oklabCap.toFixed(3);
+        renderFrame();
+      });
+      $("lightAzimuth").addEventListener("input", (ev) => {
+        state.lightAzimuthDeg = Number(ev.target.value);
+        $("lightAzimuthVal").textContent = `${state.lightAzimuthDeg}°`;
+        renderFrame();
+      });
+      $("lightIntensity").addEventListener("input", (ev) => {
+        state.lightIntensity = Number(ev.target.value);
+        $("lightIntensityVal").textContent = state.lightIntensity.toFixed(2);
+        renderFrame();
+      });
+
+      function spawnEntity(kind) {
+        const idx = state.spawnSerial++;
+        const offsetX = ((idx % 5) - 2) * 0.75;
+        const offsetZ = ((idx % 3) - 1) * 0.65;
+        const meshId = kind === "sphere" ? 2 : kind === "cube" ? 1 : 3;
+        const go = new GameObject(`Spawned_${kind}_${idx}`, {
+          position: new Vector3(offsetX, 4.2, offsetZ),
+          layer: 2,
+          meshId,
+          color: kind === "knot" ? [0.72, 0.56, 0.38, 1.0] : [0.56, 0.64, 0.72, 1.0],
+          metallic: 0.65,
+          roughness: 0.30,
+        });
+        go.addComponent(Rigidbody, { mass: 1.0, restitution: 0.76, useGravity: true });
+        if (kind === "cube") go.addComponent(BoxCollider, { size: new Vector3(1.0, 1.0, 1.0) });
+        else go.addComponent(SphereCollider, { radius: 0.55 });
+        state.selectedId = go.id;
+        rebuildHierarchy();
+        syncInspectorFromSelected();
+        renderFrame();
+        logMsg(`Spawned ${go.name} (#${go.id}) with Rigidbody + Collider`, "ok");
+      }
+      $("btnSpawnSphere").addEventListener("click", () => spawnEntity("sphere"));
+      $("btnSpawnCube").addEventListener("click", () => spawnEntity("cube"));
+      $("btnSpawnKnot").addEventListener("click", () => spawnEntity("knot"));
+
+      $("btnRaycast").addEventListener("click", () => {
+        const sel = state.scene.getById(state.selectedId);
+        const p = sel ? sel.transform.position : new Vector3(0, 1, 0);
+        runRaycast(new Vector3(p.x, p.y + 6.0, p.z), Vector3.down);
+      });
+
+      $("btnExportJson").addEventListener("click", () => {
+        updateJsonPreview();
+        const blob = new Blob([state.lastExportedJson], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${state.scene.name}.bloodscene.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        logMsg(`Exported standalone ${state.scene.name}.bloodscene.json (${state.lastExportedJson.length} B)`, "ok");
+      });
+
+      $("btnClearLog").addEventListener("click", () => { $("consoleLog").innerHTML = ""; });
+
+      // Viewport click-to-raycast
+      function onViewportClick(ev) {
+        const rect = ev.currentTarget.getBoundingClientRect();
+        const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = 1 - ((ev.clientY - rect.top) / rect.height) * 2;
+        const { eye, target } = getCameraEyeTarget();
+        const fwd = new Vector3(target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]).normalized;
+        const right = new Vector3(-fwd.z, 0, fwd.x).normalized;
+        const up = new Vector3(
+          right.y * fwd.z - right.z * fwd.y,
+          right.z * fwd.x - right.x * fwd.z,
+          right.x * fwd.y - right.y * fwd.x
+        ).normalized;
+        const tanHalf = Math.tan((38 * Math.PI) / 360);
+        const aspect = WIDTH / HEIGHT;
+        const rayDir = fwd
+          .add(right.scale(nx * tanHalf * aspect))
+          .add(up.scale(ny * tanHalf));
+        runRaycast(new Vector3(eye[0], eye[1], eye[2]), rayDir);
+      }
+      swCanvas.addEventListener("click", onViewportClick);
+      hwCanvas.addEventListener("click", onViewportClick);
+
+      // Inspector live mutations
+      $("inspActive").addEventListener("change", (ev) => {
+        const go = state.scene?.getById(state.selectedId);
+        if (go) { go.activeSelf = ev.target.checked; renderFrame(); }
+      });
+      $("inspName").addEventListener("input", (ev) => {
+        const go = state.scene?.getById(state.selectedId);
+        if (go) { go.name = ev.target.value; rebuildHierarchy(); }
+      });
+      $("inspMesh").addEventListener("change", (ev) => {
+        const go = state.scene?.getById(state.selectedId);
+        if (go) { go.meshId = Number(ev.target.value); renderFrame(); }
+      });
+      $("btnCloneObj").addEventListener("click", () => {
+        const go = state.scene?.getById(state.selectedId);
+        if (!go) return;
+        const cloned = GameObject.Instantiate(go);
+        const p = cloned.transform.localPosition;
+        cloned.transform.localPosition = new Vector3(p.x + 1.2, p.y + 0.6, p.z);
+        state.selectedId = cloned.id;
+        rebuildHierarchy();
+        syncInspectorFromSelected();
+        renderFrame();
+        logMsg(`GameObject.Instantiate -> ${cloned.name} (#${cloned.id})`, "ok");
+      });
+      $("btnDestroyObj").addEventListener("click", () => {
+        const go = state.scene?.getById(state.selectedId);
+        if (!go || go.name === "MainCamera" || go.name === "StudioPedestal") return;
+        const nm = go.name;
+        GameObject.Destroy(go, true);
+        state.selectedId = state.scene.gameObjects[0]?.id ?? null;
+        rebuildHierarchy();
+        syncInspectorFromSelected();
+        renderFrame();
+        logMsg(`GameObject.Destroy -> ${nm}`, "warn");
+      });
+
+      const applyTransform = () => {
+        const go = state.scene?.getById(state.selectedId);
+        if (!go) return;
+        go.transform.localPosition = new Vector3(Number($("posX").value), Number($("posY").value), Number($("posZ").value));
+        go.transform.localEulerAngles = new Vector3(Number($("rotX").value), Number($("rotY").value), Number($("rotZ").value));
+        const sc = Number($("scaleUniform").value);
+        $("scaleUniformVal").textContent = sc.toFixed(2);
+        go.transform.localScale = new Vector3(sc, sc, sc);
+        renderFrame();
+      };
+      for (const id of ["posX", "posY", "posZ", "rotX", "rotY", "rotZ", "scaleUniform"]) {
+        $(id).addEventListener("input", applyTransform);
+      }
+
+      $("rbMass").addEventListener("input", (ev) => {
+        const rb = state.scene?.getById(state.selectedId)?.getComponent(Rigidbody);
+        if (rb) { rb.mass = Number(ev.target.value); $("rbMassVal").textContent = rb.mass.toFixed(1); }
+      });
+      $("rbRestitution").addEventListener("input", (ev) => {
+        const rb = state.scene?.getById(state.selectedId)?.getComponent(Rigidbody);
+        if (rb) { rb.restitution = Number(ev.target.value); $("rbRestitutionVal").textContent = rb.restitution.toFixed(2); }
+      });
+      $("rbGravity").addEventListener("change", (ev) => {
+        const rb = state.scene?.getById(state.selectedId)?.getComponent(Rigidbody);
+        if (rb) rb.useGravity = ev.target.checked;
+      });
+      $("rbKinematic").addEventListener("change", (ev) => {
+        const rb = state.scene?.getById(state.selectedId)?.getComponent(Rigidbody);
+        if (rb) rb.isKinematic = ev.target.checked;
+      });
+      $("btnImpulse").addEventListener("click", () => {
+        const rb = state.scene?.getById(state.selectedId)?.getComponent(Rigidbody);
+        if (rb) {
+          rb.addForce(new Vector3(0, 7.5, 0), ForceMode.Impulse);
+          logMsg(`Applied +7.5Y impulse to ${rb.gameObject.name}`, "ok");
+        }
+      });
+
+      const applyMat = () => {
+        const go = state.scene?.getById(state.selectedId);
+        if (!go) return;
+        const r = Number($("matR").value), g = Number($("matG").value), b = Number($("matB").value);
+        const m = Number($("matMetal").value), rough = Number($("matRough").value);
+        $("matRVal").textContent = r.toFixed(2);
+        $("matGVal").textContent = g.toFixed(2);
+        $("matBVal").textContent = b.toFixed(2);
+        $("matMetalVal").textContent = m.toFixed(2);
+        $("matRoughVal").textContent = rough.toFixed(2);
+        go.color = [r, g, b, 1.0];
+        go.metallic = m;
+        go.roughness = rough;
+        renderFrame();
+      };
+      for (const id of ["matR", "matG", "matB", "matMetal", "matRough"]) {
+        $(id).addEventListener("input", applyMat);
+      }
+    }
+
+    function tickLoop() {
+      state.frameCounter++;
+      if (state.playing && state.scene) {
+        state.scene.step(1 / 60);
+      }
+      renderFrame();
+      requestAnimationFrame(tickLoop);
+    }
+
+    async function boot() {
+      try {
+        const [unityResp, glResp] = await Promise.all([
+          fetch("/vendor/30a/build/blood_unity_engine.wasm"),
+          fetch("/vendor/30b/build/blood_gl.wasm"),
+        ]);
+        if (!unityResp.ok || !glResp.ok) {
+          throw new Error(`Wasm HTTP load failed: 30A=${unityResp.status} 30B=${glResp.status}`);
+        }
+        const [unityBuf, glBuf] = await Promise.all([unityResp.arrayBuffer(), glResp.arrayBuffer()]);
+        state.unityWasm = await loadBloodUnityEngine(new Uint8Array(unityBuf));
+        state.bloodGl = await createBloodGLContext(new Uint8Array(glBuf), {
+          width: WIDTH,
+          height: HEIGHT,
+          backend: "blood-software",
+          skyBackdrop: true,
+        });
+
+        // Program handle for BloodGL state machine
+        const swVs = state.bloodGl.createShader(GL.VERTEX_SHADER);
+        const swFs = state.bloodGl.createShader(GL.FRAGMENT_SHADER);
+        state.swProg = state.bloodGl.createProgram();
+        state.bloodGl.attachShader(state.swProg, swVs);
+        state.bloodGl.attachShader(state.swProg, swFs);
+        state.bloodGl.linkProgram(state.swProg);
+
+        // Initialize Hardware WebGL2 Backend 2 context
+        const hwGl = hwCanvas.getContext("webgl2", { antialias: true, preserveDrawingBuffer: true });
+        if (hwGl) {
+          state.hwGl = hwGl;
+          state.hwProg = compileHwProgram(hwGl);
+          logMsg("Backend 2 (Hardware WebGL2 Command-Stream) compiled & ready", "ok");
+        } else {
+          logMsg("Hardware WebGL2 unavailable in this context; Software BloodGL remains active", "warn");
+        }
+
+        // Upload shared geometry library into BOTH BloodGL linear memory & Hardware WebGL2 VAOs
+        registerMesh(1, "BeveledCube", buildBeveledCube(0.5, 0.085));
+        registerMesh(2, "GeodesicSphere", buildGeodesicIcosahedron(0.55, 2));
+        registerMesh(3, "BloodTorusKnot", state.bloodGl.createTorusKnotMesh(0.95, 0.24));
+        registerMesh(4, "BloodRibbedSphere", state.bloodGl.createRibbedSphereMesh(0.72));
+        registerMesh(5, "BloodPedestal", state.bloodGl.createPedestalMesh(4.4, -0.18));
+
+        const totalImports = state.unityWasm.importCount + state.bloodGl.wasmImports;
+        $("wasmBadge").textContent = `WASM: 0 IMPORTS (${state.unityWasm.exportNames.length}+${state.bloodGl.bglExports.length} EXPORTS)`;
+        $("statImports").textContent = `Wasm Imports: ${totalImports} (30A+30B)`;
+
+        wireControls();
+        buildDefaultScene();
+
+        // Check URL params (?backend=hardware-webgl2&paused=1)
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("paused") === "1") {
+          state.playing = false;
+          $("btnPlay").textContent = "Play";
+          $("btnPlay").classList.remove("active");
+        }
+        if (params.get("backend") === "hardware-webgl2") {
+          switchBackend("hardware-webgl2");
+        } else {
+          renderFrame();
+        }
+
+        state.ready = true;
+        window.__BLOOD_STUDIO__ = {
+          getStatus: () => ({
+            ready: state.ready,
+            backend: state.backend,
+            hwWebGL2Available: Boolean(state.hwGl),
+            unityWasmImports: state.unityWasm.importCount,
+            bloodGlWasmImports: state.bloodGl.wasmImports,
+            entityCount: state.scene.gameObjects.length,
+            fixedStepCount: Time.fixedStepCount,
+            stateHash: state.scene.stateHash(),
+            swFramesRendered: state.swFramesRendered,
+            hwFramesRendered: state.hwFramesRendered,
+            frameStats: state.bloodGl.getFrameStats(),
+            commandStream: {
+              words: state.bloodGl.getCommandStreamSummary().words,
+              commandCount: state.bloodGl.getCommandStreamSummary().commandCount,
+              checksumHex: state.bloodGl.getCommandStreamSummary().checksumHex,
+            },
+            lastRaycastHit: state.lastRaycast?.gameObject?.name ?? (state.lastRaycast?.isGround ? "Ground" : null),
+            lastExportedBytes: state.lastExportedJson ? state.lastExportedJson.length : 0,
+          }),
+          switchBackend,
+          stepFrames: (n = 15) => {
+            for (let i = 0; i < n; i++) state.scene.step(1 / 60);
+            renderFrame();
+            syncInspectorFromSelected();
+            return state.scene.stateHash();
+          },
+          runRaycastSelected: () => {
+            const sel = state.scene.getById(state.selectedId);
+            const p = sel ? sel.transform.position : new Vector3(0, 1, 0);
+            return runRaycast(new Vector3(p.x, p.y + 6.0, p.z), Vector3.down);
+          },
+          exportSceneJson: () => updateJsonPreview(),
+        };
+
+        logMsg("Teleion Blood Engine Studio READY (30A blood_unity_engine.wasm + 30B blood_gl.wasm)", "ok");
+        requestAnimationFrame(tickLoop);
+      } catch (err) {
+        $("wasmBadge").textContent = "BOOT ERROR";
+        logMsg(`BOOT FAILED: ${err.message}`, "warn");
+        console.error(err);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

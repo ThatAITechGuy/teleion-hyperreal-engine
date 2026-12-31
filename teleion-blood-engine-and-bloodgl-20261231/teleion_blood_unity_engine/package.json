@@ -1,0 +1,11 @@
+{
+  "name": "@teleion/blood-unity-engine",
+  "version": "0.1.0",
+  "description": "Clean-room MIT-licensed Unity-API-compatible deterministic 3D ECS, Transform hierarchy, Rigid-Body & Raycast Game Engine compiled from Blood v0.0.28 to zero-import WebAssembly.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./blood_unity_shim.mjs",
+  "exports": {
+    ".": "./blood_unity_shim.mjs"
+  }
+}

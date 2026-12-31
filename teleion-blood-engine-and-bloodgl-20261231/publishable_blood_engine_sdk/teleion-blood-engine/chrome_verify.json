@@ -1,0 +1,64 @@
+{
+  "verified_utc": "2026-12-31T20:07:45Z",
+  "ok": true,
+  "hash_after_24_steps": "776678464eb60946",
+  "raycast_hit": "HeroPhysicsSphere",
+  "status_software": {
+    "ready": true,
+    "backend": "blood-software",
+    "hwWebGL2Available": true,
+    "unityWasmImports": 0,
+    "bloodGlWasmImports": 0,
+    "entityCount": 7,
+    "fixedStepCount": 24,
+    "stateHash": "776678464eb60946",
+    "swFramesRendered": 9,
+    "hwFramesRendered": 0,
+    "frameStats": {
+      "drawCalls": 5,
+      "drawnTris": 4787,
+      "culledTris": 4741,
+      "pixelsShaded": 134038
+    },
+    "commandStream": {
+      "words": 198,
+      "commandCount": 33,
+      "checksumHex": "ac74fe3d"
+    },
+    "lastRaycastHit": "HeroPhysicsSphere",
+    "lastExportedBytes": 6899
+  },
+  "status_hardware_webgl2": {
+    "ready": true,
+    "backend": "hardware-webgl2",
+    "hwWebGL2Available": true,
+    "unityWasmImports": 0,
+    "bloodGlWasmImports": 0,
+    "entityCount": 8,
+    "fixedStepCount": 34,
+    "stateHash": "507fe01b5a190136",
+    "swFramesRendered": 26,
+    "hwFramesRendered": 6,
+    "frameStats": {
+      "drawCalls": 6,
+      "drawnTris": 4925,
+      "culledTris": 4923,
+      "pixelsShaded": 133859
+    },
+    "commandStream": {
+      "words": 228,
+      "commandCount": 38,
+      "checksumHex": "1472fdd4"
+    },
+    "lastRaycastHit": "HeroPhysicsSphere",
+    "lastExportedBytes": 8224
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "http_errors": [],
+  "external_requests": [],
+  "proof_pngs": [
+    "renders/blood_engine_studio_software_proof.png",
+    "renders/blood_engine_studio_webgl2_proof.png"
+  ]
+}

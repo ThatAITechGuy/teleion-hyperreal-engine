@@ -1,0 +1,110 @@
+{
+  "schema_version": "teleion.blood_unity_compat_selftest.v1",
+  "self_test_ok": true,
+  "elapsed_ms": 138.14,
+  "wasm_bytes": 46979,
+  "wasm_sha256": "45b642402759dc488ccf18d1a75fe2807d59fc7881897e78b47ffcd7651b6b0f",
+  "wasm_imports": 0,
+  "wasm_exports": [
+    "bue_init_world",
+    "bue_create_entity",
+    "bue_instantiate",
+    "bue_destroy_entity",
+    "bue_set_parent",
+    "bue_euler_to_quat",
+    "bue_quat_to_euler",
+    "bue_update_transforms",
+    "bue_transform_point",
+    "bue_inverse_transform_point",
+    "bue_add_force",
+    "bue_step_frame",
+    "bue_physics_raycast",
+    "bue_camera_matrices",
+    "bue_trigger_audio",
+    "bue_state_hash"
+  ],
+  "checks": [
+    {
+      "name": "zero_import_wasm_16_exports",
+      "ok": true,
+      "detail": {
+        "wasmBytes": 46979,
+        "importCount": 0,
+        "exportCount": 16
+      }
+    },
+    {
+      "name": "transform_hierarchy_trs_and_reparent",
+      "ok": true,
+      "detail": {
+        "childWorld": [
+          16,
+          4,
+          -3.9999999999999987
+        ],
+        "grandWorld": [
+          16,
+          4,
+          -5.999999999999998
+        ],
+        "roundTripErr": 8.882e-16,
+        "worldStayErr": 0
+      }
+    },
+    {
+      "name": "rigidbody_bounce_lifecycle_input_audio",
+      "ok": true,
+      "detail": {
+        "minY": 0.5,
+        "maxBounceVelY": 8.5269,
+        "peakAfterBounceY": 4.121,
+        "groundCollisions": 1,
+        "audioTriggers": 2,
+        "lifecycleOrder": [
+          "awake:BounceBall",
+          "start:BounceBall"
+        ]
+      }
+    },
+    {
+      "name": "physics_raycast_sub_1e12_accuracy_and_layermask",
+      "ok": true,
+      "detail": {
+        "sphereDistErr": 0,
+        "boxDistErr": 0,
+        "obliqueSphereErr": 4.578e-16,
+        "groundHitDist": 4
+      }
+    },
+    {
+      "name": "instantiate_destroy_camera_and_bloodscene_json_roundtrip",
+      "ok": true,
+      "detail": {
+        "exportedEntities": 4,
+        "roundTripPosDiff": 0,
+        "cameraFovProjY": 2.414214
+      }
+    },
+    {
+      "name": "deterministic_10000_step_replay_hash",
+      "ok": true,
+      "detail": {
+        "stepsPerRun": 10000,
+        "run1Hash": "2d23f1c26615d6a9",
+        "run2Hash": "2d23f1c26615d6a9",
+        "bitExactMatch": true,
+        "twoRunElapsedMs": 97.89,
+        "finalOrbAPos": [
+          18.391378,
+          0.6,
+          2.824355
+        ],
+        "finalCratePos": [
+          -0.790124,
+          0.6,
+          0
+        ]
+      }
+    }
+  ]
+}

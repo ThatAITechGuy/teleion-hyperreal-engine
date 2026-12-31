@@ -1,0 +1,667 @@
+// Wave 31C — Pure-Blood Guard v2 Core Pixel Critic, Lanczos-3 Resampler, Bilateral Denoise & Kodak 2383 Pixel Grade
+namespace blood_polygon_pixel
+
+/// Canonical Guard v2 Pixel Quality Metrics (64 bytes exact, C ABI).
+@derive(Copy)
+@repr(C)
+pub struct GuardPixelMetrics {
+    oklab_p50: f64 = 0.0
+    oklab_p90: f64 = 0.0
+    oklab_p99: f64 = 0.0
+    shannon_entropy_bits: f64 = 0.0
+    sobel_edge_density: f64 = 0.0
+    flat_blocky_ratio_9x9: f64 = 0.0
+    flat_blocky_ratio_16x16: f64 = 0.0
+    orientation_entropy_bits: f64 = 0.0
+}
+
+priv fn srgb_to_lin(c: f64) -> f64 {
+    let x = std.f64.clamp(c, 0.0, 1.0)
+    if x <= 0.04045 { x / 12.92 } else { std.f64.pow((x + 0.055) / 1.055, 2.4) }
+}
+
+priv fn lin_to_srgb(c: f64) -> f64 {
+    let x = std.f64.clamp(c, 0.0, 1.0)
+    if x <= 0.0031308 { 12.92 * x } else { 1.055 * std.f64.pow(x, 1.0 / 2.4) - 0.055 }
+}
+
+priv fn clamp_u8(v: f64) -> u8 {
+    std.f64.clamp(v + 0.5, 0.0, 255.0).to_u8()
+}
+
+priv fn idx_edge(x: i32, lim: i32) -> u64 {
+    let c = if x < 0 { 0 } else if x >= lim { lim - 1 } else { x }
+    c.to_u64()
+}
+
+/// Fast O(W*H) separable k x k box blur (edge-clamped) matching anti_cartoon_guard_graph._box_mean.
+/// Reads from `buf[src_off .. src_off + n]`, uses `buf[tmp_off .. tmp_off + n]`, writes `buf[dst_off .. dst_off + n]`.
+priv fn box_mean_separable(
+    mut buf: [f64],
+    src_off: u64,
+    tmp_off: u64,
+    dst_off: u64,
+    w: i32,
+    h: i32,
+    rad: i32
+) {
+    let wu = w.to_u64()
+    let hu = h.to_u64()
+    let k = (2 * rad + 1).to_f64()
+    let inv_k = 1.0 / k
+
+    // Horizontal pass: src -> tmp
+    let r_u = rad.to_u64()
+    let x_inner_end = wu - r_u
+    for y in 0u64..hu {
+        let row_s = src_off + y * wu
+        let row_t = tmp_off + y * wu
+        let acc: f64 = 0.0
+        let dx: i32 = -rad
+        while dx <= rad {
+            acc += buf[row_s + idx_edge(dx, w)]
+            dx += 1
+        }
+        buf[row_t + 0u64] = acc * inv_k
+        for x in 1u64..wu {
+            if x > r_u && x < x_inner_end {
+                acc += buf[row_s + x + r_u] - buf[row_s + x - r_u - 1u64]
+            } else {
+                let xi = x.to_i32()
+                acc += buf[row_s + idx_edge(xi + rad, w)] - buf[row_s + idx_edge(xi - rad - 1, w)]
+            }
+            buf[row_t + x] = acc * inv_k
+        }
+    }
+
+    // Vertical pass: tmp -> dst
+    let y_inner_end = hu - r_u
+    for x in 0u64..wu {
+        let acc: f64 = 0.0
+        let dy: i32 = -rad
+        while dy <= rad {
+            acc += buf[tmp_off + idx_edge(dy, h) * wu + x]
+            dy += 1
+        }
+        buf[dst_off + x] = acc * inv_k
+        for y in 1u64..hu {
+            if y > r_u && y < y_inner_end {
+                acc += buf[tmp_off + (y + r_u) * wu + x] - buf[tmp_off + (y - r_u - 1u64) * wu + x]
+            } else {
+                let yi = y.to_i32()
+                acc += buf[tmp_off + idx_edge(yi + rad, h) * wu + x] - buf[tmp_off + idx_edge(yi - rad - 1, h) * wu + x]
+            }
+            buf[dst_off + y * wu + x] = acc * inv_k
+        }
+    }
+}
+
+/// Pure-Blood Guard v2 Core Pixel Metric Engine (OKLab P50/P90/P99, 256-bin Shannon Entropy,
+/// 3x3 Sobel Edge Density, 12-bin Orientation Entropy, 9x9 Guard v1 & 16x16 Flat-Blocky Ratio).
+/// Caller passes `scratch_f64` with length >= `w * h * 6`.
+pub fn guard_pixel_metrics_impl(
+    rgba: [u8],
+    w: i32,
+    h: i32,
+    mut scratch_f64: [f64],
+    mut out_m: GuardPixelMetrics
+) -> i32 {
+    if w < 16 || h < 16 { return -1 }
+    let wu = w.to_u64()
+    let hu = h.to_u64()
+    let n = wu * hu
+    if rgba.len() < n * 4u64 || scratch_f64.len() < n * 6u64 { return -2 }
+
+    let off_luma = 0u64
+    let off_rg   = n
+    let off_yb   = n * 2u64
+    let off_sq   = n * 3u64
+    let off_tmp  = n * 4u64
+    let off_mean = n * 5u64
+
+    let luma_hist = [0i32; 256]
+    let chroma_hist = [0i32; 4096]
+    let chroma_max_bin = 0.50
+
+    // Exact 256-entry sRGB->Linear LUT + 513-entry cbrt seed LUT with 1 Newton refinement (< 1e-11 err!)
+    let srgb_lut = [0.0f64; 256]
+    for i in 0u64..256u64 {
+        srgb_lut[i] = srgb_to_lin(i.to_f64() / 255.0)
+    }
+    let cbrt_lut = [0.0f64; 513]
+    for i in 0u64..513u64 {
+        cbrt_lut[i] = std.f64.cbrt(i.to_f64() / 512.0)
+    }
+
+    // 1. Luma, Opponent Chroma (RG, YB), 256-bin Entropy Histogram & Exact OKLab Chroma Histogram
+    for p in 0u64..n {
+        let base = p * 4u64
+        let ri = rgba[base + 0u64].to_u64()
+        let gi = rgba[base + 1u64].to_u64()
+        let bi = rgba[base + 2u64].to_u64()
+        let r255 = ri.to_f64()
+        let g255 = gi.to_f64()
+        let b255 = bi.to_f64()
+
+        let lum255 = 0.2126 * r255 + 0.7152 * g255 + 0.0722 * b255
+        scratch_f64[off_luma + p] = lum255
+        scratch_f64[off_rg + p] = r255 - g255
+        scratch_f64[off_yb + p] = 0.5 * (r255 + g255) - b255
+
+        let lb = std.num.min(255u64, std.f64.floor(std.f64.clamp(lum255, 0.0, 255.0)).to_u64())
+        luma_hist[lb] += 1
+
+        // Exact Ottosson OKLab Chroma via LUT + 1 Newton cbrt step (exact to < 1e-10, zero libm calls in hot loop!)
+        let lr = srgb_lut[ri]
+        let lg = srgb_lut[gi]
+        let lb_lin = srgb_lut[bi]
+        let l_raw = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb_lin
+        let m_raw = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb_lin
+        let s_raw = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb_lin
+
+        let lc: f64 = 0.0
+        if l_raw > 1.0e-12 {
+            let y0 = cbrt_lut[std.num.min(512u64, (l_raw * 512.0 + 0.5).to_u64())]
+            let y1 = if y0 > 1.0e-6 { y0 - (y0 * y0 * y0 - l_raw) / (3.0 * y0 * y0) } else { std.f64.cbrt(l_raw) }
+            lc = y1 - (y1 * y1 * y1 - l_raw) / (3.0 * y1 * y1)
+        }
+        let mc: f64 = 0.0
+        if m_raw > 1.0e-12 {
+            let y0 = cbrt_lut[std.num.min(512u64, (m_raw * 512.0 + 0.5).to_u64())]
+            let y1 = if y0 > 1.0e-6 { y0 - (y0 * y0 * y0 - m_raw) / (3.0 * y0 * y0) } else { std.f64.cbrt(m_raw) }
+            mc = y1 - (y1 * y1 * y1 - m_raw) / (3.0 * y1 * y1)
+        }
+        let sc: f64 = 0.0
+        if s_raw > 1.0e-12 {
+            let y0 = cbrt_lut[std.num.min(512u64, (s_raw * 512.0 + 0.5).to_u64())]
+            let y1 = if y0 > 1.0e-6 { y0 - (y0 * y0 * y0 - s_raw) / (3.0 * y0 * y0) } else { std.f64.cbrt(s_raw) }
+            sc = y1 - (y1 * y1 * y1 - s_raw) / (3.0 * y1 * y1)
+        }
+
+        let ok_a = 1.9779984951 * lc - 2.4285922050 * mc + 0.4505937099 * sc
+        let ok_b = 0.0259040371 * lc + 0.7827717662 * mc - 0.8086757660 * sc
+        let c = std.f64.sqrt(ok_a * ok_a + ok_b * ok_b)
+        let cb = std.num.min(4095u64, std.f64.floor(std.f64.clamp(c / chroma_max_bin, 0.0, 0.999999) * 4096.0).to_u64())
+        chroma_hist[cb] += 1
+    }
+
+    // Shannon entropy (bits)
+    let nf = n.to_f64()
+    let entropy: f64 = 0.0
+    for b in 0u64..256u64 {
+        let cnt = luma_hist[b]
+        if cnt > 0 {
+            let p = cnt.to_f64() / nf
+            entropy -= p * std.f64.log2(p)
+        }
+    }
+
+    // OKLab Chroma P50, P90, P99 via 4096-bin cumulative scan
+    let t50 = (nf * 0.50).to_i32()
+    let t90 = (nf * 0.90).to_i32()
+    let t99 = (nf * 0.99).to_i32()
+    let acc_c: i32 = 0
+    let p50: f64 = 0.0
+    let p90: f64 = 0.0
+    let p99: f64 = 0.0
+    let f50 = false
+    let f90 = false
+    let f99 = false
+    for b in 0u64..4096u64 {
+        acc_c += chroma_hist[b]
+        let val = ((b.to_f64() + 0.5) / 4096.0) * chroma_max_bin
+        if !f50 && acc_c >= t50 { p50 = val; f50 = true }
+        if !f90 && acc_c >= t90 { p90 = val; f90 = true }
+        if !f99 && acc_c >= t99 { p99 = val; f99 = true }
+    }
+
+    // 2. Exact 3x3 Sobel Edge Density (mag > 0.045) + 12-Bin Orientation Entropy over strong edges
+    let mag_hist = [0i32; 2048]
+    let edge_hits: i32 = 0
+    for y in 0u64..hu {
+        let yi = y.to_i32()
+        let ym = idx_edge(yi - 1, h) * wu
+        let y0 = y * wu
+        let yp = idx_edge(yi + 1, h) * wu
+        for x in 0u64..wu {
+            let xi = x.to_i32()
+            let xm = idx_edge(xi - 1, w)
+            let xp = idx_edge(xi + 1, w)
+
+            let inv255 = 1.0 / 1020.0 // combines /255.0 and *0.25 into a single multiply!
+            let tl = scratch_f64[off_luma + ym + xm]
+            let tc = scratch_f64[off_luma + ym + x ]
+            let tr = scratch_f64[off_luma + ym + xp]
+            let ml = scratch_f64[off_luma + y0 + xm]
+            let mr = scratch_f64[off_luma + y0 + xp]
+            let bl = scratch_f64[off_luma + yp + xm]
+            let bc = scratch_f64[off_luma + yp + x ]
+            let br = scratch_f64[off_luma + yp + xp]
+
+            let gx = (-tl + tr - 2.0 * ml + 2.0 * mr - bl + br) * inv255
+            let gy = (-tl - 2.0 * tc - tr + bl + 2.0 * bc + br) * inv255
+            let mag = std.f64.sqrt(gx * gx + gy * gy)
+            if mag > 0.045 { edge_hits += 1 }
+            let mb = std.num.min(2047u64, std.f64.floor(std.f64.clamp(mag / 1.5, 0.0, 0.999999) * 2048.0).to_u64())
+            mag_hist[mb] += 1
+            let p = y0 + x
+            scratch_f64[off_sq + p] = mag
+            // Only evaluate atan2 on candidate strong-edge pixels (>= 0.025 floor!)
+            if mag >= 0.025 {
+                let ang = std.f64.rem_euclid(std.f64.atan2(gy, gx) * (180.0 / std.f64.PI), 180.0)
+                scratch_f64[off_mean + p] = ang
+            } else {
+                scratch_f64[off_mean + p] = 0.0
+            }
+        }
+    }
+
+    // 80th percentile of Sobel magnitude for orientation entropy
+    let t80 = (nf * 0.80).to_i32()
+    let acc_m: i32 = 0
+    let p80: f64 = 0.025
+    for b in 0u64..2048u64 {
+        acc_m += mag_hist[b]
+        if acc_m >= t80 {
+            p80 = ((b.to_f64() + 0.5) / 2048.0) * 1.5
+            break
+        }
+    }
+    let strong_thr = std.f64.max(p80, 0.025)
+    let orient_hist = [0i32; 12]
+    let strong_cnt: i32 = 0
+    for p in 0u64..n {
+        if scratch_f64[off_sq + p] >= strong_thr {
+            let ob = std.num.min(11u64, std.f64.floor((scratch_f64[off_mean + p] / 180.0) * 12.0).to_u64())
+            orient_hist[ob] += 1
+            strong_cnt += 1
+        }
+    }
+    let orient_ent: f64 = 0.0
+    if strong_cnt >= 50 {
+        let scf = strong_cnt.to_f64()
+        for b in 0u64..12u64 {
+            let cnt = orient_hist[b]
+            if cnt > 0 {
+                let pr = cnt.to_f64() / scf
+                orient_ent -= pr * std.f64.log2(pr)
+            }
+        }
+    }
+
+    // 3. 16x16 Tile Flat-Blocky Ratio (fast direct tile stats BEFORE overwriting off_rg/off_yb!)
+    let tile_vis: i32 = 0
+    let tile_flat: i32 = 0
+    let tx_cnt = wu / 16u64
+    let ty_cnt = hu / 16u64
+    for ty in 0u64..ty_cnt {
+        for tx in 0u64..tx_cnt {
+            let sl: f64 = 0.0
+            let sl2: f64 = 0.0
+            let srg: f64 = 0.0
+            let srg2: f64 = 0.0
+            let syb: f64 = 0.0
+            let syb2: f64 = 0.0
+            for dy in 0u64..16u64 {
+                let row = (ty * 16u64 + dy) * wu + tx * 16u64
+                for dx in 0u64..16u64 {
+                    let p = row + dx
+                    let l = scratch_f64[off_luma + p]
+                    let rg = scratch_f64[off_rg + p]
+                    let yb = scratch_f64[off_yb + p]
+                    sl += l; sl2 += l * l
+                    srg += rg; srg2 += rg * rg
+                    syb += yb; syb2 += yb * yb
+                }
+            }
+            let ml = sl / 256.0
+            if ml >= 8.0 {
+                tile_vis += 1
+                let std_l = std.f64.sqrt(std.f64.max(0.0, sl2 / 256.0 - ml * ml))
+                let mrg = srg / 256.0
+                let myb = syb / 256.0
+                let std_rg = std.f64.sqrt(std.f64.max(0.0, srg2 / 256.0 - mrg * mrg))
+                let std_yb = std.f64.sqrt(std.f64.max(0.0, syb2 / 256.0 - myb * myb))
+                let std_c = 0.5 * (std_rg + std_yb)
+                if std_l < 3.5 && std_c < 2.5 { tile_flat += 1 }
+            }
+        }
+    }
+    let flat_16 = if tile_vis > 0 { tile_flat.to_f64() / tile_vis.to_f64() } else { 0.0 }
+
+    // 4. Exact Guard v1 9x9 Separable Local-Variance Flat-Blocky Ratio:
+    //    Compute std_l into off_sq, then accumulate std_rg into off_mean and std_yb in-place!
+    //    Wait: we have 6 planes: [luma, rg, yb, sq, tmp, mean].
+    //    Step 4a: luma variance -> store std_l in off_sq? Better: compute mean_l -> off_mean, mean_l2 -> off_sq, then std_l in off_sq!
+    box_mean_separable(mut scratch_f64, off_luma, off_tmp, off_mean, w, h, 4)
+    for p in 0u64..n {
+        let v = scratch_f64[off_luma + p]
+        scratch_f64[off_sq + p] = v * v
+    }
+    box_mean_separable(mut scratch_f64, off_sq, off_tmp, off_sq, w, h, 4)
+    for p in 0u64..n {
+        let ml = scratch_f64[off_mean + p]
+        let ml2 = scratch_f64[off_sq + p]
+        // Store 1.0 if visible & std_l < 3.5, else 0.0 directly in off_sq (frees off_mean!)
+        let std_l = std.f64.sqrt(std.f64.max(0.0, ml2 - ml * ml))
+        let vis = scratch_f64[off_luma + p] >= 8.0
+        scratch_f64[off_sq + p] = if vis && std_l < 3.5 { 1.0 } else if vis { 0.5 } else { 0.0 }
+    }
+
+    // Step 4b: RG local std -> store in off_luma (luma no longer needed!)
+    box_mean_separable(mut scratch_f64, off_rg, off_tmp, off_mean, w, h, 4)
+    for p in 0u64..n {
+        let v = scratch_f64[off_rg + p]
+        scratch_f64[off_rg + p] = v * v
+    }
+    box_mean_separable(mut scratch_f64, off_rg, off_tmp, off_luma, w, h, 4)
+    for p in 0u64..n {
+        let m = scratch_f64[off_mean + p]
+        let m2 = scratch_f64[off_luma + p]
+        scratch_f64[off_luma + p] = std.f64.sqrt(std.f64.max(0.0, m2 - m * m))
+    }
+
+    // Step 4c: YB local std -> store in off_rg
+    box_mean_separable(mut scratch_f64, off_yb, off_tmp, off_mean, w, h, 4)
+    for p in 0u64..n {
+        let v = scratch_f64[off_yb + p]
+        scratch_f64[off_yb + p] = v * v
+    }
+    box_mean_separable(mut scratch_f64, off_yb, off_tmp, off_rg, w, h, 4)
+    let vis_px: i32 = 0
+    let flat_px: i32 = 0
+    for p in 0u64..n {
+        let tag = scratch_f64[off_sq + p]
+        if tag > 0.25 {
+            vis_px += 1
+            if tag > 0.75 {
+                let m = scratch_f64[off_mean + p]
+                let m2 = scratch_f64[off_rg + p]
+                let std_yb = std.f64.sqrt(std.f64.max(0.0, m2 - m * m))
+                let std_c = 0.5 * (scratch_f64[off_luma + p] + std_yb)
+                if std_c < 2.5 { flat_px += 1 }
+            }
+        }
+    }
+    let flat_9 = if vis_px > 0 { flat_px.to_f64() / vis_px.to_f64() } else { 0.0 }
+
+    out_m.oklab_p50 = p50
+    out_m.oklab_p90 = p90
+    out_m.oklab_p99 = p99
+    out_m.shannon_entropy_bits = entropy
+    out_m.sobel_edge_density = edge_hits.to_f64() / nf
+    out_m.flat_blocky_ratio_9x9 = flat_9
+    out_m.flat_blocky_ratio_16x16 = flat_16
+    out_m.orientation_entropy_bits = orient_ent
+    0
+}
+
+priv fn lanczos3(x_in: f64) -> f64 {
+    let x = std.f64.abs(x_in)
+    if x < 1.0e-8 { return 1.0 }
+    if x >= 3.0 { return 0.0 }
+    let px = std.f64.PI * x
+    let px3 = px / 3.0
+    (std.f64.sin(px) / px) * (std.f64.sin(px3) / px3)
+}
+
+/// 2-pass separable Lanczos-3 RGBA8 image resampler (`scratch_f64` needs >= `dw * sh * 3` f64s).
+pub fn resample_lanczos3_impl(
+    src_rgba: [u8], sw: i32, sh: i32,
+    mut scratch_f64: [f64],
+    mut dst_rgba: [u8], dw: i32, dh: i32
+) -> i32 {
+    if sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0 { return -1 }
+    let swu = sw.to_u64()
+    let shu = sh.to_u64()
+    let dwu = dw.to_u64()
+    let dhu = dh.to_u64()
+    if src_rgba.len() < swu * shu * 4u64 || dst_rgba.len() < dwu * dhu * 4u64 || scratch_f64.len() < dwu * shu * 3u64 {
+        return -2
+    }
+
+    let sx_ratio = sw.to_f64() / dw.to_f64()
+    let sy_ratio = sh.to_f64() / dh.to_f64()
+    let fx_scale = std.f64.max(1.0, sx_ratio)
+    let fy_scale = std.f64.max(1.0, sy_ratio)
+    let rad_x = std.f64.ceil(3.0 * fx_scale).to_i32()
+    let rad_y = std.f64.ceil(3.0 * fy_scale).to_i32()
+
+    // Horizontal pass: sw x sh -> dw x sh (RGB f64 in scratch)
+    for y in 0u64..shu {
+        for x in 0u64..dwu {
+            let cx = (x.to_f64() + 0.5) * sx_ratio - 0.5
+            let icx = std.f64.floor(cx).to_i32()
+            let sr: f64 = 0.0
+            let sg: f64 = 0.0
+            let sb: f64 = 0.0
+            let wsum: f64 = 0.0
+            let k: i32 = icx - rad_x
+            while k <= icx + rad_x {
+                let w = lanczos3((cx - k.to_f64()) / fx_scale)
+                if w != 0.0 {
+                    let sidx = (y * swu + idx_edge(k, sw)) * 4u64
+                    sr += src_rgba[sidx + 0u64].to_f64() * w
+                    sg += src_rgba[sidx + 1u64].to_f64() * w
+                    sb += src_rgba[sidx + 2u64].to_f64() * w
+                    wsum += w
+                }
+                k += 1
+            }
+            let inv = if std.f64.abs(wsum) > 1.0e-12 { 1.0 / wsum } else { 1.0 }
+            let tidx = (y * dwu + x) * 3u64
+            scratch_f64[tidx + 0u64] = sr * inv
+            scratch_f64[tidx + 1u64] = sg * inv
+            scratch_f64[tidx + 2u64] = sb * inv
+        }
+    }
+
+    // Vertical pass: dw x sh -> dw x dh (RGBA8)
+    for y in 0u64..dhu {
+        let cy = (y.to_f64() + 0.5) * sy_ratio - 0.5
+        let icy = std.f64.floor(cy).to_i32()
+        for x in 0u64..dwu {
+            let sr: f64 = 0.0
+            let sg: f64 = 0.0
+            let sb: f64 = 0.0
+            let wsum: f64 = 0.0
+            let k: i32 = icy - rad_y
+            while k <= icy + rad_y {
+                let w = lanczos3((cy - k.to_f64()) / fy_scale)
+                if w != 0.0 {
+                    let tidx = (idx_edge(k, sh) * dwu + x) * 3u64
+                    sr += scratch_f64[tidx + 0u64] * w
+                    sg += scratch_f64[tidx + 1u64] * w
+                    sb += scratch_f64[tidx + 2u64] * w
+                    wsum += w
+                }
+                k += 1
+            }
+            let inv = if std.f64.abs(wsum) > 1.0e-12 { 1.0 / wsum } else { 1.0 }
+            let didx = (y * dwu + x) * 4u64
+            dst_rgba[didx + 0u64] = clamp_u8(sr * inv)
+            dst_rgba[didx + 1u64] = clamp_u8(sg * inv)
+            dst_rgba[didx + 2u64] = clamp_u8(sb * inv)
+            dst_rgba[didx + 3u64] = 255u8
+        }
+    }
+    0
+}
+
+/// 5x5 Edge-Preserving Bilateral Denoise filter in pure Blood.
+pub fn edge_preserving_denoise_impl(
+    src_rgba: [u8], w: i32, h: i32,
+    sigma_s: f64, sigma_r: f64,
+    mut dst_rgba: [u8]
+) -> i32 {
+    if w <= 0 || h <= 0 { return -1 }
+    let wu = w.to_u64()
+    let hu = h.to_u64()
+    let n = wu * hu
+    if src_rgba.len() < n * 4u64 || dst_rgba.len() < n * 4u64 { return -2 }
+
+    let ss = std.f64.max(sigma_s, 0.25)
+    let sr = std.f64.max(sigma_r, 1.0)
+    let inv_2ss2 = 0.5 / (ss * ss)
+    let inv_2sr2 = 0.5 / (sr * sr)
+
+    for y in 0u64..hu {
+        let yi = y.to_i32()
+        for x in 0u64..wu {
+            let xi = x.to_i32()
+            let cidx = (y * wu + x) * 4u64
+            let cr = src_rgba[cidx + 0u64].to_f64()
+            let cg = src_rgba[cidx + 1u64].to_f64()
+            let cb = src_rgba[cidx + 2u64].to_f64()
+
+            let ar: f64 = 0.0
+            let ag: f64 = 0.0
+            let ab: f64 = 0.0
+            let wsum: f64 = 0.0
+            let dy: i32 = -2
+            while dy <= 2 {
+                let ny = idx_edge(yi + dy, h) * wu
+                let dx: i32 = -2
+                while dx <= 2 {
+                    let sidx = (ny + idx_edge(xi + dx, w)) * 4u64
+                    let nr = src_rgba[sidx + 0u64].to_f64()
+                    let ng = src_rgba[sidx + 1u64].to_f64()
+                    let nb = src_rgba[sidx + 2u64].to_f64()
+                    let d2_s = (dx * dx + dy * dy).to_f64()
+                    let dr = nr - cr
+                    let dg = ng - cg
+                    let db = nb - cb
+                    let d2_r = (dr * dr + dg * dg + db * db) / 3.0
+                    let wt = std.f64.exp(-(d2_s * inv_2ss2 + d2_r * inv_2sr2))
+                    ar += nr * wt
+                    ag += ng * wt
+                    ab += nb * wt
+                    wsum += wt
+                    dx += 1
+                }
+                dy += 1
+            }
+            let inv = if wsum > 1.0e-12 { 1.0 / wsum } else { 1.0 }
+            dst_rgba[cidx + 0u64] = clamp_u8(ar * inv)
+            dst_rgba[cidx + 1u64] = clamp_u8(ag * inv)
+            dst_rgba[cidx + 2u64] = clamp_u8(ab * inv)
+            dst_rgba[cidx + 3u64] = src_rgba[cidx + 3u64]
+        }
+    }
+    0
+}
+
+/// Kodak 2383 Filmic Print LUT + Hard Analytical OKLab Chroma Cap (AP-R14: <= chroma_cap).
+pub fn kodak2383_grade_impl(
+    src_rgba: [u8], w: i32, h: i32,
+    contrast: f64, chroma_cap: f64,
+    mut dst_rgba: [u8]
+) -> i32 {
+    if w <= 0 || h <= 0 { return -1 }
+    let n = w.to_u64() * h.to_u64()
+    if src_rgba.len() < n * 4u64 || dst_rgba.len() < n * 4u64 { return -2 }
+
+    let cont = std.f64.clamp(contrast, 0.75, 1.45)
+    let lim = std.f64.clamp(chroma_cap, 0.03, 0.145)
+
+    for p in 0u64..n {
+        let base = p * 4u64
+        let r = srgb_to_lin(src_rgba[base + 0u64].to_f64() / 255.0)
+        let g = srgb_to_lin(src_rgba[base + 1u64].to_f64() / 255.0)
+        let b = srgb_to_lin(src_rgba[base + 2u64].to_f64() / 255.0)
+
+        // Kodak 2383 split-tone print matrix: cool cyan-slate shadows, subtle warm gold highlights
+        let lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        let hi_w = std.f64.clamp(lum * 1.4, 0.0, 1.0)
+        let sh_w = 1.0 - hi_w
+        let lr = std.f64.max(0.0, r * (0.97 + 0.06 * hi_w) - 0.004 * sh_w)
+        let lg = std.f64.max(0.0, g * (0.99 + 0.02 * hi_w))
+        let lb = std.f64.max(0.0, b * (1.03 - 0.05 * hi_w) + 0.003 * sh_w)
+
+        // Filmic print S-curve around 18% middle gray
+        let pr = std.f64.pow(std.f64.clamp(lr, 0.0, 1.0), cont)
+        let pg = std.f64.pow(std.f64.clamp(lg, 0.0, 1.0), cont)
+        let pb = std.f64.pow(std.f64.clamp(lb, 0.0, 1.0), cont)
+
+        // Hard AP-R14 OKLab Chroma Cap
+        let lc = std.f64.cbrt(std.f64.max(0.0, 0.4122214708 * pr + 0.5363325363 * pg + 0.0514459929 * pb))
+        let mc = std.f64.cbrt(std.f64.max(0.0, 0.2119034982 * pr + 0.6806995451 * pg + 0.1073969566 * pb))
+        let sc = std.f64.cbrt(std.f64.max(0.0, 0.0883024619 * pr + 0.2817188376 * pg + 0.6299787005 * pb))
+        let ok_l = 0.2104542553 * lc + 0.7936177850 * mc - 0.0040720468 * sc
+        let ok_a = 1.9779984951 * lc - 2.4285922050 * mc + 0.4505937099 * sc
+        let ok_b = 0.0259040371 * lc + 0.7827717662 * mc - 0.8086757660 * sc
+        let c = std.f64.hypot(ok_a, ok_b)
+        if c > lim && c > 1.0e-7 {
+            let s = lim / c
+            ok_a *= s
+            ok_b *= s
+        }
+        let l2 = ok_l + 0.3963377774 * ok_a + 0.2158037573 * ok_b
+        let m2 = ok_l - 0.1055613458 * ok_a - 0.0638541728 * ok_b
+        let s2 = ok_l - 0.0894841775 * ok_a - 1.2914855480 * ok_b
+        let l3 = l2 * l2 * l2
+        let m3 = m2 * m2 * m2
+        let s3 = s2 * s2 * s2
+        let or_lin =  4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3
+        let og_lin = -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3
+        let ob_lin = -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3
+
+        dst_rgba[base + 0u64] = clamp_u8(lin_to_srgb(or_lin) * 255.0)
+        dst_rgba[base + 1u64] = clamp_u8(lin_to_srgb(og_lin) * 255.0)
+        dst_rgba[base + 2u64] = clamp_u8(lin_to_srgb(ob_lin) * 255.0)
+        dst_rgba[base + 3u64] = src_rgba[base + 3u64]
+    }
+    0
+}
+
+@export("bpp_guard_pixel_metrics")
+pub fn bpp_guard_pixel_metrics(rgba: [u8], w: i32, h: i32, mut scratch_f64: [f64], mut out_m: GuardPixelMetrics) -> i32 {
+    guard_pixel_metrics_impl(rgba, w, h, mut scratch_f64, mut out_m)
+}
+
+@export("bpp_resample_lanczos3")
+pub fn bpp_resample_lanczos3(
+    src_rgba: [u8], sw: i32, sh: i32, mut scratch_f64: [f64], mut dst_rgba: [u8], dw: i32, dh: i32
+) -> i32 {
+    resample_lanczos3_impl(src_rgba, sw, sh, mut scratch_f64, mut dst_rgba, dw, dh)
+}
+
+@export("bpp_edge_preserving_denoise")
+pub fn bpp_edge_preserving_denoise(
+    src_rgba: [u8], w: i32, h: i32, sigma_s: f64, sigma_r: f64, mut dst_rgba: [u8]
+) -> i32 {
+    edge_preserving_denoise_impl(src_rgba, w, h, sigma_s, sigma_r, mut dst_rgba)
+}
+
+@export("bpp_kodak2383_grade")
+pub fn bpp_kodak2383_grade(
+    src_rgba: [u8], w: i32, h: i32, contrast: f64, chroma_cap: f64, mut dst_rgba: [u8]
+) -> i32 {
+    kodak2383_grade_impl(src_rgba, w, h, contrast, chroma_cap, mut dst_rgba)
+}
+
+test "guard pixel critic and kodak2383 chroma cap enforce AP-R14 strictly" {
+    let img = [0u8; 4096] // 32 x 32 RGBA
+    let out = [0u8; 4096]
+    let sc = [0.0f64; 6144]
+    let m_raw = GuardPixelMetrics {}
+    let m_grd = GuardPixelMetrics {}
+
+    // Neon magenta checkerboard with gradient (violates OKLab C <= 0.145)
+    for y in 0u64..32u64 {
+        for x in 0u64..32u64 {
+            let p = (y * 32u64 + x) * 4u64
+            let wave = ((x * 7u64 + y * 13u64) % 256u64).to_u8()
+            img[p + 0u64] = 250u8
+            img[p + 1u64] = if (((x / 4u64) + (y / 4u64)) % 2u64) == 0u64 { 12u8 } else { wave }
+            img[p + 2u64] = 245u8
+            img[p + 3u64] = 255u8
+        }
+    }
+    assert guard_pixel_metrics_impl(img, 32, 32, mut sc, mut m_raw) == 0
+    assert m_raw.oklab_p90 > 0.20 && m_raw.sobel_edge_density > 0.35
+
+    assert kodak2383_grade_impl(img, 32, 32, 1.08, 0.140, mut out) == 0
+    assert guard_pixel_metrics_impl(out, 32, 32, mut sc, mut m_grd) == 0
+    assert m_grd.oklab_p90 <= 0.145
+}

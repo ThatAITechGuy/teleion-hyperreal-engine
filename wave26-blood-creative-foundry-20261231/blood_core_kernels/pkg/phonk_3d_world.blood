@@ -1,0 +1,195 @@
+// Wave 26-Prep — Blood-Native 3D Cybertron Drift World, Spline, Arches & Wet Lighting
+namespace teleion_foundry
+
+/// Sweeping curved Cybertron viaduct road spline center X(z), vanishing behind headland/tunnel.
+pub fn road_x_impl(z: f64) -> f64 {
+    if !z.is_finite() { return 0.0 }
+    let t = std.f64.smoothstep(-4.0, -120.0, z)
+    let curve = -24.0 * std.f64.pow(t, 1.65)
+    let sway = 2.4 * std.f64.sin(z * 0.045)
+    curve + sway
+}
+
+@export("tf_world_road_x")
+pub fn world_road_x(z: f64) -> f64 {
+    road_x_impl(z)
+}
+
+/// Road spline elevation Y(z) providing gentle undulating urban viaduct relief.
+pub fn road_y_impl(z: f64) -> f64 {
+    if !z.is_finite() { return 0.0 }
+    0.85 * std.f64.sin(z * 0.032) + 0.25 * std.f64.cos(z * 0.075)
+}
+
+@export("tf_world_road_y")
+pub fn world_road_y(z: f64) -> f64 {
+    road_y_impl(z)
+}
+
+/// Finite-difference road spline lateral tangent dX/dZ.
+pub fn world_road_tangent_x(z: f64) -> f64 {
+    let dz = 0.25
+    (road_x_impl(z - dz) - road_x_impl(z + dz)) / (2.0 * dz)
+}
+
+/// Project a 3D world point through a parallax drift camera with beat-reactive horizon fog.
+/// Writes 7 f64 values into `out`: [ndc_x, ndc_y, px_u, px_v, depth, fog_factor, rim_boost].
+@export("tf_world_project")
+pub fn world_project(
+    mut out: [f64],
+    eye_x: f64,
+    eye_y: f64,
+    eye_z: f64,
+    yaw_rad: f64,
+    pitch_rad: f64,
+    fov_deg: f64,
+    width_px: f64,
+    height_px: f64,
+    wx: f64,
+    wy: f64,
+    wz: f64,
+    beat_energy: f64
+) -> i32 {
+    if out.len() != 7 || fov_deg <= 5.0 || fov_deg >= 170.0 || width_px < 16.0 || height_px < 16.0 {
+        return -1
+    }
+    if !eye_x.is_finite() || !eye_y.is_finite() || !eye_z.is_finite() || !wx.is_finite() || !wy.is_finite() || !wz.is_finite() {
+        return -1
+    }
+    let dx = wx - eye_x
+    let dy = wy - eye_y
+    let dz = wz - eye_z
+    let cy = std.f64.cos(yaw_rad)
+    let sy = std.f64.sin(yaw_rad)
+    let cp = std.f64.cos(pitch_rad)
+    let sp = std.f64.sin(pitch_rad)
+
+    let rx = dx * cy - dz * sy
+    let rz0 = dx * sy + dz * cy
+    let ry = dy * cp - rz0 * sp
+    let depth = -(dy * sp + rz0 * cp)
+    if !depth.is_finite() || depth < 0.05 { return 0 }
+
+    let aspect = width_px / height_px
+    let f = 1.0 / std.f64.tan(0.5 * fov_deg * std.f64.PI / 180.0)
+    let ndc_x = (rx * f / aspect) / depth
+    let ndc_y = (ry * f) / depth
+    let px_u = (ndc_x * 0.5 + 0.5) * width_px
+    let px_v = (0.5 - ndc_y * 0.5) * height_px
+    let fog = 1.0 - std.f64.exp(-0.014 * depth)
+    let rim = std.f64.clamp(beat_energy, 0.0, 1.0) * std.f64.exp(-0.025 * depth)
+
+    out[0] = ndc_x
+    out[1] = ndc_y
+    out[2] = px_u
+    out[3] = px_v
+    out[4] = depth
+    out[5] = fog
+    out[6] = rim
+    1
+}
+
+/// Generate procedural 3D Cybertron viaduct tunnel arches aligned to the curved road spline.
+/// Writes 8 f32 values per vertex: [x, y, z, nx, ny, nz, u, beat_emissive].
+/// Returns total vertices written, or -1 if `verts` is too small.
+@export("tf_world_generate_arch_mesh")
+pub fn world_generate_arch_mesh(
+    mut verts: [f32],
+    arch_count: i32,
+    segs_per_arch: i32,
+    z_start: f64,
+    z_step: f64,
+    time_s: f64,
+    beat_energy: f64
+) -> i32 {
+    if arch_count < 1 || arch_count > 128 || segs_per_arch < 4 || segs_per_arch > 64 {
+        return -1
+    }
+    let verts_per_arch = (segs_per_arch + 1).to_u64()
+    let total_verts = arch_count.to_u64() * verts_per_arch
+    if verts.len() < total_verts * 8u64 { return -1 }
+
+    let half_span = 6.2
+    let crown_h = 5.4
+    let beat = std.f64.clamp(beat_energy, 0.0, 1.0)
+    let write_idx: u64 = 0
+
+    for a in 0..arch_count {
+        let z = z_start - a.to_f64() * z_step
+        let cx = road_x_impl(z)
+        let cy = road_y_impl(z)
+        let pulse = 0.35 + 0.65 * beat * (0.5 + 0.5 * std.f64.sin(time_s * 6.0 - a.to_f64() * 0.75))
+
+        for s in 0..(segs_per_arch + 1) {
+            let u = s.to_f64() / segs_per_arch.to_f64()
+            let theta = u * std.f64.PI
+            let lx = -std.f64.cos(theta) * half_span
+            let ly = std.f64.sin(theta) * crown_h
+            let nx = std.f64.cos(theta)
+            let ny = -std.f64.sin(theta)
+            let base = write_idx * 8u64
+            verts[base + 0u64] = (cx + lx).to_f32()
+            verts[base + 1u64] = (cy + ly).to_f32()
+            verts[base + 2u64] = z.to_f32()
+            verts[base + 3u64] = nx.to_f32()
+            verts[base + 4u64] = ny.to_f32()
+            verts[base + 5u64] = 0.0f32
+            verts[base + 6u64] = u.to_f32()
+            verts[base + 7u64] = pulse.to_f32()
+            write_idx += 1u64
+        }
+    }
+    total_verts.to_i32()
+}
+
+/// Evaluate beat-reactive GGX wet-asphalt specular + restrained amber/slate viaduct lighting.
+/// Writes linear RGB into `rgb_out[3]`.
+pub fn wet_specular_impl(
+    mut rgb_out: [f64],
+    z: f64,
+    lateral: f64,
+    roughness: f64,
+    beat_energy: f64,
+    time_s: f64
+) -> i32 {
+    if rgb_out.len() != 3 || !z.is_finite() || !lateral.is_finite() || !roughness.is_finite() {
+        return -1
+    }
+    let r = std.f64.clamp(roughness, 0.08, 0.95)
+    let beat = std.f64.clamp(beat_energy, 0.0, 1.0)
+    let stripe = 0.5 + 0.5 * std.f64.sin(z * 0.65 - time_s * 14.0)
+    let lane_mask = std.f64.exp(-0.22 * lateral * lateral)
+    let ggx = (1.0 / (r * r + 0.18)) * 0.14 * lane_mask
+    let warm = (0.32 + 0.52 * beat) * stripe * ggx
+    let cool = (0.28 + 0.24 * (1.0 - stripe)) * ggx
+    // Physically restrained cinema amber + slate-cyan reflection (prevents neon chroma clipping)
+    rgb_out[0] = std.f64.clamp(0.03 + warm * 0.95 + cool * 0.32, 0.0, 1.5)
+    rgb_out[1] = std.f64.clamp(0.035 + warm * 0.68 + cool * 0.56, 0.0, 1.5)
+    rgb_out[2] = std.f64.clamp(0.048 + warm * 0.34 + cool * 0.82, 0.0, 1.5)
+    0
+}
+
+@export("tf_world_wet_specular")
+pub fn world_wet_specular(
+    mut rgb_out: [f64],
+    z: f64,
+    lateral: f64,
+    roughness: f64,
+    beat_energy: f64,
+    time_s: f64
+) -> i32 {
+    wet_specular_impl(mut rgb_out, z, lateral, roughness, beat_energy, time_s)
+}
+
+test "3d road spline curves smoothly and projects forward points" {
+    assert world_road_x(-100.0) < -10.0
+    let out: Vec<f64> = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    let ok = world_project(mut out, 0.0, 1.8, 0.0, 0.0, -0.05, 38.0, 1280.0, 720.0, 0.0, 1.4, -12.0, 0.85)
+    assert ok == 1
+    assert out[4] > 10.0 && out[2] > 600.0 && out[2] < 680.0
+    let rgb0: Vec<f64> = [0.0, 0.0, 0.0]
+    let rgb1: Vec<f64> = [0.0, 0.0, 0.0]
+    assert world_wet_specular(mut rgb0, -10.0, 0.2, 0.22, 0.1, 0.0) == 0
+    assert world_wet_specular(mut rgb1, -10.0, 0.2, 0.22, 0.95, 0.0) == 0
+    assert rgb1[0] > rgb0[0]
+}
